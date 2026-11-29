@@ -889,3 +889,6 @@ html.smopen { overflow: hidden; }
   .podmap { height: 180px; } .tiles.tiles2 { grid-template-columns: 1fr; }
 }
 .podtm .bar { margin-right: 6px; vertical-align: -2px; }
+.podst { display: flex; justify-content: center; align-items: baseline; gap: 2px; }
+.podst small { display: inline; margin-top: 0; font-size: 18px; letter-spacing: .04em; }
+@media (max-width: 760px) { .podst small { font-size: 14px; } }
