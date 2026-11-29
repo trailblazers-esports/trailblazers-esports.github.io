@@ -854,3 +854,38 @@ html.smopen { overflow: hidden; }
   .rvt td { padding: 10px; } .rvrec { width: 40%; }
   .rvpr { grid-template-columns: 1fr 1fr; gap: 6px 12px; } .rvpm { grid-column: 1 / -1; text-align: left; } .rvpo { font-size: 16px; }
 }
+
+/* Podium on round results */
+.pod { position: relative; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); padding: 22px 22px 0; margin: 18px 0 14px; overflow: hidden; }
+.podmap { position: absolute; right: -20px; top: -10px; height: 260px; opacity: .06; pointer-events: none; }
+.podhd { font: 700 12px var(--cond); letter-spacing: .22em; color: var(--red-text); text-transform: uppercase; text-align: center; margin-bottom: 10px; position: relative; }
+.podrow { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 12px; align-items: end; position: relative; }
+.podd { text-align: center; padding: 0 6px 12px; }
+.podlg { height: 56px; display: grid; place-items: center; margin-bottom: 8px; }
+.podlg img { max-height: 56px; max-width: 120px; }
+.p1 .podlg { height: 72px; } .p1 .podlg img { max-height: 72px; max-width: 150px; }
+.podnm { font: 700 22px/1.05 var(--cond); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.podnm .plink { color: #fff; text-decoration: none; }
+.p1 .podnm { font-size: 30px; }
+.podtm { font-size: 13px; color: var(--soft); margin-top: 4px; }
+.podcar { font-size: 12px; color: var(--dim); margin-top: 2px; }
+.podt { font: 600 15px var(--mono); color: #fff; margin-top: 8px; }
+.p1 .podt { font-size: 17px; }
+.pods { font: 700 10px var(--cond); letter-spacing: .14em; color: var(--dim); text-transform: uppercase; margin-top: 2px; }
+.podms { display: inline-block; margin-top: 7px; padding: 3px 9px; border-radius: 999px; background: rgba(212,175,55,.14); border: 1px solid rgba(212,175,55,.45); color: #F2CF5B; font: 700 11px var(--cond); letter-spacing: .1em; text-transform: uppercase; }
+.podst { border-radius: 10px 10px 0 0; display: grid; place-items: start center; padding-top: 10px; font: 700 46px/1 var(--cond); color: rgba(0,0,0,.72); }
+.podst small { display: block; font: 700 12px var(--cond); letter-spacing: .16em; text-align: center; margin-top: 2px; }
+.p1 .podst { height: 122px; background: linear-gradient(180deg, #F2CF5B, #C9A12E); }
+.p2 .podst { height: 92px; background: linear-gradient(180deg, #E3E7EC, #AEB5BE); }
+.p3 .podst { height: 72px; background: linear-gradient(180deg, #DDA06A, #B87843); }
+.tiles.tiles2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) {
+  .pod { padding: 16px 10px 0; } .podrow { gap: 6px; }
+  .podnm { font-size: 14px; } .p1 .podnm { font-size: 17px; }
+  .podlg { height: 40px; } .podlg img { max-height: 40px; max-width: 70px; } .p1 .podlg { height: 52px; } .p1 .podlg img { max-height: 52px; max-width: 90px; }
+  .podtm { font-size: 11px; } .podcar { display: none; } .podt { font-size: 12px; } .p1 .podt { font-size: 13px; }
+  .pods { font-size: 9px; letter-spacing: .08em; } .podms { font-size: 9px; padding: 2px 6px; letter-spacing: .04em; }
+  .podst { font-size: 34px; } .p1 .podst { height: 92px; } .p2 .podst { height: 76px; } .p3 .podst { height: 64px; }
+  .podmap { height: 180px; } .tiles.tiles2 { grid-template-columns: 1fr; }
+}
+.podtm .bar { margin-right: 6px; vertical-align: -2px; }

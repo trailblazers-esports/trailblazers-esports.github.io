@@ -145,6 +145,64 @@
     box.hidden = false;
     box.innerHTML = "<b>Provisional</b><span>" + esc(S.provisional.text || "All results are pending any stewards\u2019 reviews") + "</span>";
   }
+  /* Career milestones reached in each race (for the podium on round results): wins, podiums and starts, counted in race order
+     (season, round, then Tuesday / Narly / WJF) – the same counts as Driver Records. */
+  var MS_CACHE = null;
+  function raceMilestones() {
+    if (MS_CACHE) return MS_CACHE;
+    var races = [];
+    Object.keys(ALL).map(function (k) { return ALL[k]; }).forEach(function (x) {
+      var season = x.season || 18, gid = groupOf(x);
+      if (x.standingsFormat === "archive") {
+        if (!x.standings) return;
+        var n = 0; x.standings.forEach(function (r) { n = Math.max(n, (r[3] || []).length); });
+        for (var i = 0; i < n; i++) {
+          var ev = [];
+          x.standings.forEach(function (r) {
+            var v = String((r[3] || [])[i] == null ? "" : r[3][i]);
+            if (!(/^\d/.test(v) || v === "RGQ" || v === "DNF" || v === "CC" || v === "DQ")) return;
+            ev.push([r[1], /p1$/.test(v), /p[123]$/.test(v)]);
+          });
+          races.push({ season: season, round: i + 1, gid: gid, ev: ev });
+        }
+      } else if (x.rounds && !x.final) {
+        x.rounds.forEach(function (rd) {
+          var ev = [], k = 0;
+          rd.rows.forEach(function (r) {
+            if (r[4] === "DNS") return;
+            var cls = r[8] === "c" || r[8] === "l"; if (cls) k++;
+            ev.push([r[0], cls && k === 1, cls && k <= 3]);
+          });
+          races.push({ season: season, round: rd.no, gid: gid, cur: true, ev: ev });
+        });
+      }
+    });
+    races.sort(function (a, b) { return a.season - b.season || a.round - b.round || ORDER.indexOf(a.gid) - ORDER.indexOf(b.gid); });
+    var c = {}, out = {};
+    var ord = function (n) { return n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th"); };
+    var big = function (n) { return n === 10 || n % 25 === 0; };
+    races.forEach(function (r) {
+      r.ev.forEach(function (e) {
+        var d = c[e[0]] = c[e[0]] || { st: 0, w: 0, pd: 0, sw: {} };
+        d.st++; if (e[1]) { d.w++; d.sw[r.gid] = (d.sw[r.gid] || 0) + 1; } if (e[2]) d.pd++;
+        if (!r.cur) return;
+        var notes = [];
+        if (e[1]) {
+          if (d.w === 1) notes.push("First career win");
+          else if (big(d.w)) notes.push(ord(d.w) + " career win");
+          else if (d.sw[r.gid] === 1) notes.push("First " + ALL[r.gid].navLabel + " win");
+        } else if (e[2]) {
+          if (d.pd === 1) notes.push("First career podium");
+        }
+        if (e[2] && d.pd > 1 && big(d.pd) && !(e[1] && d.w === 1)) notes.push(ord(d.pd) + " career podium");
+        if (d.st === 50 || d.st % 100 === 0) notes.push(ord(d.st) + " career start");
+        if (notes.length) out[r.gid + "|" + r.round + "|" + e[0]] = notes;
+      });
+    });
+    MS_CACHE = out;
+    return out;
+  }
+
   function resultsPage() {
     var h = readHash();
     var last = S.rounds[S.rounds.length - 1].no;
@@ -199,9 +257,29 @@
       var field = R.entries
         ? '<div class="tile-big">' + R.starters + " of " + R.entries + ' started</div><div class="sub">' + (R.leadLap != null ? R.leadLap + " on the lead lap" : finishers + " classified") + "</div>"
         : '<div class="tile-big">' + finishers + " of " + R.starters + ' finished</div><div class="sub">' + (R.leadLap != null ? R.leadLap + " on the lead lap" : R.starters + " starters") + "</div>";
-      $("tiles").innerHTML =
+      // Podium: the top three classified finishers (all lobbies together), with career milestones reached in this race.
+      var pod = all.filter(function (r) { return r.status === "c" || r.status === "l"; }).slice(0, 3);
+      var podEl = $("podium");
+      if (!podEl) { podEl = document.createElement("section"); podEl.id = "podium"; podEl.setAttribute("aria-label", "Podium"); $("tiles").parentNode.insertBefore(podEl, $("tiles")); }
+      var MS = raceMilestones(), gid = groupOf(S), slug = TRACK_IMG[trackOf(R.track)];
+      podEl.innerHTML = pod.length ? '<div class="pod">' + (slug ? '<img class="podmap" src="assets/tracks/' + slug + '.png" alt="" aria-hidden="true">' : "") +
+        '<div class="podhd">Podium \u00b7 Round ' + R.no + " \u00b7 " + esc(R.short) + '</div><div class="podrow">' +
+        [1, 0, 2].map(function (i) {
+          var r = pod[i]; if (!r) return "<div></div>";
+          var tm = team(r.tk), tn = (window.TEAM_ALIASES || {})[tm.name] || tm.name, lg = TEAM_LOGO[tn], ms = MS[gid + "|" + R.no + "|" + r.driver] || [];
+          var p = i + 1;
+          return '<div class="podp p' + p + '"><div class="podd"><div class="podlg">' + (lg ? '<img src="assets/teams/' + lg + '.png" alt="' + esc(tn) + '">' : "") + "</div>" +
+            '<div class="podnm">' + plink(r.driver) + '</div><div class="podtm">' + bar(tm.colour) + esc(tm.name) + "</div>" + (r.car ? '<div class="podcar">' + esc(r.car) + "</div>" : "") +
+            (lobbies.length > 1 && r.lobby ? '<div class="podcar">' + esc(r.lobby) + " lobby</div>" : "") +
+            '<div class="podt">' + esc(p === 1 ? r.time : (r.toLeader || r.time)) + '</div><div class="pods">' + (p === 1 ? "Race time" : "To winner") + "</div>" +
+            ms.map(function (m) { return '<div class="podms">\u2605 ' + esc(m) + "</div>"; }).join("") +
+            '</div><div class="podst">' + p + "<small>" + ["ST", "ND", "RD"][i] + "</small></div></div>";
+        }).join("") + "</div></div>" : "";
+      podEl.hidden = !pod.length;
+      $("tiles").classList.toggle("tiles2", !!pod.length);
+      $("tiles").innerHTML = (pod.length ? "" :
         '<div class="tile"><div class="label">Winner</div><div class="tile-big">' + esc(winner.driver) + '</div>' +
-        '<div class="sub">' + bar(wt.colour) + esc(wt.name) + ' · <span class="t" style="font-size:13px;color:var(--soft)">' + esc(winner.time) + "</span></div></div>" +
+        '<div class="sub">' + bar(wt.colour) + esc(wt.name) + ' · <span class="t" style="font-size:13px;color:var(--soft)">' + esc(winner.time) + "</span></div></div>") +
         (flRow ? '<div class="tile"><div class="label">Fastest lap</div><div class="tile-big">' + esc(flRow.driver) + '</div>' +
           '<div class="sub"><span class="fl" style="font-size:13px">' + esc(flRow.best) + "</span>" + esc(ft.name) + "</div></div>" : "") +
         '<div class="tile"><div class="label">Field</div>' + field + "</div>";
@@ -2143,7 +2221,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-11-30T00:02:00+10:00", what: "" },
+    "home": { when: "2026-11-30T00:22:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-11-26T22:20:00+10:00", what: "Tuesday Series Round 8 results made official" },
     "narly-cup": { when: "2026-11-28T12:52:00+10:00", what: "Narly Cup Round 8 results made official" },
     "gt3-endurance": { when: "2026-11-29T13:39:00+10:00", what: "WJF Trophy Round 8 results made official" }
