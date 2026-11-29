@@ -1203,15 +1203,29 @@
       if (x.standingsFormat === "archive") {
         var r = (x.standings || []).filter(function (r) { return r[1] === N; })[0];
         if (!r) return;
+        // Seasons 2–10 scored on a sliding scale: the winner got (finishers or starters) + 6, 2nd 2 less, 3rd 4 less, then 1 less per place,
+        // so place = winner's points − 1 − points. Drivers level on points in a round share a place ("=12"); rounds the club scored differently stay "Fin".
+        var scale = function (i) {
+          var cs = (x.standings || []).map(function (q) { return String((q[3] || [])[i] == null ? "" : q[3][i]); });
+          var pv = function (re) { var c = cs.filter(function (c) { return re.test(c); })[0]; return c ? parseInt(c, 10) : null; };
+          var W = pv(/p1/), P2 = pv(/p2/), P3 = pv(/p3/);
+          if (!W || (P2 != null && P2 !== W - 2) || (P3 != null && P3 !== W - 4)) return null;
+          var n = {}; cs.forEach(function (c) { if (/^\d/.test(c) && !/p[123]/.test(c)) { var v = parseInt(c, 10); n[v] = (n[v] || 0) + 1; } });
+          return { W: W, n: n };
+        };
         (r[3] || []).forEach(function (c, i) {
           c = String(c == null ? "" : c).trim();
-          var m = /p([123])/.exec(c), v = parseInt(c, 10), res;
+          var m = /p([123])/.exec(c), v = parseInt(c, 10), res, tie = false;
           if (m) res = +m[1];
           else if (/^(DNS|DNF|DQ|RGQ|CC)$/.test(c)) res = c;
-          else if (/^\d/.test(c)) res = x.noPoints ? v : season >= 11 && v > 0 && v <= 40 ? 44 - v : "Fin";
+          else if (/^\d/.test(c)) {
+            if (x.noPoints) res = v;
+            else if (season >= 11) res = v > 0 && v <= 40 ? 44 - v : "Fin";
+            else { var sc = scale(i), pl = sc ? sc.W - 1 - v : 0; if (pl >= 4) { res = pl; tie = sc.n[v] > 1; } else res = "Fin"; }
+          }
           else return;
           var nm = x.roundNames ? x.roundNames[i] : "";
-          list.push({ x: x, season: season, round: i + 1, res: res, track: nm ? trackOf(nm) : "Round " + (i + 1), href: baseOf(x).pages.championship + seasonQuery(x) });
+          list.push({ x: x, season: season, round: i + 1, res: res, tie: tie, track: nm ? trackOf(nm) : "Round " + (i + 1), href: baseOf(x).pages.championship + seasonQuery(x) });
         });
       } else if (x.rounds && !x.final) {
         var st = (x.standings || []).filter(function (r) { return r[1] === N; })[0];
@@ -1238,8 +1252,8 @@
     var cnt = function (t) { return L.filter(function (e) { return e.res === t; }).length; };
     var items = L.map(function (e) {
       var n = typeof e.res === "number", cls = n ? (e.res === 1 ? " w" : e.res === 2 ? " s" : e.res === 3 ? " b" : "") : e.res === "Fin" ? " u" : " x";
-      var tip = "GT7 Season " + e.season + " · " + e.x.navLabel + " Round " + e.round + " · " + e.track + (e.res === "Fin" ? " · finished (place not on record)" : "");
-      return '<a class="rfi" href="' + e.href + '" title="' + esc(tip) + '"><span class="rfc' + cls + '">' + esc(String(e.res)) + '</span><span class="rfl">' + esc(SHORT(baseOf(e.x))) + " S" + e.season + "<br>" + esc(e.track) + "</span></a>";
+      var tip = "GT7 Season " + e.season + " · " + e.x.navLabel + " Round " + e.round + " · " + e.track + (e.res === "Fin" ? " · finished (place not on record)" : e.tie ? " · level on points with another driver, so the place is shared" : "");
+      return '<a class="rfi" href="' + e.href + '" title="' + esc(tip) + '"><span class="rfc' + cls + '">' + (e.tie ? "=" : "") + esc(String(e.res)) + '</span><span class="rfl">' + esc(SHORT(baseOf(e.x))) + " S" + e.season + "<br>" + esc(e.track) + "</span></a>";
     }).join("");
     var sum = [];
     var unk = L.some(function (e) { return e.res === "Fin"; });
@@ -1249,7 +1263,7 @@
     [["DNS", "Did not start"], ["DNF", "Did not finish"], ["DQ", "Disqualified"], ["RGQ", "RGQ"]].forEach(function (d) { var c = cnt(d[0]); if (c) sum.push(d[1] + " <b>" + c + "</b>"); });
     return '<div class="rform"><div class="rfh"><b>Recent form</b><span>Last ' + L.length + " race" + (L.length === 1 ? "" : "s") + " · all series · newest on the right</span></div>" +
       '<div class="rfs">' + items + '</div><div class="rfsum">' + sum.map(function (t) { return "<span>" + t + "</span>"; }).join("") + "</div>" +
-      (L.some(function (e) { return e.res === "Fin"; }) ? '<p class="rfnote">Fin = finished; places below 3rd are only on record from GT7 Season 11.</p>' : "") + "</div>";
+      (L.some(function (e) { return e.res === "Fin"; }) ? '<p class="rfnote">Fin = finished; the place isn\u2019t on record for that round.</p>' : "") + (L.some(function (e) { return e.tie || (e.season < 11 && e.season > 1 && typeof e.res === "number" && e.res > 3); }) ? '<p class="rfnote">Places before GT7 Season 11 are worked out from the points scored' + (L.some(function (e) { return e.tie; }) ? '; = means level on points with another driver.' : '.') + '</p>' : "") + "</div>";
   }
 
   function driverPage() {
@@ -2023,7 +2037,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-11-29T23:21:00+10:00", what: "" },
+    "home": { when: "2026-11-29T23:26:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-11-26T22:20:00+10:00", what: "Tuesday Series Round 8 results made official" },
     "narly-cup": { when: "2026-11-28T12:52:00+10:00", what: "Narly Cup Round 8 results made official" },
     "gt3-endurance": { when: "2026-11-29T13:39:00+10:00", what: "WJF Trophy Round 8 results made official" }
