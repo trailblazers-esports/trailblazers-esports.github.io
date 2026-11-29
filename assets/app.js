@@ -2143,7 +2143,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-11-29T23:56:00+10:00", what: "" },
+    "home": { when: "2026-11-30T00:02:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-11-26T22:20:00+10:00", what: "Tuesday Series Round 8 results made official" },
     "narly-cup": { when: "2026-11-28T12:52:00+10:00", what: "Narly Cup Round 8 results made official" },
     "gt3-endurance": { when: "2026-11-29T13:39:00+10:00", what: "WJF Trophy Round 8 results made official" }
@@ -2183,7 +2183,7 @@
     var hw = document.querySelector(".site-header .wrap"); if (!hw) return;
     var REC = [["records-drivers.html", "Driver Records", "Wins, podiums and starts"], ["records-teams.html", "Team Records", "How each team stacks up"],
       ["records-titles.html", "Drivers' Titles", "Every champion, season by season"], ["records-teamtitles.html", "Teams' Titles", "Team champions and team points"],
-      ["records-milestones.html", "Milestones", "Starts and points clubs"], ["tracks.html", "Track History", "Every winner at every track"], ["records-rivalries.html", "Rivalries", "The closest head-to-heads in the club"]];
+      ["records-milestones.html", "Milestones", "Starts and points clubs"], ["tracks.html", "Track History", "Every winner at every track"]];
     var here = location.pathname.split("/").pop() || "index.html";
     var item = function (r) { return '<a href="' + r[0] + '"' + (here === r[0] ? ' aria-current="page"' : "") + "><b>" + esc(r[1]) + "</b><span>" + esc(r[2]) + "</span></a>"; };
     var btn = document.createElement("button");
@@ -2194,7 +2194,7 @@
     panel.id = "sitemenu"; panel.className = "sitemenu"; panel.hidden = true;
     panel.innerHTML = '<div class="smshade" data-close></div><nav class="smpanel" aria-label="Site menu"><div class="smtop"><span>Menu</span><button type="button" class="smclose" aria-label="Close menu" data-close>&times;</button></div>' +
       '<div class="smsec">Records</div>' + REC.map(item).join("") +
-      '<div class="smsec">Profiles</div>' + item(["driver.html", "Driver Profiles", "Every driver, past and present"]) + item(["team.html", "Team Profiles", "Every team\u2019s history and line-up"]) + item(["compare.html", "Head to Head", "Compare any two drivers"]) +
+      '<div class="smsec">Profiles</div>' + item(["driver.html", "Driver Profiles", "Every driver, past and present"]) + item(["team.html", "Team Profiles", "Every team\u2019s history and line-up"]) + item(["compare.html", "Head to Head", "Compare any two drivers"]) + item(["records-rivalries.html", "Rivalries", "The closest head-to-heads in the club"]) +
       '<div class="smsec">Season ' + ((window.CALENDAR || {}).season || 18) + "</div>" + item(["season-calendar.html", "Calendar", "Every round, all three series"]) + "</nav>";
     document.body.appendChild(panel);
     var open = function (on) { panel.hidden = !on; btn.setAttribute("aria-expanded", on ? "true" : "false"); document.documentElement.classList.toggle("smopen", on); if (on) panel.querySelector(".smpanel a").focus(); else btn.focus(); };
