@@ -1510,7 +1510,8 @@
       var footLines = wrap(footFont, sp.foot, inner - 330);
       var tableTop = 6 + 38 + 70 + 26 + 10 + titleLines.length * 54 + 36;
       var H = tableTop + HEAD + sp.rows.length * ROW + 24 + Math.max(2, footLines.length) * 19 + 34;
-      cv.width = W * SC; cv.height = H * SC; g.scale(SC, SC);
+      SC = Math.max(2, Math.min(4, Math.floor(Math.sqrt(16000000 / (W * H)) * 100) / 100)); // hi-res, capped under phone canvas limits (~16.7MP)
+      cv.width = Math.round(W * SC); cv.height = Math.round(H * SC); g.scale(SC, SC);
       var rr = function (x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
       var text = function (t, x, y, font, col, align, ls) { g.font = font; g.fillStyle = col; g.textAlign = align || "left"; g.textBaseline = "middle"; if (ls && "letterSpacing" in g) g.letterSpacing = ls; g.fillText(t, x, y); if ("letterSpacing" in g) g.letterSpacing = "0px"; };
       var fit = function (t, font, maxW) { if (meas(font, t) <= maxW) return t; while (t.length > 1 && meas(font, t + "…") > maxW) t = t.slice(0, -1); return t + "…"; };
@@ -1963,7 +1964,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-11-29T13:43:00+10:00", what: "" },
+    "home": { when: "2026-11-29T13:46:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-11-26T22:20:00+10:00", what: "Tuesday Series Round 8 results made official" },
     "narly-cup": { when: "2026-11-28T12:52:00+10:00", what: "Narly Cup Round 8 results made official" },
     "gt3-endurance": { when: "2026-11-29T13:39:00+10:00", what: "WJF Trophy Round 8 results made official" }
