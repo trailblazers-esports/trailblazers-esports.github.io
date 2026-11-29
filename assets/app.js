@@ -1364,7 +1364,7 @@
         '<a class="cmpbtn" href="compare.html?a=' + encodeURIComponent(N) + '"><span aria-hidden="true">\u21c4</span> Compare with another driver</a></div></div>' +
       '<div class="pftiles"><div><b>' + o.starts + "</b><span>Starts</span></div><div><b>" + o.wins + "</b><span>Wins</span></div><div><b>" + o.podiums + "</b><span>Podiums</span></div><div><b>" + titles.length + "</b><span>Titles</span></div><div><b>" + fmt(o.points) + "</b><span>Points</span></div><div><b>" + o.seasons.length + "</b><span>Seasons</span></div></div>" +
       ms("starts", 100, "starts") + ms("points", 1000, "points") +
-      recentForm(N) +
+      (active ? recentForm(N) : "") +
       '<div class="pfsers">' + series + "</div>" +
       roundByRound(N) +
       '<h2 class="section-title">Season by season</h2><div class="scroll"><table class="pftable"><thead><tr><th scope="col">Season</th><th scope="col">Series</th><th scope="col">Team</th><th scope="col">Finish</th><th scope="col" class="r">Starts</th><th scope="col" class="r">Wins</th><th scope="col" class="r">Podiums</th><th scope="col" class="r">Points</th></tr></thead><tbody>' + trs + "</tbody></table></div>" +
@@ -2037,7 +2037,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-11-29T23:26:00+10:00", what: "" },
+    "home": { when: "2026-11-29T23:30:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-11-26T22:20:00+10:00", what: "Tuesday Series Round 8 results made official" },
     "narly-cup": { when: "2026-11-28T12:52:00+10:00", what: "Narly Cup Round 8 results made official" },
     "gt3-endurance": { when: "2026-11-29T13:39:00+10:00", what: "WJF Trophy Round 8 results made official" }
