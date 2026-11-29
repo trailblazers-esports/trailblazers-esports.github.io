@@ -261,9 +261,8 @@
       var pod = all.filter(function (r) { return r.status === "c" || r.status === "l"; }).slice(0, 3);
       var podEl = $("podium");
       if (!podEl) { podEl = document.createElement("section"); podEl.id = "podium"; podEl.setAttribute("aria-label", "Podium"); $("tiles").parentNode.insertBefore(podEl, $("tiles")); }
-      var MS = raceMilestones(), gid = groupOf(S), slug = TRACK_IMG[trackOf(R.track)];
-      podEl.innerHTML = pod.length ? '<div class="pod">' + (slug ? '<img class="podmap" src="assets/tracks/' + slug + '.png" alt="" aria-hidden="true">' : "") +
-        '<div class="podhd">Podium \u00b7 Round ' + R.no + " \u00b7 " + esc(R.short) + '</div><div class="podrow">' +
+      var MS = raceMilestones(), gid = groupOf(S);
+      podEl.innerHTML = pod.length ? '<div class="pod">' + '<div class="podhd">Podium \u00b7 Round ' + R.no + " \u00b7 " + esc(R.short) + '</div><div class="podrow">' +
         [1, 0, 2].map(function (i) {
           var r = pod[i]; if (!r) return "<div></div>";
           var tm = team(r.tk), tn = (window.TEAM_ALIASES || {})[tm.name] || tm.name, lg = TEAM_LOGO[tn], ms = MS[gid + "|" + R.no + "|" + r.driver] || [];
@@ -2221,7 +2220,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-11-30T00:22:00+10:00", what: "" },
+    "home": { when: "2026-11-30T00:26:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-11-26T22:20:00+10:00", what: "Tuesday Series Round 8 results made official" },
     "narly-cup": { when: "2026-11-28T12:52:00+10:00", what: "Narly Cup Round 8 results made official" },
     "gt3-endurance": { when: "2026-11-29T13:39:00+10:00", what: "WJF Trophy Round 8 results made official" }
