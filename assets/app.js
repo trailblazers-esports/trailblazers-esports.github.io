@@ -7,8 +7,8 @@
   });
   var page = document.body.getAttribute("data-page");
   // Records pages are club-wide (records-*.html): ?series=<id> shows one series, otherwise All Time.
-  var RECORD_PAGES = /^(records|teamrecords|champions|teamtitles|milestones|seasoncal|tracks|driver|compare|team)$/;
-  var REC = { records: "records-drivers.html", teamrecords: "records-teams.html", champions: "records-titles.html", teamtitles: "records-teamtitles.html", milestones: "records-milestones.html", seasoncal: "season-calendar.html", tracks: "tracks.html" };
+  var RECORD_PAGES = /^(records|teamrecords|champions|teamtitles|milestones|seasoncal|tracks|rivalries|driver|compare|team)$/;
+  var REC = { records: "records-drivers.html", teamrecords: "records-teams.html", champions: "records-titles.html", teamtitles: "records-teamtitles.html", milestones: "records-milestones.html", seasoncal: "season-calendar.html", tracks: "tracks.html", rivalries: "records-rivalries.html" };
   var wantSeries = RECORD_PAGES.test(page) ? new URLSearchParams(location.search).get("series") : null;
   var BASE = (wantSeries && ALL[wantSeries] && !ALL[wantSeries].group ? ALL[wantSeries] : null) || ALL[document.body.getAttribute("data-series")] || ALL[ORDER[0]];
   var groupOf = function (x) { return x.group || x.id; };
@@ -84,8 +84,8 @@
     // Two rows: results and standings first, then the records pages.
     if (RECORD_PAGES.test(page)) {
       // Records section: its own tabs; Teams' Titles is shown once team championship data exists.
-      $("pageNav").innerHTML = [["records", "Driver Records"], ["teamrecords", "Team Records"], ["champions", "Drivers' Titles"], ["teamtitles", "Teams' Titles"], ["milestones", "Milestones"], ["tracks", "Tracks"]].map(function (t) {
-        return '<a href="' + REC[t[0]] + (t[0] === "seasoncal" || t[0] === "tracks" ? "" : recQuery) + '"' + (t[0] === page ? ' aria-current="page"' : "") + ">" + t[1] + "</a>";
+      $("pageNav").innerHTML = [["records", "Driver Records"], ["teamrecords", "Team Records"], ["champions", "Drivers' Titles"], ["teamtitles", "Teams' Titles"], ["milestones", "Milestones"], ["tracks", "Tracks"], ["rivalries", "Rivalries"]].map(function (t) {
+        return '<a href="' + REC[t[0]] + (t[0] === "seasoncal" || t[0] === "tracks" || t[0] === "rivalries" ? "" : recQuery) + '"' + (t[0] === page ? ' aria-current="page"' : "") + ">" + t[1] + "</a>";
       }).join("");
       if (page === "seasoncal") $("pageNav").hidden = true; // the combined calendar is in the top menu now
     }
@@ -98,7 +98,7 @@
     if (!RECORD_PAGES.test(page) && tabs.length < 2) $("pageNav").hidden = true;
 
     // Records pages: All Time / Tuesday / Narly / WJF picker.
-    if (RECORD_PAGES.test(page) && page !== "seasoncal" && page !== "tracks" && page !== "driver" && page !== "compare" && page !== "team") {
+    if (RECORD_PAGES.test(page) && page !== "seasoncal" && page !== "tracks" && page !== "rivalries" && page !== "driver" && page !== "compare" && page !== "team") {
       var sp = $("scopePicker");
       if (!sp) {
         sp = document.createElement("div"); sp.id = "scopePicker"; sp.className = "pills scope";
@@ -1194,6 +1194,112 @@
     return blocks ? '<h2 class="section-title">Season 18 round by round</h2><div class="rbrs">' + blocks + '</div><p class="pfnote">Pos = finishing position in the round (all lobbies together). Purple best lap = fastest lap of the round. Struck-out points = dropped round (points are shown on larger screens).</p>' : "";
   }
 
+  /* Head-to-head between every pair of drivers – the same rule as the compare page: every round both drivers started in the same race
+     (older seasons by round points, same points don't count; the current season by finishing order). Used by Rivalries and driver profiles. */
+  var H2H = null;
+  function h2hAll() {
+    if (H2H) return H2H;
+    var races = [];
+    Object.keys(ALL).map(function (k) { return ALL[k]; }).forEach(function (x) {
+      var season = x.season || 18, gid = groupOf(x);
+      if (x.standingsFormat === "archive") {
+        if (!x.standings) return;
+        var n = 0; x.standings.forEach(function (r) { n = Math.max(n, (r[3] || []).length); });
+        for (var i = 0; i < n; i++) {
+          var sc = [];
+          x.standings.forEach(function (r) { var v = String((r[3] || [])[i] == null ? "" : r[3][i]); if (/^\d/.test(v)) { var p = parseInt(v, 10); sc.push([r[1], x.noPoints ? -p : p]); } });
+          races.push({ season: season, round: i + 1, gid: gid, cur: false, sc: sc });
+        }
+      } else if (x.rounds && !x.final) {
+        x.rounds.forEach(function (rd) {
+          var sc = [];
+          rd.rows.forEach(function (y, i) { if (y[8] !== "o") sc.push([y[0], -i]); });
+          races.push({ season: season, round: rd.no, gid: gid, cur: true, sc: sc });
+        });
+      }
+    });
+    races.sort(function (a, b) { return a.season - b.season || a.round - b.round || ORDER.indexOf(a.gid) - ORDER.indexOf(b.gid); });
+    var P = {};
+    races.forEach(function (r) {
+      var sc = r.sc;
+      for (var i = 0; i < sc.length; i++) for (var j = i + 1; j < sc.length; j++) {
+        if (sc[i][1] === sc[j][1] || sc[i][0] === sc[j][0]) continue;
+        var u = sc[i], v = sc[j]; if (u[0] > v[0]) { var t = u; u = v; v = t; }
+        var k = u[0] + "\u0001" + v[0], h = P[k] || (P[k] = { A: u[0], B: v[0], n: 0, a: 0, cn: 0, ca: 0, g: {}, last: [] });
+        var aw = u[1] > v[1];
+        h.n++; if (aw) h.a++;
+        var g = h.g[r.gid] || (h.g[r.gid] = [0, 0]); g[aw ? 0 : 1]++;
+        if (r.cur) { h.cn++; if (aw) h.ca++; }
+        h.last.push(aw ? 1 : 0); if (h.last.length > 5) h.last.shift();
+      }
+    });
+    var act = {};
+    ORDER.forEach(function (id) { (ALL[id].standings || []).forEach(function (r) { if (r[9] > 0) act[r[1]] = 1; }); });
+    H2H = { pairs: Object.keys(P).map(function (k) { var h = P[k]; h.b = h.n - h.a; h.cb = h.cn - h.ca; return h; }), active: act };
+    return H2H;
+  }
+  var RIVAL_MIN = 50;
+  var rvClose = function (x, y) { return Math.abs(x.a - x.b) / x.n - Math.abs(y.a - y.b) / y.n || y.n - x.n; };
+  var rvColour = function (n) { return ((clubTeam(n, BASE.season || 18) || {}).colour) || "#8C939D"; };
+  var rvBar = function (a, b, ca, cb) { var pa = a + b ? a / (a + b) * 100 : 50; return '<div class="rvbar"><span style="width:' + pa + "%;background:" + ca + '"></span><span style="width:' + (100 - pa) + "%;background:" + (cb === ca ? "#C9CDD3" : cb) + '"></span></div>'; };
+  var rvCur = function (h) { return h.cn ? "S" + (BASE.season || 18) + " " + h.ca + "–" + h.cb : "Not met in S" + (BASE.season || 18); };
+
+  /* Rivalries page (Records): closest head-to-heads between current drivers. */
+  function rivalriesPage() {
+    var D = h2hAll(), act = D.active, S = BASE.season || 18;
+    var live = D.pairs.filter(function (h) { return act[h.A] && act[h.B]; });
+    var close = live.filter(function (h) { return h.n >= RIVAL_MIN; }).sort(rvClose);
+    var tname = function (n) { return ((clubTeam(n, S) || {}).name) || "Privateer"; };
+    var cmp = function (h) { return "compare.html?a=" + encodeURIComponent(h.A) + "&b=" + encodeURIComponent(h.B); };
+    var nm = function (n, right) { var c = rvColour(n); return '<span class="rvnm' + (right ? " r" : "") + '">' + (right ? "" : '<i style="background:' + c + '"></i>') + plink(n) + (right ? '<i style="background:' + c + '"></i>' : "") + "</span>"; };
+    var row = function (h) {
+      return '<tr><td>' + nm(h.A) + '</td><td class="rvrec"><a href="' + cmp(h) + '" title="Full head to head"><div class="rvnums"><span>' + h.a + "</span><span>" + h.b + "</span></div>" + rvBar(h.a, h.b, rvColour(h.A), rvColour(h.B)) + "</a></td><td>" + nm(h.B, true) +
+        '</td><td class="rvm hidesm">' + h.n + ' races</td><td class="rvm hidesm">' + rvCur(h) + "</td></tr>";
+    };
+    var html = "";
+    var top = close[0];
+    if (top) {
+      var lead = top.a === top.b ? "dead level" : (top.a > top.b ? top.A : top.B) + " has the edge";
+      var ca = rvColour(top.A), cb = rvColour(top.B);
+      html += '<div class="rvhero"><div class="rveb">The closest rivalry in the club</div>' +
+        '<div class="rvvs"><div class="rvdn">' + plink(top.A) + "<small>" + esc(tname(top.A)) + '</small></div><div class="rvsc">' + top.a + "<i>–</i>" + top.b + '</div><div class="rvdn r">' + plink(top.B) + "<small>" + esc(tname(top.B)) + "</small></div></div>" +
+        rvBar(top.a, top.b, ca, cb) + '<div class="rvsub">' + top.n + " races together · " + (top.a === top.b ? "dead level" : "separated by " + Math.abs(top.a - top.b) + " · " + lead) + "</div>" +
+        '<div class="rvsplit">' + ORDER.map(function (id) { var g = top.g[id]; return g ? "<div><b>" + g[0] + "–" + g[1] + "</b><span>" + esc(SHORT(ALL[id])) + "</span></div>" : ""; }).join("") +
+        "<div><b>" + (top.cn ? top.ca + "–" + top.cb : "–") + "</b><span>GT7 Season " + S + "</span></div>" +
+        '<div><span>Last ' + top.last.length + '</span><div class="rvl5">' + top.last.map(function (w) { var n = w ? top.A : top.B; return '<i style="background:' + (w ? ca : (cb === ca ? "#C9CDD3" : cb)) + '" title="' + esc(n) + ' ahead">' + esc(n.charAt(0).toUpperCase()) + "</i>"; }).join("") + "</div></div></div>" +
+        '<a class="rvfull" href="' + cmp(top) + '">Full head to head →</a></div>';
+    }
+    html += '<h2 class="section-title">Closest rivalries</h2><p class="mssub">Current drivers with ' + RIVAL_MIN + "+ races together · closest record first</p>" +
+      '<div class="scroll"><table class="rvt"><tbody>' + close.slice(0, 10).map(row).join("") + "</tbody></table></div>";
+    var season = live.filter(function (h) { return h.cn >= 10; }).sort(function (x, y) { return Math.abs(x.ca - x.cb) - Math.abs(y.ca - y.cb) || y.cn - x.cn; }).slice(0, 4);
+    if (season.length) html += '<h2 class="section-title">Closest this season</h2><p class="mssub">GT7 Season ' + S + " · 10+ races together</p>" + '<div class="rvcards">' + season.map(function (h) {
+      return '<a class="rvc" href="' + cmp(h) + '"><div class="rvcp"><span style="color:' + rvColour(h.A) + '">' + esc(h.A) + '</span><span style="color:' + rvColour(h.B) + '">' + esc(h.B) + '</span></div><div class="rvcs">' + h.ca + "<i>–</i>" + h.cb + '</div><div class="rvcf">' + h.cn + " races · all-time " + h.a + "–" + h.b + "</div></a>";
+    }).join("") + "</div>";
+    html += '<h2 class="section-title">Most races together</h2><p class="mssub">Current drivers</p><div class="scroll"><table class="rvt"><tbody>' + live.slice().sort(function (x, y) { return y.n - x.n; }).slice(0, 5).map(row).join("") + "</tbody></table></div>";
+    html += '<p class="pfnote">Counted as on the compare page: every round both drivers started in the same race and finished with a result – older seasons by round points (same points don’t count), GT7 Season ' + S + " by finishing order. Current drivers = racing in GT7 Season " + S + ". Tap a record for the full head to head.</p>";
+    $("riv").innerHTML = html;
+  }
+
+  /* Biggest rivals on driver profiles (active drivers). */
+  function rivalsBox(N) {
+    var D = h2hAll(), act = D.active;
+    var mine = D.pairs.filter(function (h) { return (h.A === N || h.B === N) && act[h.A] && act[h.B]; }).map(function (h) {
+      var me = h.A === N; return { o: me ? h.B : h.A, w: me ? h.a : h.b, l: me ? h.b : h.a, n: h.n, cw: me ? h.ca : h.cb, cl: me ? h.cb : h.ca, cn: h.cn, A: h.A, B: h.B };
+    });
+    var th = RIVAL_MIN, c = mine.filter(function (m) { return m.n >= th; });
+    if (c.length < 3) { th = 20; c = mine.filter(function (m) { return m.n >= th; }); }
+    if (!c.length) return "";
+    c.sort(function (x, y) { return Math.abs(x.w - x.l) / x.n - Math.abs(y.w - y.l) / y.n || y.n - x.n; });
+    var most = mine.slice().sort(function (x, y) { return y.n - x.n; })[0], S = BASE.season || 18, my = rvColour(N);
+    var rows = c.slice(0, 3).map(function (m) {
+      var oc = rvColour(m.o), lead = m.w > m.l ? N + " leads" : m.w < m.l ? m.o + " leads" : "Level";
+      return '<div class="rvpr"><div class="rvpo"><i style="background:' + oc + '"></i>' + plink(m.o) + "<small>" + esc(lead) + '</small></div><a class="rvpb" href="compare.html?a=' + encodeURIComponent(N) + "&b=" + encodeURIComponent(m.o) + '" title="Full head to head"><div class="rvnums"><span>' + m.w + "</span><em>W – L</em><span>" + m.l + "</span></div>" + rvBar(m.w, m.l, my, oc) +
+        '</a><div class="rvpm"><b>' + m.n + "</b> races · " + (m.cn ? "S" + S + " " + m.cw + "–" + m.cl : "not met in S" + S) + "</div></div>";
+    }).join("");
+    return '<div class="rvp"><div class="rfh"><b>Biggest rivals</b><span>Closest head-to-head records · current drivers, ' + th + "+ races together</span></div>" + rows +
+      '<div class="rvpft"><span>Most races against: ' + plink(most.o) + " · " + most.n + " races · " + most.w + "–" + most.l + '</span><a href="records-rivalries.html">All rivalries →</a></div></div>';
+  }
+
   /* Recent form on driver profiles: the driver's last 10 entries in any series and season, newest on the right. */
   function recentForm(N) {
     var gi = function (x) { var i = ORDER.indexOf(groupOf(x)); return i < 0 ? 9 : i; };
@@ -1364,7 +1470,7 @@
         '<a class="cmpbtn" href="compare.html?a=' + encodeURIComponent(N) + '"><span aria-hidden="true">\u21c4</span> Compare with another driver</a></div></div>' +
       '<div class="pftiles"><div><b>' + o.starts + "</b><span>Starts</span></div><div><b>" + o.wins + "</b><span>Wins</span></div><div><b>" + o.podiums + "</b><span>Podiums</span></div><div><b>" + titles.length + "</b><span>Titles</span></div><div><b>" + fmt(o.points) + "</b><span>Points</span></div><div><b>" + o.seasons.length + "</b><span>Seasons</span></div></div>" +
       ms("starts", 100, "starts") + ms("points", 1000, "points") +
-      (active ? recentForm(N) : "") +
+      (active ? recentForm(N) + rivalsBox(N) : "") +
       '<div class="pfsers">' + series + "</div>" +
       roundByRound(N) +
       '<h2 class="section-title">Season by season</h2><div class="scroll"><table class="pftable"><thead><tr><th scope="col">Season</th><th scope="col">Series</th><th scope="col">Team</th><th scope="col">Finish</th><th scope="col" class="r">Starts</th><th scope="col" class="r">Wins</th><th scope="col" class="r">Podiums</th><th scope="col" class="r">Points</th></tr></thead><tbody>' + trs + "</tbody></table></div>" +
@@ -2037,7 +2143,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-11-29T23:30:00+10:00", what: "" },
+    "home": { when: "2026-11-29T23:56:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-11-26T22:20:00+10:00", what: "Tuesday Series Round 8 results made official" },
     "narly-cup": { when: "2026-11-28T12:52:00+10:00", what: "Narly Cup Round 8 results made official" },
     "gt3-endurance": { when: "2026-11-29T13:39:00+10:00", what: "WJF Trophy Round 8 results made official" }
@@ -2070,13 +2176,14 @@
   if (page === "compare") comparePage();
   if (page === "team") teamPage();
   if (page === "tracks") tracksPage();
+  if (page === "rivalries") rivalriesPage();
 
   /* Site menu: button at the top left of the header opens a panel with the records pages and the calendar. */
   (function () {
     var hw = document.querySelector(".site-header .wrap"); if (!hw) return;
     var REC = [["records-drivers.html", "Driver Records", "Wins, podiums and starts"], ["records-teams.html", "Team Records", "How each team stacks up"],
       ["records-titles.html", "Drivers' Titles", "Every champion, season by season"], ["records-teamtitles.html", "Teams' Titles", "Team champions and team points"],
-      ["records-milestones.html", "Milestones", "Starts and points clubs"], ["tracks.html", "Track History", "Every winner at every track"]];
+      ["records-milestones.html", "Milestones", "Starts and points clubs"], ["tracks.html", "Track History", "Every winner at every track"], ["records-rivalries.html", "Rivalries", "The closest head-to-heads in the club"]];
     var here = location.pathname.split("/").pop() || "index.html";
     var item = function (r) { return '<a href="' + r[0] + '"' + (here === r[0] ? ' aria-current="page"' : "") + "><b>" + esc(r[1]) + "</b><span>" + esc(r[2]) + "</span></a>"; };
     var btn = document.createElement("button");
