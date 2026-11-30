@@ -431,6 +431,28 @@
     }).join("");
   }
 
+  /* Standings podium (top 3 on 2-1-3 steps) – used on driver standings, current and finished seasons. */
+  function teamLogo(name) { var n = (window.TEAM_ALIASES || {})[name] || name; return TEAM_LOGO[n] || ""; }
+  function standingsPodium(head, items) {
+    return '<div class="pod spod"><div class="podhd">' + esc(head) + '</div><div class="podrow">' + [1, 0, 2].map(function (i) {
+      var d = items[i]; if (!d) return "<div></div>";
+      var lg = d.team ? teamLogo(d.team) : "";
+      return '<div class="podp p' + (i + 1) + '"><div class="podd"><div class="podlg">' + (lg ? '<img src="assets/teams/' + lg + '.png" alt="' + esc(d.team) + '">' : "") + "</div>" +
+        '<div class="podnm">' + plink(d.name) + "</div>" + (d.team ? '<div class="podtm">' + bar(d.colour) + esc(d.team) + "</div>" : "") +
+        '<div class="podpts">' + d.pts + " <span>pts</span></div>" + '<div class="pods">' + esc(d.gap) + "</div>" + (d.extra ? '<div class="podcar">' + esc(d.extra) + "</div>" : "") +
+        '</div><div class="podst">' + (i + 1) + "<small>" + ["ST", "ND", "RD"][i] + "</small></div></div>";
+    }).join("") + "</div></div>";
+  }
+  function winnerRow(label, name, teamName, colour) {
+    var lg = teamName ? teamLogo(teamName) : "";
+    return '<div class="tile-row"><span>' + label + '</span><span class="rwn">' + esc(name) + (lg ? '<img src="assets/teams/' + lg + '.png" alt="' + esc(teamName) + '" title="' + esc(teamName) + '">' : colour ? '<i style="background:' + colour + '"></i>' : "") + "</span></div>";
+  }
+  function podiumSlot() {
+    var el = $("spodium");
+    if (!el) { el = document.createElement("section"); el.id = "spodium"; el.setAttribute("aria-label", "Championship top 3"); $("tiles").parentNode.insertBefore(el, $("tiles")); }
+    return el;
+  }
+
   function archivePage() {
     if (S.noPoints) return noPointsPage();
     if ($("h1title")) $("h1title").textContent = "Driver Standings";
@@ -448,12 +470,14 @@
     // Podium boxes (same style as team standings): champion, 2nd, 3rd – team, points and round wins.
     var showTeamsT = (S.season || 99) >= (window.TEAMS_FROM_SEASON || 0) || !!(window.SEASON_TEAMS || {})[S.season];
     var MEDAL = ["var(--gold)", "var(--silver)", "var(--bronze)"], LBL = ["Champion", "2nd", "3rd"];
-    $("tiles").innerHTML = [champ, second, third].filter(Boolean).map(function (x, i) {
+    var top3 = [champ, second, third].filter(Boolean);
+    podiumSlot().innerHTML = standingsPodium("Final standings \u00b7 GT7 Season " + S.season, top3.map(function (x, i) {
       var t = showTeamsT ? clubTeam(x[1], S.season) : null;
       var w = x[3].filter(function (v) { return /^\d+p1d?$/.test(v); }).length;
-      return '<div class="tile" style="border-top:3px solid ' + MEDAL[i] + '"><div class="label">' + LBL[i] + '</div><div class="tile-big' + (i ? "" : " champion") + '" style="display:flex;align-items:center;gap:8px">' + (t ? '<span class="bar" style="background:' + t.colour + ';height:22px"></span>' : "") + esc(x[1]) + '</div><div class="sub">' + (t ? esc(t.name) + " · " : "") + x[6] + " pts · " + w + (w === 1 ? " win" : " wins") + "</div></div>";
-    }).join("");
-    $("tiles").classList.add("tiles3");
+      return { name: x[1], team: t ? t.name : "", colour: t ? t.colour : "", pts: x[6], gap: i ? "\u2212" + (champ[6] - x[6]) + " to champion" : "Champion", extra: w + " win" + (w === 1 ? "" : "s") };
+    }));
+    $("spodium").hidden = false;
+    $("tiles").innerHTML = ""; $("tiles").hidden = true;
 
     var hasPen = S.standings.some(function (x) { return x[7]; });
     var showTeams = (S.season || 99) >= (window.TEAMS_FROM_SEASON || 0) || !!(window.SEASON_TEAMS || {})[S.season];
@@ -1063,7 +1087,8 @@
 
   function championshipPage() {
     teamClick = null;
-    if ($("tiles")) $("tiles").classList.remove("tiles3");
+    if ($("tiles")) { $("tiles").classList.remove("tiles3"); $("tiles").hidden = false; }
+    if ($("spodium")) $("spodium").hidden = true;
     if ($("h1title")) $("h1title").textContent = "Driver Standings";
     if (viewSwitch() === "teams") return teamStandingsPage();
     $("teamFilter").parentNode.hidden = false;
@@ -1091,13 +1116,17 @@
       '<th scope="col" class="r">Starts</th><th scope="col" class="r">Wins</th><th scope="col" class="r">Podiums</th>' +
       '<th scope="col" class="r">Points</th></tr>';
 
+    var top3 = S.standings.slice(0, 3);
+    podiumSlot().innerHTML = standingsPodium("Championship top 3 \u00b7 after Round " + S.standingsAfter, top3.map(function (x, i) {
+      var t = S.teams[x[2]] || { name: "", colour: "#8C939D" };
+      var gap = i ? (x[8] === leader[8] ? "Level \u2013 behind on countback" : "\u2212" + (leader[8] - x[8]) + " to leader") : (tiedWith.length ? "Leader \u2013 ahead on countback" : "Championship leader");
+      return { name: x[1], team: t.name, colour: t.colour, pts: x[8], gap: gap, extra: x[10] + " win" + (x[10] === 1 ? "" : "s") + " \u00b7 " + x[11] + " podium" + (x[11] === 1 ? "" : "s") };
+    }));
+    $("spodium").hidden = false;
+    $("tiles").hidden = false;
     $("tiles").innerHTML =
-      '<div class="tile"><div class="label">Leader</div>' +
-      '<div class="tile-row" style="align-items:baseline"><span class="tile-big champion">' + esc(leader[1]) + '</span><span class="tile-big">' + leader[8] + ' <span style="font-size:15px;color:var(--muted)">pts</span></span></div>' +
-      (tiedWith.length ? '<div class="sub">Level on ' + leader[8] + " with " + tiedWith.map(esc).join(" and ") + ", ahead on countback</div>" : "") +
-      "</div>" +
-      '<div class="tile"><div class="label">Round winners</div>' +
-      winners.map(function (w) { return '<div class="tile-row"><span>R' + w.no + " · " + esc(w.short) + "</span><span>" + esc(w.driver) + "</span></div>"; }).join("") +
+      '<div class="tile rwtile"><div class="label">Round winners</div>' +
+      S.rounds.map(function (r) { var w = r.rows[0], t = S.teams[w[1]] || {}; return winnerRow("R" + r.no + " \u00b7 " + esc(r.short), w[0], t.name, t.colour); }).join("") +
       "</div>";
 
     var cell = roundCell;
@@ -2220,7 +2249,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-11-30T00:28:00+10:00", what: "" },
+    "home": { when: "2026-11-30T22:30:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-11-26T22:20:00+10:00", what: "Tuesday Series Round 8 results made official" },
     "narly-cup": { when: "2026-11-28T12:52:00+10:00", what: "Narly Cup Round 8 results made official" },
     "gt3-endurance": { when: "2026-11-29T13:39:00+10:00", what: "WJF Trophy Round 8 results made official" }
