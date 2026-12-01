@@ -18,7 +18,7 @@ window.SERIES["gt3-endurance"] = {
   // Provisional until the club confirms stewards' reviews are done (remove when told).
   resultNotes: ["DNS = did not start", "DC and RGQ shown as listed in the results"],
   source: "Results transcribed from the club's Round 1–8 result sheets.",
-  standingsRules: "Points: 1st 45, 2nd 43, 3rd 41, 4th 40, then 1 point less per position. TOTAL = all rounds before the drop. DROP = points removed by the one drop round per season (0 if a round was missed). DNS scores 0 and counts as the drop. RGQ scores 0 and is not a drop round. Ties split on countback: most wins, then 2nds, 3rds and so on. STARTS include DC and RGQ; PODIUMS include wins.",
+  standingsRules: "Points: 1st 45, 2nd 43, 3rd 41, 4th 40, then 1 point less per position. TOTAL = all rounds before the drop. DROP = the driver\u2019s lowest round, not counting the final round (the final round can never be dropped). A driver gets a drop if they raced every round, or every round except the final one; anyone who missed an earlier round gets no drop. DNS scores 0 and counts as the drop. RGQ scores 0 and is not a drop round. Ties split on countback: most wins, then 2nds, 3rds and so on. STARTS include DC and RGQ; PODIUMS include wins.",
   standingsSource: "Standings after Round 8 worked out from the round results with the club\u2019s rules (Rounds 1–5 as published by the club).",
 
   teams: {
