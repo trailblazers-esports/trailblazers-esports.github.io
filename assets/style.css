@@ -907,3 +907,8 @@ html.smopen { overflow: hidden; }
   .podtm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .podpts { font-size: 20px; } .p1 .podpts { font-size: 26px; } .podpts span { font-size: 11px; }
 }
+
+/* Floating back button (bottom left) */
+.goback { position: fixed; left: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 50; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); background: rgba(20,21,24,.92); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.5); transition: border-color .2s; }
+.goback:hover { border-color: var(--red); }
+@media print { .goback { display: none; } }

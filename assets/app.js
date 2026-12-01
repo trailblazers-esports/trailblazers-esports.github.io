@@ -1295,7 +1295,7 @@
         return '<tr><td class="nowrap rbrrd"><a href="' + href + '">R' + rd.no + '</a></td><td><a class="rbrno" href="' + href + '">R' + rd.no + "</a>" + esc(rd.short) + '</td><td class="c">' + pos + '</td><td><div class="rbrres">' + res + "</div></td>" + (x.hasLobbies ? "<td>" + (lob || '<span class="none">\u2013</span>') + "</td>" : "") + '<td class="r rbrbl">' + (best || '<span class="none">\u2013</span>') + '</td><td class="c rbrpts">' + roundCell(cellv) + "</td></tr>";
       }).join("");
       var left = (x.roundCount || 10) - x.rounds.length;
-      return '<div class="rbr"><div class="rbrh"><b>' + esc(x.navLabel) + '</b><span>P' + st[0] + " \u00b7 " + st[8] + " pts" + (left > 0 ? " \u00b7 " + left + " rounds to go" : "") + '</span></div><div class="scroll"><table class="pftable rbrt"><thead><tr><th scope="col" class="rbrrd">Rd</th><th scope="col">Track</th><th scope="col" class="c">Pos</th><th scope="col">Result</th>' + (x.hasLobbies ? '<th scope="col">Lobby</th>' : "") + '<th scope="col" class="r rbrbl">Best<span class="rbrlg"> lap</span></th><th scope="col" class="c rbrpts">Points</th></tr></thead><tbody>' + rows + "</tbody></table></div></div>";
+      return '<div class="rbr"><div class="rbrh"><b>' + esc(x.navLabel) + '</b><span>P' + st[0] + " \u00b7 " + st[8] + " pts" + (left > 0 ? " \u00b7 " + left + (left === 1 ? " round to go" : " rounds to go") : "") + '</span></div><div class="scroll"><table class="pftable rbrt"><thead><tr><th scope="col" class="rbrrd">Rd</th><th scope="col">Track</th><th scope="col" class="c">Pos</th><th scope="col">Result</th>' + (x.hasLobbies ? '<th scope="col">Lobby</th>' : "") + '<th scope="col" class="r rbrbl">Best<span class="rbrlg"> lap</span></th><th scope="col" class="c rbrpts">Points</th></tr></thead><tbody>' + rows + "</tbody></table></div></div>";
     }).join("");
     return blocks ? '<h2 class="section-title">Season 18 round by round</h2><div class="rbrs">' + blocks + '</div><p class="pfnote">Pos = finishing position in the round (all lobbies together). Purple best lap = fastest lap of the round. Struck-out points = dropped round (points are shown on larger screens).</p>' : "";
   }
@@ -2249,7 +2249,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-02T00:41:00+10:00", what: "Tuesday Series Round 9 provisional results added" },
+    "home": { when: "2026-12-02T01:50:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-02T00:38:00+10:00", what: "Tuesday Series Round 9 provisional results added" },
     "narly-cup": { when: "2026-11-28T12:52:00+10:00", what: "Narly Cup Round 8 results made official" },
     "gt3-endurance": { when: "2026-11-29T13:39:00+10:00", what: "WJF Trophy Round 8 results made official" }
@@ -2318,6 +2318,18 @@
     document.body.appendChild(b);
     var tick = function () { b.classList.toggle("show", window.scrollY > 700); };
     window.addEventListener("scroll", tick, { passive: true }); tick();
+  })();
+  /* Back button (bottom left, like back-to-top): goes to the previous page on the site. Shown only when the visitor came from another
+     page of this site (useful in the home-screen app, which has no browser back button); not on the home page. */
+  (function () {
+    var fromSite = false;
+    try { fromSite = !!document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1; } catch (e) {}
+    if (!fromSite || page === "home") return;
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "goback"; b.setAttribute("aria-label", "Back"); b.title = "Back";
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M19 12H5m7-7l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    b.addEventListener("click", function () { history.back(); });
+    document.body.appendChild(b);
   })();
   dlButton();
   if (page === "home") driverSearch(document.querySelector(".sub3"), searchList(driverRecordsData(true), teamRecordsData(true)));
