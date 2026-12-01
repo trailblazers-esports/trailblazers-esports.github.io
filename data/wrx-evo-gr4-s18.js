@@ -1,5 +1,5 @@
 // WRX V Evo GR4 Trailblazers, Season 18 (Tuesday series).
-// Transcribed from the club's Round 1-8 result images and the standings image (after Round 4); standings after Round 5 worked out from the results.
+// Transcribed from the club's Round 1-9 result images and the standings image (after Round 4); standings after Round 5 worked out from the results.
 // Driver names use the WJF Trophy standings spelling where the driver also races there.
 
 window.SERIES = window.SERIES || {};
@@ -15,10 +15,11 @@ window.SERIES["wrx-evo-gr4"] = {
   seriesLine: "Tuesday Night Series",
   pages: { results: "wrx-evo-gr4.html", championship: "wrx-evo-gr4-championship.html", calendar: "wrx-evo-gr4-calendar.html", records: "records-drivers.html?series=wrx-evo-gr4", teamrecords: "records-teams.html?series=wrx-evo-gr4", champions: "records-titles.html?series=wrx-evo-gr4" },
   hasLobbies: false,
+  provisional: { rounds: [9], text: "Results pending Round 9 stewards\u2019 reviews" },
   resultNotes: ["DNS = did not start", "DC = disconnected", "RGQ = scores 0, not a drop round"],
-  source: "Results transcribed from the club's Round 1–7 result sheets.",
+  source: "Results transcribed from the club's Round 1–9 result sheets.",
   standingsRules: "Points: 1st 45, 2nd 43, 3rd 41, 4th 40, then 1 point less per position. TOTAL = all rounds before the drop. DROP = points removed by the one drop round per season (0 if a round was missed). DNS scores 0. DC = points for classified position. RGQ scores 0 and is not a drop round (next-lowest score is dropped instead). Ties split on countback: most wins, then 2nds, 3rds and so on.",
-  standingsSource: "Standings after Round 8 worked out from the round results with the club\u2019s points and drop rules (Rounds 1–4 as published by the club). Starts, wins and podiums counted from the round results.",
+  standingsSource: "Standings after Round 9 worked out from the round results with the club\u2019s points and drop rules (Rounds 1–4 as published by the club). Starts, wins and podiums counted from the round results.",
 
   teams: {
     RR: { name: "Roadsick Racing", colour: "#FACC15" },
@@ -175,27 +176,44 @@ window.SERIES["wrx-evo-gr4"] = {
         ["iphonedoc", "RR", "", "EVO", "51:09.616", "+1:21.503", "+1:15.248", "2:27.041", "c"],
         ["MAD_MITCH_76", "MT", "", "WRX", "51:10.356", "+1:22.243", "+0.740", "2:27.342", "c"]
       ]
+    },
+    {
+      no: 9, track: "Autopolis International Racing Course", short: "Autopolis",
+      entries: 11, starters: 11, finishers: 11,
+      rows: [
+        ["iphonedoc", "RR", "", "EVO", "50:00.100", "Winner", "", "1:57.579", "c"],
+        ["Pjmack75", "RR", "", "WRX", "50:05.499", "+5.399", "+5.399", "1:57.946", "c"],
+        ["Kezaudio", "RR", "", "EVO", "50:06.339", "+6.239", "+0.840", "1:57.979", "c"],
+        ["BigBruceTheShark", "MT", "", "WRX", "50:13.203", "+13.103", "+6.864", "1:58.025", "c"],
+        ["Tim_turtle_79", "MT", "", "WRX", "50:19.813", "+19.713", "+6.610", "1:57.916", "c"],
+        ["Colin_t24", "RR", "", "WRX", "50:20.771", "+20.671", "+0.958", "1:57.531", "c"],
+        ["Tankneo-1", "R3", "", "WRX", "50:21.290", "+21.190", "+0.519", "1:58.507", "c"],
+        ["Trickybrewer", "R3", "", "EVO", "50:21.943", "+21.843", "+0.653", "1:58.303", "c"],
+        ["MasoMarvel87", "RR", "", "WRX", "50:23.719", "+23.619", "+1.776", "1:58.031", "c"],
+        ["b-man228", "R3", "", "EVO", "50:44.063", "+43.963", "+20.344", "1:58.661", "c"],
+        ["MAD_MITCH_76", "MT", "", "WRX", "50:51.903", "+51.803", "+7.840", "1:58.302", "c"]
+      ]
     }
   ],
-  // Standings after Round 6, worked out from the round results with the club's rules (no club standings image).
-  // [pos, driver, team, car, [R1..R6], total, drop, gap, points, starts, wins, podiums]
+  // Standings after Round 9, worked out from the round results with the club's rules (no club standings image).
+  // [pos, driver, team, car, [R1..R9], total, drop, gap, points, starts, wins, podiums]
   // Round cell codes: "43p2" = 43 pts, 2nd in that round; "33d" = dropped; "*" suffix = DC; "DNS"; "RGQ"; "–" = did not enter
-  standingsAfter: 8,
+  standingsAfter: 9,
   standings: [
-    ["1", "b-man228", "R3", "EVO", ["41p3", "39", "40", "34d", "40", "38", "35", "45p1"], 312, -34, "Leader", 278, 8, 1, 2],
-    ["2", "MasoMarvel87", "RR", "WRX", ["33d*", "43p2", "37", "38", "41p3", "36", "37", "39"], 304, -33, "-7", 271, 8, 0, 2],
-    ["3", "iphonedoc", "RR", "EVO", ["34", "41p3", "32d", "41p3", "33*", "43p2", "41p3", "37"], 302, -32, "-8", 270, 8, 0, 4],
-    ["4", "Trickybrewer", "R3", "EVO", ["45p1", "36", "33d", "37", "35", "37", "36", "43p2"], 302, -33, "-9", 269, 8, 1, 2],
-    ["5", "Pjmack75", "RR", "WRX", ["38", "37", "38", "36d", "37", "39", "39", "41p3"], 305, -36, "-9", 269, 8, 0, 1],
-    ["6", "Tim_turtle_79", "MT", "WRX", ["35", "34d", "39", "35", "38", "34", "43p2", "40"], 298, -34, "-14", 264, 8, 0, 1],
-    ["7", "MAD_MITCH_76", "MT", "WRX", ["40", "35", "36", "39", "39", "33d", "38", "36"], 296, -33, "-15", 263, 8, 0, 0],
-    ["8", "Kezaudio", "RR", "EVO", ["43p2", "40", "34", "–", "–", "41p3", "34", "38"], 230, 0, "-48", 230, 6, 0, 2],
-    ["9", "S7R_Ando787", "RR", "WRX", ["–", "45p1", "45p1", "43p2", "43p2", "45p1", "DNS", "–"], 221, 0, "-57", 221, 5, 3, 5],
-    ["10", "Colin_t24", "RR", "WRX", ["–", "32", "DNS", "45p1", "45p1", "40", "45p1", "–"], 207, 0, "-71", 207, 5, 3, 3],
-    ["11", "Tankneo-1", "R3", "WRX", ["36", "38", "43p2", "40", "36", "RGQ", "–", "–"], 193, 0, "-85", 193, 6, 0, 1],
-    ["12", "MalevolentOne666", "MT", "WRX", ["37", "33", "35", "DNS", "34*", "DNS", "–", "–"], 139, 0, "-139", 139, 4, 0, 0],
-    ["13", "Bluebloss", "PV", "WRX", ["39", "–", "–", "–", "–", "35", "40", "–"], 114, 0, "-164", 114, 3, 0, 0],
-    ["14", "BigBruceTheShark", "MT", "WRX", ["–", "DNS", "41p3", "–", "–", "–", "–", "–"], 41, 0, "-237", 41, 1, 0, 1],
-    ["15", "ricreene", "R3", "EVO", ["–", "–", "31", "–", "–", "–", "–", "–"], 31, 0, "-247", 31, 1, 0, 0]
+    ["1", "iphonedoc", "RR", "EVO", ["34", "41p3", "32d", "41p3", "33*", "43p2", "41p3", "37", "45p1"], 347, -32, "Leader", 315, 9, 1, 5],
+    ["2", "b-man228", "R3", "EVO", ["41p3", "39", "40", "34d", "40", "38", "35", "45p1", "34"], 346, -34, "-3", 312, 9, 1, 2],
+    ["3", "Pjmack75", "RR", "WRX", ["38", "37", "38", "36d", "37", "39", "39", "41p3", "43p2"], 348, -36, "-3", 312, 9, 0, 2],
+    ["4", "MasoMarvel87", "RR", "WRX", ["33d*", "43p2", "37", "38", "41p3", "36", "37", "39", "35"], 339, -33, "-9", 306, 9, 0, 2],
+    ["5", "Trickybrewer", "R3", "EVO", ["45p1", "36", "33d", "37", "35", "37", "36", "43p2", "36"], 338, -33, "-10", 305, 9, 1, 2],
+    ["6", "Tim_turtle_79", "MT", "WRX", ["35", "34d", "39", "35", "38", "34", "43p2", "40", "39"], 337, -34, "-12", 303, 9, 0, 1],
+    ["7", "MAD_MITCH_76", "MT", "WRX", ["40", "35", "36", "39", "39", "33d", "38", "36", "33"], 329, -33, "-19", 296, 9, 0, 0],
+    ["8", "Kezaudio", "RR", "EVO", ["43p2", "40", "34", "–", "–", "41p3", "34", "38", "41p3"], 271, 0, "-44", 271, 7, 0, 3],
+    ["9", "Colin_t24", "RR", "WRX", ["–", "32", "DNS", "45p1", "45p1", "40", "45p1", "–", "38"], 245, 0, "-70", 245, 6, 3, 3],
+    ["10", "Tankneo-1", "R3", "WRX", ["36", "38", "43p2", "40", "36", "RGQ", "–", "–", "37"], 230, 0, "-85", 230, 7, 0, 1],
+    ["11", "S7R_Ando787", "RR", "WRX", ["–", "45p1", "45p1", "43p2", "43p2", "45p1", "DNS", "–", "–"], 221, 0, "-94", 221, 5, 3, 5],
+    ["12", "MalevolentOne666", "MT", "WRX", ["37", "33", "35", "DNS", "34*", "DNS", "–", "–", "–"], 139, 0, "-176", 139, 4, 0, 0],
+    ["13", "Bluebloss", "PV", "WRX", ["39", "–", "–", "–", "–", "35", "40", "–", "–"], 114, 0, "-201", 114, 3, 0, 0],
+    ["14", "BigBruceTheShark", "MT", "WRX", ["–", "DNS", "41p3", "–", "–", "–", "–", "–", "40"], 81, 0, "-234", 81, 2, 0, 1],
+    ["15", "ricreene", "R3", "EVO", ["–", "–", "31", "–", "–", "–", "–", "–", "–"], 31, 0, "-284", 31, 1, 0, 0]
   ]
 };

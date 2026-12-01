@@ -2249,8 +2249,8 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-11-30T22:30:00+10:00", what: "" },
-    "wrx-evo-gr4": { when: "2026-11-26T22:20:00+10:00", what: "Tuesday Series Round 8 results made official" },
+    "home": { when: "2026-12-02T00:38:00+10:00", what: "Tuesday Series Round 9 provisional results added" },
+    "wrx-evo-gr4": { when: "2026-12-02T00:38:00+10:00", what: "Tuesday Series Round 9 provisional results added" },
     "narly-cup": { when: "2026-11-28T12:52:00+10:00", what: "Narly Cup Round 8 results made official" },
     "gt3-endurance": { when: "2026-11-29T13:39:00+10:00", what: "WJF Trophy Round 8 results made official" }
   };
