@@ -1442,18 +1442,19 @@
       } else if (x.rounds && !x.final) {
         var st = (x.standings || []).filter(function (r) { return r[1] === N; })[0];
         x.rounds.forEach(function (rd, i) {
-          var k = 0, res = null;
+          var k = 0, j = 0, res = null, gp = 0;
           rd.rows.forEach(function (r) {
             var fin = r[8] === "c" || r[8] === "l";
             if (fin) k++;
-            if (r[0] === N && res === null) res = r[4] === "DNS" ? "DNS" : fin ? k : (/^(DNF|DQ|RGQ|DNS)$/.test(r[4]) ? r[4] : "DNF");
+            if (r[4] !== "DNS") j++;
+            if (r[0] === N && res === null) { res = r[4] === "DNS" ? "DNS" : fin ? k : (/^(DNF|DQ|RGQ|DNS)$/.test(r[4]) ? r[4] : "DNF"); if (!fin && r[4] !== "DNS") gp = j; }
           });
           var cv = st ? String((st[4] || [])[i] || "") : "", pv = parseInt(cv, 10);
           // Classified results use the standings points (all lobbies together; DC = scored on finishing position).
           if (res !== null && /^\d/.test(cv) && pv > 0) res = pv >= 45 ? 1 : pv === 43 ? 2 : pv === 41 ? 3 : 44 - pv;
           if (res === null && /^(DNS|RGQ|DQ)$/.test(cv)) res = cv;
           if (res === null) return;
-          list.push({ x: x, season: season, round: rd.no, res: res, track: trackOf(rd.track || rd.short), href: x.pages.results + "#round=" + rd.no });
+          list.push({ x: x, season: season, round: rd.no, res: res, gp: typeof res === "string" && res !== "DNS" ? gp : 0, track: trackOf(rd.track || rd.short), href: x.pages.results + "#round=" + rd.no });
         });
       }
     });
@@ -1464,8 +1465,8 @@
     var cnt = function (t) { return L.filter(function (e) { return e.res === t; }).length; };
     var items = L.map(function (e) {
       var n = typeof e.res === "number", cls = n ? (e.res === 1 ? " w" : e.res === 2 ? " s" : e.res === 3 ? " b" : "") : e.res === "Fin" ? " u" : " x";
-      var tip = "GT7 Season " + e.season + " · " + e.x.navLabel + " Round " + e.round + " · " + e.track + (e.res === "Fin" ? " · finished (place not on record)" : e.tie ? " · level on points with another driver, so the place is shared" : "");
-      return '<a class="rfi" href="' + e.href + '" title="' + esc(tip) + '"><span class="rfc' + cls + '">' + (e.tie ? "=" : "") + esc(String(e.res)) + '</span><span class="rfl">' + esc(SHORT(baseOf(e.x))) + " S" + e.season + "<br>" + esc(e.track) + "</span></a>";
+      var tip = "GT7 Season " + e.season + " · " + e.x.navLabel + " Round " + e.round + " · " + e.track + (e.res === "Fin" ? " · finished (place not on record)" : e.gp ? " · listed " + e.gp + " in the in-game result" : e.tie ? " · level on points with another driver, so the place is shared" : "");
+      return '<a class="rfi" href="' + e.href + '" title="' + esc(tip) + '"><span class="rfc' + cls + '">' + (e.tie ? "=" : "") + esc(String(e.res)) + (e.gp ? '<small class="rfgp">(' + e.gp + ")</small>" : "") + '</span><span class="rfl">' + esc(SHORT(baseOf(e.x))) + " S" + e.season + "<br>" + esc(e.track) + "</span></a>";
     }).join("");
     var sum = [];
     var unk = L.some(function (e) { return e.res === "Fin"; });
@@ -2249,7 +2250,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-04T22:42:00+10:00", what: "Round 9 team standings added in all three series" },
+    "home": { when: "2026-12-05T00:45:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-04T22:42:00+10:00", what: "Round 9 team standings added" },
     "narly-cup": { when: "2026-12-04T22:42:00+10:00", what: "Round 9 team standings added (provisional)" },
     "gt3-endurance": { when: "2026-12-04T22:42:00+10:00", what: "Round 9 team standings added (provisional)" }
