@@ -256,28 +256,28 @@ window.TEAM_CHAMPS = {
   "wrx-evo-gr4": {
     scale: 9,
     teams: {
-      "Roadsick Racing": [14, 24, 16, 24, 24, 24, 22, 16],
-      "Triple R Motorsport": [19, 15, 15, 12, 11, 11, 7, 17],
-      "Mad Turtle Racing": [12, 6, 14, 8, 9, 7, 13, 9]
+      "Roadsick Racing": [14, 24, 16, 24, 24, 24, 22, 16, 24],
+      "Triple R Motorsport": [19, 15, 15, 12, 11, 11, 7, 17, 9],
+      "Mad Turtle Racing": [12, 6, 14, 8, 9, 7, 13, 9, 12]
     }
   },
   "narly-cup": {
     scale: 12,
     teams: {
-      "Roadsick Racing": [30, 33, 23, 26, 33, 33, 27, 29],
-      "Mad Turtle Racing": [24, 23, 26, 31, 23, 24, 23, 25],
-      "Triple R Motorsport": [13, 14, 19, 5, 11, 5, 11, 13],
-      "Gerbil Racing Team": [5, 5, 4, 6, 5, 6, 7, 5]
+      "Roadsick Racing": [30, 33, 23, 26, 33, 33, 27, 29, 28],
+      "Mad Turtle Racing": [24, 23, 26, 31, 23, 24, 23, 25, 27],
+      "Triple R Motorsport": [13, 14, 19, 5, 11, 5, 11, 13, 16],
+      "Gerbil Racing Team": [5, 5, 4, 6, 5, 6, 7, 5, 4]
     }
   },
   "gt3-endurance": {
     scale: 15,
     teams: {
-      "Mad Turtle Racing": [36, 33, 31, 39, 29, 35, 33, 38],
-      "Triple R Motorsport": [27, 31, 36, 17, 26, 12, 22, 16],
-      "MC Motorsport": [14, 29, 15, 15, 25, 37, 23, 27],
-      "Gerbil Racing Team": [16, 12, 0, 23, 13, 21, 23, 20],
-      "Roadsick Racing": [21, 9, 10, 11, 24, 0, 9, 9]
+      "Mad Turtle Racing": [36, 33, 31, 39, 29, 35, 33, 38, 30],
+      "Triple R Motorsport": [27, 31, 36, 17, 26, 12, 22, 16, 15],
+      "MC Motorsport": [14, 29, 15, 15, 25, 37, 23, 27, 39],
+      "Gerbil Racing Team": [16, 12, 0, 23, 13, 21, 23, 20, 15],
+      "Roadsick Racing": [21, 9, 10, 11, 24, 0, 9, 9, 11]
     }
   },
   // GT7 Season 11 – club's "Trailblazers Season 11 Team Championship Standings" sheet (checked 3 Nov 2026; kept as the sheet – club decision).
