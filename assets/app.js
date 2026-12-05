@@ -2466,7 +2466,7 @@
         }).join("");
         return '<div class="cr' + (isNext ? " nx" : "") + '"><div class="rn">Rd<b>' + r.no + '</b></div><div class="tk">' + esc(r.track) + (r.tbc ? ' <span class="tbc" title="Track still to be decided by the club">TBC</span>' : "") + (isNext ? "<small>Next up</small>" : "") + "</div>" + cells + "</div>";
       }).join("");
-    $("rules").textContent = "✓ = raced – the winner is shown (top lobby when there are two); tap for the results. TBC = the club is still choosing the track.";
+    $("rules").textContent = "✓ = raced – the winner is shown (top lobby when there are two); tap for the results." + ((window.CALENDAR.rounds || []).some(function (r) { return r.tbc; }) ? " TBC = the club is still choosing the track." : "");
   }
 
   function calendarPage() {
@@ -2503,7 +2503,7 @@
         '<td class="calc">' + (res ? winners(res) : isNext ? '<span class="winner" style="color:var(--red-text)">Next up</span>' : '<span class="none">—</span>') + "</td>" +
         '<td class="r calc">' + (res ? '<a class="seasontag" href="' + BASE.pages.results + "#round=" + r.no + '">Results</a>' : "") + "</td></tr>";
     }).join("");
-    $("rules").textContent = "Same track for all three series each round. TBC = the club is still choosing the track. Tuesday Series races on Tuesdays, the Narly Cup on Thursdays and the WJF Trophy on Fridays. Winners and results appear once each round is added to the site.";
+    $("rules").textContent = "Same track for all three series each round." + ((window.CALENDAR.rounds || []).some(function (r) { return r.tbc; }) ? " TBC = the club is still choosing the track." : "") + " Tuesday Series races on Tuesdays, the Narly Cup on Thursdays and the WJF Trophy on Fridays. Winners and results appear once each round is added to the site.";
   }
 
   /* ---------------- Game label (GT7) ---------------- */
@@ -2541,7 +2541,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-06T00:15:00+10:00", what: "" },
+    "home": { when: "2026-12-06T06:36:00+10:00", what: "Round 10 confirmed: Yas Marina" },
     "wrx-evo-gr4": { when: "2026-12-04T22:42:00+10:00", what: "Round 9 team standings added" },
     "narly-cup": { when: "2026-12-05T16:43:00+10:00", what: "Narly Cup Round 9 results made official" },
     "gt3-endurance": { when: "2026-12-05T16:39:00+10:00", what: "Round 9 corrections: Tankneo-1 DNF, GLR_Scotty 9 laps down" }
