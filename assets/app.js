@@ -7,8 +7,8 @@
   });
   var page = document.body.getAttribute("data-page");
   // Records pages are club-wide (records-*.html): ?series=<id> shows one series, otherwise All Time.
-  var RECORD_PAGES = /^(records|teamrecords|champions|teamtitles|milestones|seasoncal|tracks|rivalries|driver|compare|team)$/;
-  var REC = { records: "records-drivers.html", teamrecords: "records-teams.html", champions: "records-titles.html", teamtitles: "records-teamtitles.html", milestones: "records-milestones.html", seasoncal: "season-calendar.html", tracks: "tracks.html", rivalries: "records-rivalries.html" };
+  var RECORD_PAGES = /^(records|teamrecords|champions|teamtitles|milestones|seasoncal|tracks|rivalries|awards|driver|compare|team)$/;
+  var REC = { records: "records-drivers.html", teamrecords: "records-teams.html", champions: "records-titles.html", teamtitles: "records-teamtitles.html", milestones: "records-milestones.html", seasoncal: "season-calendar.html", tracks: "tracks.html", rivalries: "records-rivalries.html", awards: "records-awards.html" };
   var wantSeries = RECORD_PAGES.test(page) ? new URLSearchParams(location.search).get("series") : null;
   var BASE = (wantSeries && ALL[wantSeries] && !ALL[wantSeries].group ? ALL[wantSeries] : null) || ALL[document.body.getAttribute("data-series")] || ALL[ORDER[0]];
   var groupOf = function (x) { return x.group || x.id; };
@@ -84,8 +84,8 @@
     // Two rows: results and standings first, then the records pages.
     if (RECORD_PAGES.test(page)) {
       // Records section: its own tabs; Teams' Titles is shown once team championship data exists.
-      $("pageNav").innerHTML = [["records", "Driver Records"], ["teamrecords", "Team Records"], ["champions", "Drivers' Titles"], ["teamtitles", "Teams' Titles"], ["milestones", "Milestones"], ["tracks", "Tracks"], ["rivalries", "Rivalries"]].map(function (t) {
-        return '<a href="' + REC[t[0]] + (t[0] === "seasoncal" || t[0] === "tracks" || t[0] === "rivalries" ? "" : recQuery) + '"' + (t[0] === page ? ' aria-current="page"' : "") + ">" + t[1] + "</a>";
+      $("pageNav").innerHTML = [["records", "Driver Records"], ["teamrecords", "Team Records"], ["champions", "Drivers' Titles"], ["teamtitles", "Teams' Titles"], ["milestones", "Milestones"], ["tracks", "Tracks"], ["rivalries", "Rivalries"], ["awards", "Awards"]].map(function (t) {
+        return '<a href="' + REC[t[0]] + (t[0] === "seasoncal" || t[0] === "tracks" || t[0] === "rivalries" || t[0] === "awards" ? "" : recQuery) + '"' + (t[0] === page ? ' aria-current="page"' : "") + ">" + t[1] + "</a>";
       }).join("");
       if (page === "seasoncal") $("pageNav").hidden = true; // the combined calendar is in the top menu now
     }
@@ -98,7 +98,7 @@
     if (!RECORD_PAGES.test(page) && tabs.length < 2) $("pageNav").hidden = true;
 
     // Records pages: All Time / Tuesday / Narly / WJF picker.
-    if (RECORD_PAGES.test(page) && page !== "seasoncal" && page !== "tracks" && page !== "rivalries" && page !== "driver" && page !== "compare" && page !== "team") {
+    if (RECORD_PAGES.test(page) && page !== "seasoncal" && page !== "tracks" && page !== "rivalries" && page !== "awards" && page !== "driver" && page !== "compare" && page !== "team") {
       var sp = $("scopePicker");
       if (!sp) {
         sp = document.createElement("div"); sp.id = "scopePicker"; sp.className = "pills scope";
@@ -1386,6 +1386,91 @@
     $("riv").innerHTML = html;
   }
 
+  /* Season Awards (Records): worked out from the current season's race results. Average finish / Mr Consistent need 10+ finishes. */
+  function awardsPage() {
+    var SEA = BASE.season || 18, MIN = 10, CAL = window.CALENDAR || {}, total = (CAL.rounds || []).length || 10;
+    var after = Math.min.apply(null, ORDER.map(function (id) { return ALL[id].standingsAfter || 0; }));
+    var final = after >= total && !ORDER.some(function (id) { return ALL[id].provisional; });
+    var secs = function (t) { var m = /^(?:(\d+):)?(\d+):(\d+\.\d+)$/.exec(t || ""); return m ? (+(m[1] || 0)) * 3600 + (+m[2]) * 60 + (+m[3]) : null; };
+    var gap = function (t) { var m = /^\+(?:(\d+):)?(\d+\.\d+)$/.exec(t || ""); return m ? (+(m[1] || 0)) * 60 + (+m[2]) : null; };
+    var avg = function (a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; };
+    var sd = function (a) { var m = avg(a); return Math.sqrt(avg(a.map(function (v) { return (v - m) * (v - m); }))); };
+    var D = {}, races = 0, closest = null;
+    var dr = function (n) { return D[n] || (D[n] = { n: n, st: 0, w: 0, pd: 0, fl: 0, pos: [], h1: [], h2: [], team: null }); };
+    ORDER.forEach(function (id) {
+      var x = ALL[id];
+      (x.rounds || []).forEach(function (rd) {
+        races++;
+        var best = null, k = 0, cls = [];
+        rd.rows.forEach(function (r) { var b = secs(r[7]); if (b && (!best || b < best[1])) best = [r[0], b]; });
+        if (best) dr(best[0]).fl++;
+        rd.rows.forEach(function (r) {
+          if (r[4] === "DNS") return;
+          var d = dr(r[0]); d.st++; d.team = x.teams[r[1]] || d.team;
+          if (r[8] === "o") return;
+          k++; cls.push(r); d.pos.push(k); (rd.no <= Math.ceil(total / 2) ? d.h1 : d.h2).push(k);
+          if (k === 1) d.w++; if (k <= 3) d.pd++;
+        });
+        if (cls[1]) { var gv = gap(cls[1][5]); if (gv != null && (!closest || gv < closest.g)) closest = { g: gv, a: cls[0][0], b: cls[1][0], s: x.navLabel, r: rd.no, t: rd.short, ta: x.teams[cls[0][1]] }; }
+      });
+    });
+    var prev = {}, ever = {};
+    Object.keys(ALL).map(function (k) { return ALL[k]; }).forEach(function (x) {
+      if (x.standingsFormat !== "archive" || !x.standings) return;
+      x.standings.forEach(function (r) { if (archiveStarts(r[3])) ever[r[1]] = 1; });
+      if (x.season !== SEA - 1) return;
+      x.standings.forEach(function (r) { (r[3] || []).forEach(function (c) { c = String(c); var m = /p([123])/.exec(c), v = parseInt(c, 10), p = m ? +m[1] : v > 0 && v <= 40 ? 44 - v : null; if (p) (prev[r[1]] = prev[r[1]] || []).push(p); }); });
+    });
+    var L = Object.keys(D).map(function (n) { return D[n]; });
+    var top = function (f, filt) { return L.filter(filt || function () { return true; }).sort(f); };
+    var col = function (t) { return (t && t.colour) || "#8C939D"; };
+    var tlogo = function (t) { var n = t && ((window.TEAM_ALIASES || {})[t.name] || t.name); return n && TEAM_LOGO[n] ? TEAM_LOGO[n] : ""; };
+    var rest = function (arr, f) { return arr.slice(1, 3).map(function (d) { return "<b>" + esc(d.n) + "</b> " + f(d); }).join(" · "); };
+    var card = function (k, name, team, stat, sub, ru, gold, teamLine) {
+      var lg = tlogo(team);
+      return '<div class="awc' + (gold ? " gold" : "") + '">' + (lg ? '<img class="lg" src="assets/teams/' + lg + '.png" alt="" aria-hidden="true">' : "") + '<div class="k">' + k + '</div><div class="who"><i style="background:' + col(team) + '"></i>' + (teamLine ? esc(name) : plink(name)) + '</div><div class="tm">' + esc(teamLine || (team ? team.name : "")) + '</div><div class="st">' + stat + "<small>" + sub + "</small></div>" + (ru ? '<div class="ru">' + ru + "</div>" : "") + "</div>";
+    };
+    var f1 = function (v) { return v.toFixed(1); };
+    var html = '<p class="lead">The best of GT7 Season ' + SEA + " across all three series – worked out automatically from every race.</p>" +
+      '<div class="awpv' + (final ? " fin" : "") + '">' + (final ? "Final · GT7 Season " + SEA : "Preview · after Round " + after + " · final after Round " + total) + "</div>";
+    // Champions
+    html += '<div class="awsec">' + (final ? "Champions" : "Championship leaders") + '</div><div class="awchamps">' + ORDER.map(function (id) {
+      var x = ALL[id], st = x.standings, l = st[0], t = x.teams[l[2]], g2 = st[1] ? +l[8] - +st[1][8] : 0;
+      return card(esc(x.navLabel), l[1], t, l[8], "pts" + (st[1] ? " · " + (g2 ? (final ? "by " : "leads by ") + g2 : "ahead on countback") : ""), st.slice(1, 3).map(function (r) { return "<b>" + esc(r[1]) + "</b> " + r[8]; }).join(" · "), true);
+    }).join("") + "</div>";
+    // Driver awards
+    var cards = [];
+    var w = top(function (a, b) { return b.w - a.w || b.pd - a.pd; });
+    if (w[0] && w[0].w) cards.push(card("Most wins", w[0].n, w[0].team, w[0].w, "wins from " + w[0].st + " races", rest(w, function (d) { return d.w; })));
+    var pd = top(function (a, b) { return b.pd - a.pd || b.w - a.w; });
+    if (pd[0] && pd[0].pd) cards.push(card("Most podiums", pd[0].n, pd[0].team, pd[0].pd, "podiums" + (pd[0].pd === pd[0].pos.length ? " – every race he finished" : " from " + pd[0].st + " races"), rest(pd, function (d) { return d.pd; })));
+    var fl = top(function (a, b) { return b.fl - a.fl || b.w - a.w; });
+    if (fl[0] && fl[0].fl) cards.push(card("Fastest laps", fl[0].n, fl[0].team, fl[0].fl, "fastest laps", rest(fl, function (d) { return d.fl; })));
+    var q = function (d) { return d.pos.length >= MIN; };
+    var av = top(function (a, b) { return avg(a.pos) - avg(b.pos); }, q);
+    if (av[0]) cards.push(card("Best average finish", av[0].n, av[0].team, f1(avg(av[0].pos)), "average finish · " + av[0].pos.length + " races", MIN + "+ finishes · " + rest(av, function (d) { return f1(avg(d.pos)); })));
+    var cn = top(function (a, b) { return sd(a.pos) - sd(b.pos); }, q);
+    if (cn[0]) cards.push(card("Mr Consistent", cn[0].n, cn[0].team, "±" + f1(sd(cn[0].pos)), "places · never far from his average", MIN + "+ finishes · " + rest(cn, function (d) { return "±" + f1(sd(d.pos)); })));
+    var im = top(function (a, b) { return (avg(a.pos) - avg(prev[a.n])) - (avg(b.pos) - avg(prev[b.n])); }, function (d) { return d.pos.length >= 8 && prev[d.n] && prev[d.n].length >= 8; });
+    if (im[0] && avg(im[0].pos) < avg(prev[im[0].n])) cards.push(card("Most improved", im[0].n, im[0].team, f1(avg(prev[im[0].n])) + " → " + f1(avg(im[0].pos)), "average finish, S" + (SEA - 1) + " → S" + SEA, rest(im, function (d) { return f1(avg(prev[d.n])) + " → " + f1(avg(d.pos)); })));
+    var sf = top(function (a, b) { return (avg(a.h2) - avg(a.h1)) - (avg(b.h2) - avg(b.h1)); }, function (d) { return d.h1.length >= 4 && d.h2.length >= 4; });
+    if (sf[0] && avg(sf[0].h2) < avg(sf[0].h1)) cards.push(card("Strongest finish to the season", sf[0].n, sf[0].team, f1(avg(sf[0].h1)) + " → " + f1(avg(sf[0].h2)), "average finish, R1–" + Math.ceil(total / 2) + " → R" + (Math.ceil(total / 2) + 1) + "–" + total, rest(sf, function (d) { return f1(avg(d.h1)) + " → " + f1(avg(d.h2)); })));
+    var ir = top(function (a, b) { return b.st - a.st; }), irTop = ir.filter(function (d) { return d.st === ir[0].st; });
+    if (ir[0]) cards.push(card("Iron Man", irTop.map(function (d) { return d.n; }).join(" & ").length > 26 ? ir[0].n : irTop[0].n, ir[0].team, ir[0].st + " / " + races, "races started", irTop.length > 1 ? "Shared with " + irTop.slice(1).map(function (d) { return "<b>" + esc(d.n) + "</b>"; }).join(", ") : rest(ir, function (d) { return d.st; })));
+    var rk = top(function (a, b) { return b.pd - a.pd || b.w - a.w || avg(a.pos.length ? a.pos : [99]) - avg(b.pos.length ? b.pos : [99]); }, function (d) { return !ever[d.n] && d.st > 0; });
+    if (rk[0]) cards.push(card("Rookie of the season", rk[0].n, rk[0].team, rk[0].pd, "podium" + (rk[0].pd === 1 ? "" : "s") + " in his first season", rest(rk, function (d) { return d.pd + " podium" + (d.pd === 1 ? "" : "s"); })));
+    if (closest) cards.push(card("Closest finish", closest.a, closest.ta, closest.g.toFixed(3) + "s", esc(closest.s) + " R" + closest.r + " · " + esc(closest.t), "", false, "beat " + closest.b));
+    html += '<div class="awsec">Driver awards · all three series</div><div class="awgrid">' + cards.join("") + "</div>";
+    // Team of the season
+    var tt = {};
+    ORDER.forEach(function (id) { var tc = TC[id]; if (!tc || tc.manufacturers) return; Object.keys(tc.teams || {}).forEach(function (n) { tt[n] = (tt[n] || 0) + (tc.teams[n] || []).reduce(function (a, b) { return a + (+b || 0); }, 0); }); });
+    var tl = Object.keys(tt).sort(function (a, b) { return tt[b] - tt[a]; });
+    if (tl[0]) { var tm0 = { name: tl[0], colour: (CTC[tl[0]] || "#8C939D") };
+      html += '<div class="awsec">Team award</div><div class="awgrid">' + card("Team of the season", tl[0], tm0, tt[tl[0]], "team points", tl.slice(1, 3).map(function (n) { return "<b>" + esc(n) + "</b> " + tt[n]; }).join(" · "), true, "all three series combined") + "</div>"; }
+    html += '<p class="pfnote">All awards use GT7 Season ' + SEA + " race results from all three series. Average finish and Mr Consistent need " + MIN + "+ finishes; RGQ, DNF, DC and DNS don’t count as finishes. Fastest laps = quickest best lap in each race (all lobbies together). Most improved compares average finish with GT7 Season " + (SEA - 1) + " (8+ finishes in each). Strongest finish compares the first and second half of the season (4+ finishes in each). Rookie = first season in the club. Team of the season = team points across all three series.</p>";
+    $("aw").innerHTML = html;
+  }
+
   /* Biggest rivals on driver profiles (active drivers). */
   function rivalsBox(N) {
     var D = h2hAll(), act = D.active;
@@ -2397,7 +2482,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-05T23:54:00+10:00", what: "" },
+    "home": { when: "2026-12-05T23:59:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-04T22:42:00+10:00", what: "Round 9 team standings added" },
     "narly-cup": { when: "2026-12-05T16:43:00+10:00", what: "Narly Cup Round 9 results made official" },
     "gt3-endurance": { when: "2026-12-05T16:39:00+10:00", what: "Round 9 corrections: Tankneo-1 DNF, GLR_Scotty 9 laps down" }
@@ -2431,13 +2516,14 @@
   if (page === "team") teamPage();
   if (page === "tracks") tracksPage();
   if (page === "rivalries") rivalriesPage();
+  if (page === "awards") awardsPage();
 
   /* Site menu: button at the top left of the header opens a panel with the records pages and the calendar. */
   (function () {
     var hw = document.querySelector(".site-header .wrap"); if (!hw) return;
     var REC = [["records-drivers.html", "Driver Records", "Wins, podiums and starts"], ["records-teams.html", "Team Records", "How each team stacks up"],
       ["records-titles.html", "Drivers' Titles", "Every champion, season by season"], ["records-teamtitles.html", "Teams' Titles", "Team champions and team points"],
-      ["records-milestones.html", "Milestones", "Starts and points clubs"], ["tracks.html", "Track History", "Every winner at every track"]];
+      ["records-milestones.html", "Milestones", "Starts and points clubs"], ["tracks.html", "Track History", "Every winner at every track"], ["records-awards.html", "Season Awards", "The best of GT7 Season " + ((window.CALENDAR || {}).season || 18)]];
     var here = location.pathname.split("/").pop() || "index.html";
     var item = function (r) { return '<a href="' + r[0] + '"' + (here === r[0] ? ' aria-current="page"' : "") + "><b>" + esc(r[1]) + "</b><span>" + esc(r[2]) + "</span></a>"; };
     var btn = document.createElement("button");

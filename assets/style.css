@@ -919,3 +919,24 @@ html.smopen { overflow: hidden; }
 .sharebtn { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--tc, var(--red)); background: transparent; color: #fff; font: 700 14px var(--cond); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
 .sharebtn:hover { background: rgba(255,255,255,.06); }
 .sharebtn:disabled { opacity: .6; cursor: wait; }
+
+/* Season Awards */
+.awpv { display: inline-block; font: 700 11px var(--cond); letter-spacing: .16em; text-transform: uppercase; color: #F5B942; border: 1px solid rgba(245,185,66,.5); border-radius: 999px; padding: 4px 10px; margin-bottom: 6px; }
+.awpv.fin { color: #7CF0A8; border-color: rgba(124,240,168,.5); }
+#aw .lead { color: var(--soft); max-width: 760px; margin: 0 0 10px; }
+.awsec { font: 700 13px var(--cond); letter-spacing: .2em; color: var(--dim); text-transform: uppercase; margin: 26px 0 10px; }
+.awchamps, .awgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.awc { position: relative; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); padding: 18px 18px 16px; overflow: hidden; min-width: 0; }
+.awc.gold { background: radial-gradient(420px 180px at 100% 0%, rgba(242,207,91,.16), transparent 70%), var(--panel); border-color: rgba(242,207,91,.35); }
+.awc .lg { position: absolute; right: -12px; bottom: -14px; height: 110px; opacity: .1; pointer-events: none; }
+.awc .k { font: 700 12px var(--cond); letter-spacing: .2em; text-transform: uppercase; color: #F2CF5B; }
+.awc .who { font: 700 28px/1.05 var(--cond); text-transform: uppercase; color: #fff; margin: 8px 0 2px; display: flex; align-items: center; gap: 9px; overflow-wrap: anywhere; }
+.awc .who .plink { color: #fff; text-decoration: none; }
+.awc .who i { width: 4px; height: 24px; border-radius: 2px; flex: none; }
+.awc .tm { font-size: 13px; color: var(--muted); }
+.awc .st { font: 700 34px/1 var(--cond); color: #fff; margin-top: 12px; position: relative; }
+.awc .st small { font: 600 13px var(--body); color: var(--muted); margin-left: 6px; }
+.awc .ru { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); line-height: 1.6; position: relative; }
+.awc .ru b { color: var(--soft); font-weight: 600; }
+@media (max-width: 900px) { .awchamps, .awgrid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .awchamps, .awgrid { grid-template-columns: 1fr; } .awc .who { font-size: 24px; } }
