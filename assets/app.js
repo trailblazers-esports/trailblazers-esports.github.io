@@ -1407,7 +1407,7 @@
   }
 
   /* Recent form on driver profiles: the driver's last 10 entries in any series and season, newest on the right. */
-  function recentForm(N) {
+  function recentForm(N, listOnly) {
     var gi = function (x) { var i = ORDER.indexOf(groupOf(x)); return i < 0 ? 9 : i; };
     var list = [];
     Object.keys(ALL).map(function (k) { return ALL[k]; }).forEach(function (x) {
@@ -1458,9 +1458,10 @@
         });
       }
     });
-    if (!list.length) return "";
+    if (!list.length) return listOnly ? [] : "";
     list.sort(function (a, b) { return a.season - b.season || a.round - b.round || gi(a.x) - gi(b.x); });
     var L = list.slice(-10);
+    if (listOnly) return L;
     var places = L.filter(function (e) { return typeof e.res === "number"; }).map(function (e) { return e.res; });
     var cnt = function (t) { return L.filter(function (e) { return e.res === t; }).length; };
     var items = L.map(function (e) {
@@ -1574,7 +1575,8 @@
     $("profile").innerHTML =
       '<div class="eyebrow">Driver profile</div>' +
       '<div class="pfhead"><div class="pfleft">' + (function () { var tn = (window.TEAM_ALIASES || {})[t.name] || t.name; return TEAM_LOGO[tn] ? '<a class="pflogo" href="team.html?name=' + encodeURIComponent(tn) + '"><img class="tplogo" src="assets/teams/' + TEAM_LOGO[tn] + '.png" alt="' + esc(tn) + ' logo"></a>' : ""; })() + '<div class="pfno" style="background:' + t.colour + '">' + esc(o.no || "–") + '</div></div><div><h1>' + esc(N) + '</h1><div class="pfteam">' + bar(t.colour) + (t.name === "Privateer" ? esc(t.name) : tlink((window.TEAM_ALIASES || {})[t.name] || t.name, t.name)) + (active ? '<span class="pflive">Racing in Season 18</span>' : '<span class="pfold">Last raced Season ' + o.seasons[0] + "</span>") + "</div>" +
-        '<a class="cmpbtn" href="compare.html?a=' + encodeURIComponent(N) + '"><span aria-hidden="true">\u21c4</span> Compare with another driver</a></div></div>' +
+        '<a class="cmpbtn" href="compare.html?a=' + encodeURIComponent(N) + '"><span aria-hidden="true">\u21c4</span> Compare with another driver</a>' +
+        '<br><button type="button" class="sharebtn" id="cardBtn" style="--tc:' + t.colour + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg><span>Download ' + (TRIBUTE[N] ? "tribute" : "driver") + ' card</span></button><div class="dlmsg" id="cardMsg"></div></div></div>' +
       '<div class="pftiles"><div><b>' + o.starts + "</b><span>Starts</span></div><div><b>" + o.wins + "</b><span>Wins</span></div><div><b>" + o.podiums + "</b><span>Podiums</span></div><div><b>" + titles.length + "</b><span>Titles</span></div><div><b>" + fmt(o.points) + "</b><span>Points</span></div><div><b>" + o.seasons.length + "</b><span>Seasons</span></div></div>" +
       ms("starts", 100, "starts") + ms("points", 1000, "points") +
       (active ? recentForm(N) + rivalsBox(N) : "") +
@@ -1582,6 +1584,139 @@
       roundByRound(N) +
       '<h2 class="section-title">Season by season</h2><div class="scroll"><table class="pftable"><thead><tr><th scope="col">Season</th><th scope="col">Series</th><th scope="col">Team</th><th scope="col">Finish</th><th scope="col" class="r">Starts</th><th scope="col" class="r">Wins</th><th scope="col" class="r">Podiums</th><th scope="col" class="r">Points</th></tr></thead><tbody>' + trs + "</tbody></table></div>" +
       '<p class="pfnote">Starts, wins and podiums are counted as on Driver Records. Points are each season’s championship points (after drops and penalties; Season 1 had no points). Finish = championship position out of the drivers in that season’s standings; for the current season it\u2019s the position so far, after the latest round. Teams are from each season’s team list.</p>';
+    // Driver card (Download button): season card for current drivers, career card for everyone else, tribute card for Cav and Wayne.
+    $("cardBtn").addEventListener("click", function () {
+      var btn = $("cardBtn"), lbl = btn.querySelector("span"), was = lbl.textContent;
+      btn.disabled = true; lbl.textContent = "Making image…"; $("cardMsg").textContent = "";
+      var cur = rows.filter(function (r) { return !r.fin; }), ser = {}, seasonsRaced = rows.map(function (r) { return r.season; });
+      rows.forEach(function (r) { var id = groupOf(r.x), z = ser[id] = ser[id] || { st: 0, w: 0, pd: 0, best: null, champ: 0 }; z.st += r.st; z.w += r.w; z.pd += r.pd;
+        if (r.champ) z.champ++; if (r.fin && !r.x.noChampion && (!z.best || r.pos < z.best.pos || (r.pos === z.best.pos && r.season > z.best.season))) z.best = { pos: r.pos, season: r.season }; });
+      var boxes = active ? cur.map(function (r) {
+        var st = r.x.standings, lead = +st[0][8], second = st[1] ? +st[1][8] : lead;
+        return { k: ALL[groupOf(r.x)].navLabel, big: "P" + r.pos, sub: fmt(r.pts) + " pts · " + (r.pos === 1 ? (lead - second ? "leads by " + (lead - second) : "level on points") : (lead - r.pts ? (lead - r.pts) + " behind" : "level on points")) };
+      }) : ORDER.filter(function (id) { return ser[id]; }).map(function (id) { var z = ser[id];
+        return { k: ALL[id].navLabel, big: z.champ ? "Champion" + (z.champ > 1 ? " ×" + z.champ : "") : z.best ? "P" + z.best.pos : "–", sub: z.champ ? "" : z.best ? "GT7 Season " + z.best.season : "" };
+      });
+      var nextSt = (Math.floor(o.starts / 100) + 1) * 100, lo = Math.min.apply(null, seasonsRaced), hi = Math.max.apply(null, seasonsRaced);
+      var data = {
+        name: N, no: o.no || "", team: t, logo: TEAM_LOGO[(window.TEAM_ALIASES || {})[t.name] || t.name] || "", active: active,
+        eyebrow: active ? "GT7 Season " + (BASE.season || 18) + " · after Round " + Math.max.apply(null, cur.map(function (r) { return r.x.standingsAfter || 0; }).concat([0])) : "Career card · GT7 Season" + (lo === hi ? " " + lo : "s " + lo + "–" + hi),
+        stats: [[o.starts, "Starts"], [o.wins, "Wins"], [o.podiums, "Podiums"], [titles.length, "Titles"], [fmt(o.points), "Points"]],
+        boxesLabel: active ? "This season" : "Best season", boxes: boxes.slice(0, 3),
+        form: recentForm(N, true), formLabel: "Last " + "10 races",
+        series: ORDER.filter(function (id) { return ser[id]; }).map(function (id) { return [ALL[id].navLabel.replace(/ Series$| Cup$| Trophy$/, ""), ser[id].st, ser[id].w, ser[id].pd]; }),
+        foot: o.seasons.length + " season" + (o.seasons.length === 1 ? "" : "s") + (active ? " · " + fmt(nextSt - o.starts) + " start" + (nextSt - o.starts === 1 ? "" : "s") + " to the " + fmt(nextSt) + " club" : " · last raced GT7 Season " + hi),
+        facts: { span: lo === hi ? "GT7 S" + lo : "GT7 S" + lo + "–S" + hi, spanL: lo === hi ? "season" : "seasons", starts: o.starts, series: ORDER.filter(function (id) { return ser[id]; }).map(function (id) { return ALL[id].navLabel.replace(/ Series$| Cup$| Trophy$/, ""); }) }
+      };
+      if (data.form.length) { var fs = data.form.map(function (e) { return e.season; }); if (!active) data.formLabel = "Last " + data.form.length + " races (GT7 S" + Math.min.apply(null, fs) + (Math.min.apply(null, fs) === Math.max.apply(null, fs) ? "" : "–S" + Math.max.apply(null, fs)) + ")"; else data.formLabel = "Last " + data.form.length + " races"; }
+      driverCardImage(data).then(function () { lbl.textContent = was; btn.disabled = false; })
+        .catch(function () { lbl.textContent = was; btn.disabled = false; $("cardMsg").textContent = "Couldn’t make the image – please try again."; });
+    });
+  }
+
+  /* Tribute drivers: their card is an "In memory" card (same words as the tribute panels on the Narly Cup and WJF pages). */
+  var TRIBUTE = {
+    "NarlyDude71": { mono: "#71", k: "Always in the race", real: "Cav Bennett", trophy: "Narly Cup", text: "A Trailblazers Original and the very first Mad Turtle recruit. Laid back and loyal as they come, a loving husband and devoted dad, and always loving life in his Jaguar Gr3.", tags: [["Trailblazers Original"], ["Turtle for life", "#34C46E"], ["Jaguar Gr3"]], sign: "Laid back, loyal, always one of us.", glow: "52,196,110" },
+    "WJF73": { mono: "WJF|73", k: "Forever on the grid", real: "Wayne Fraser", trophy: "WJF Trophy", quote: "“Hello Hello”", qsub: "— Wayne, every race night", text: "A Trailblazers Original who drove for Triple R Motorsport. A Star Trek fan through and through, and never happier than in his Hyundai Gr3.", tags: [["Trailblazers Original"], ["Triple R Motorsport", "#F0524A"], ["Hyundai Gr3"]], sign: "Out among the stars, Wayne. Still boldly going.", glow: "120,140,255", stars: true }
+  };
+  function driverCardImage(d) {
+    var W = 1080, H = 1350, SC = 2, COND = "'Barlow Condensed', 'Arial Narrow', sans-serif", BODY = "'Barlow', system-ui, sans-serif";
+    var trib = TRIBUTE[d.name];
+    var load = function (src) { return new Promise(function (res) { if (!src) return res(null); var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { res(null); }; im.src = src; }); };
+    return Promise.all([
+      document.fonts && document.fonts.load ? Promise.all(["700 50px 'Barlow Condensed'", "600 16px 'Barlow Condensed'", "400 16px 'Barlow'", "500 16px 'Barlow'", "italic 500 16px 'Barlow'"].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : null,
+      load("assets/logo.png"), load(d.logo ? "assets/teams/" + d.logo + ".png" + (d.logo === "triple-r" ? "?v=2" : "") : "")
+    ]).then(function (got) {
+      var logo = got[1], tlogo = got[2];
+      var cv = document.createElement("canvas"); cv.width = W * SC; cv.height = H * SC;
+      var g = cv.getContext("2d"); g.scale(SC, SC);
+      var hex = function (h, a) { h = (h || "#8C939D").replace("#", ""); return "rgba(" + parseInt(h.slice(0, 2), 16) + "," + parseInt(h.slice(2, 4), 16) + "," + parseInt(h.slice(4, 6), 16) + "," + a + ")"; };
+      var light = function (h) { h = (h || "#8C939D").replace("#", ""); var r = parseInt(h.slice(0, 2), 16), gg = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); return (0.299 * r + 0.587 * gg + 0.114 * b) > 150; };
+      var sp = function (px) { try { g.letterSpacing = px + "px"; } catch (e) {} };
+      var txt = function (t, x, y, font, col, al, ls) { g.font = font; g.fillStyle = col; g.textAlign = al || "left"; g.textBaseline = "alphabetic"; sp(ls || 0); g.fillText(t, x, y); sp(0); };
+      var meas = function (t, font, ls) { g.font = font; sp(ls || 0); var w = g.measureText(t).width; sp(0); return w; };
+      var rr = function (x, y, w, h, r, fill, stroke) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1.5; g.stroke(); } };
+      var img = function (im, x, y, h, alpha, maxW) { if (!im) return 0; var w = im.naturalWidth / im.naturalHeight * h; if (maxW && w > maxW) { h = h * maxW / w; w = maxW; } g.save(); g.globalAlpha = alpha == null ? 1 : alpha; g.drawImage(im, x, y, w, h); g.restore(); return w; };
+      var rad = function (x, y, r, col) { var gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
+      var wrap = function (t, font, maxW) { var words = t.split(" "), lines = [], cur = ""; g.font = font; words.forEach(function (w) { var tr = cur ? cur + " " + w : w; if (g.measureText(tr).width > maxW && cur) { lines.push(cur); cur = w; } else cur = tr; }); if (cur) lines.push(cur); return lines; };
+      var col = d.team.colour || "#8C939D";
+      g.fillStyle = "#0A0B0E"; g.fillRect(0, 0, W, H);
+      var site = /github\.io$|\.[a-z]{2,}$/.test(location.hostname) ? location.hostname : "trailblazers-esports.github.io";
+      var header = function (sub) { if (logo) { g.save(); g.beginPath(); g.arc(96, 80, 32, 0, Math.PI * 2); g.clip(); g.drawImage(logo, 64, 48, 64, 64); g.restore(); } txt("TRAILBLAZERS eSPORTS RACING", 144, 78, "700 26px " + COND, "#fff", "left", 1); txt(sub, 144, 104, "600 15px " + COND, "#9aa1ab", "left", 4.5); };
+      if (trib) {
+        rad(540, 490, 640, "rgba(" + trib.glow + ",0.14)");
+        if (trib.stars) { for (var i = 0; i < 70; i++) { var sx = (i * 397 % 1000) / 1000 * W, sy = (i * 619 % 1000) / 1000 * H, sr = (i % 3) * .5 + .6; g.fillStyle = "rgba(230,235,255," + (0.35 + (i % 4) * .15) + ")"; g.beginPath(); g.arc(sx, sy, sr, 0, Math.PI * 2); g.fill(); } }
+        if (tlogo) { var lw = 660, lh = tlogo.naturalHeight / tlogo.naturalWidth * lw; g.save(); g.globalAlpha = .07; g.drawImage(tlogo, (W - lw) / 2, 560 - lh / 2, lw, lh); g.restore(); }
+        header("IN MEMORY");
+        g.beginPath(); g.arc(540, 290, 90, 0, Math.PI * 2); g.lineWidth = 3; g.strokeStyle = "rgba(195,200,207,.6)"; g.shadowColor = "rgba(195,200,207,.25)"; g.shadowBlur = 40; g.stroke(); g.shadowBlur = 0;
+        var mono = trib.mono.split("|"); if (mono.length === 1) txt(mono[0], 540, 313, "700 64px " + COND, "#D5DAE0", "center"); else { txt(mono[0], 540, 285, "700 50px " + COND, "#D5DAE0", "center"); txt(mono[1], 540, 333, "700 50px " + COND, "#D5DAE0", "center"); }
+        var y = 440; txt(trib.k.toUpperCase(), 540, y, "700 22px " + COND, "#C3C8CF", "center", 7.5);
+        var nf = 110; while (meas(d.name.toUpperCase(), "700 " + nf + "px " + COND) > 940 && nf > 60) nf -= 4;
+        y += 110; txt(d.name.toUpperCase(), 540, y, "700 " + nf + "px " + COND, "#fff", "center");
+        y += 58; txt(trib.real + " · " + d.team.name, 540, y, "500 34px " + BODY, "#D5DAE0", "center");
+        if (trib.quote) { y += 76; txt(trib.quote, 540, y, "italic 600 46px " + COND, "#fff", "center"); y += 38; txt(trib.qsub.toUpperCase(), 540, y, "500 18px " + COND, "#9aa1ab", "center", 3.6); }
+        y += 64; var para = wrap("The " + trib.trophy + " carries his name. " + trib.text, "400 27px " + BODY, 820);
+        para.forEach(function (l, k) { txt(l, 540, y + k * 40, "400 27px " + BODY, "#B8BEC6", "center"); });
+        y += para.length * 40 + 30;
+        var tf = "700 18px " + COND, tw = trib.tags.map(function (tg) { return meas(tg[0].toUpperCase(), tf, 2.9) + 36 + (tg[1] ? 21 : 0); }), tot = tw.reduce(function (a, b) { return a + b; }, 0) + (tw.length - 1) * 12, tx = 540 - tot / 2;
+        trib.tags.forEach(function (tg, k) { rr(tx, y, tw[k], 44, 22, null, "rgba(255,255,255,.22)"); var ix = tx + 18; if (tg[1]) { g.fillStyle = tg[1]; g.beginPath(); g.arc(ix + 5, y + 22, 5.5, 0, Math.PI * 2); g.fill(); ix += 21; } txt(tg[0].toUpperCase(), ix, y + 29, tf, "#D5DAE0", "left", 2.9); tx += tw[k] + 12; });
+        g.fillStyle = "rgba(255,255,255,.12)"; g.fillRect(64, H - 176, W - 128, 1);
+        var f = d.facts, parts = [[f.span, f.spanL.toUpperCase()], [String(f.starts), "STARTS"], [f.series.length > 2 ? String(f.series.length) : f.series.join(" & ").toUpperCase(), f.series.length > 2 ? "SERIES" : ""]];
+        var pw = parts.map(function (pp) { return meas(pp[0], "700 30px " + COND) + (pp[1] ? 8 + meas(pp[1], "600 22px " + COND, 3) : 0); }), ptot = pw.reduce(function (a, b) { return a + b; }, 0) + 44 * (parts.length - 1), px = 540 - ptot / 2;
+        parts.forEach(function (pp, k) { txt(pp[0], px, H - 124, "700 30px " + COND, "#fff"); if (pp[1]) txt(pp[1], px + meas(pp[0], "700 30px " + COND) + 8, H - 124, "600 22px " + COND, "#9aa1ab", "left", 3); px += pw[k] + 44; });
+        txt(trib.sign, 540, H - 72, "italic 500 28px " + BODY, "#C3C8CF", "center");
+        txt("Trailblazers eSports Racing", 64, H - 30, "500 17px " + BODY, "#6d737d"); txt(site, W - 64, H - 30, "500 17px " + BODY, "#6d737d", "right");
+      } else {
+        rad(W, 0, 900, hex(col, .18)); rad(0, H, 700, hex(col, .07));
+        if (tlogo) { var wl = 470, hl = tlogo.naturalHeight / tlogo.naturalWidth * wl; g.save(); g.globalAlpha = .06; g.drawImage(tlogo, W - wl + 60, 110, wl, hl); g.restore(); }
+        header(d.active ? "DRIVER CARD" : "DRIVER PROFILE");
+        txt(d.eyebrow.toUpperCase(), 64, 215, "700 22px " + COND, light(col) ? col : "#F0605A", "left", 6.6);
+        var bw = 0;
+        if (d.no) { var nw = Math.max(150, meas(String(d.no), "700 84px " + COND) + 40); rr(64, 238, nw, 130, 18, col); txt(String(d.no), 64 + nw / 2, 333, "700 84px " + COND, light(col) ? "#111" : "#fff", "center"); bw = nw + 26; }
+        var nx = 64 + bw, nmax = W - 64 - nx, nsz = 104; while (meas(d.name.toUpperCase(), "700 " + nsz + "px " + COND) > nmax && nsz > 48) nsz -= 4;
+        txt(d.name.toUpperCase(), nx, 318, "700 " + nsz + "px " + COND, "#fff");
+        var lw2 = tlogo ? img(tlogo, nx, 334, 46, 1, 120) + 14 : 0; if (!tlogo) { g.fillStyle = col; g.fillRect(nx, 338, 4, 34); lw2 = 16; }
+        txt(d.team.name, nx + lw2, 368, "500 28px " + BODY, "#C9CDD3");
+        var sw = (W - 128 - 4 * 14) / 5;
+        d.stats.forEach(function (st, k) { var x = 64 + k * (sw + 14); rr(x, 420, sw, 112, 16, "rgba(255,255,255,.035)", "rgba(255,255,255,.12)"); var vf = 52; while (meas(String(st[0]), "700 " + vf + "px " + COND) > sw - 36 && vf > 30) vf -= 2; txt(String(st[0]), x + 18, 482, "700 " + vf + "px " + COND, "#fff"); txt(st[1].toUpperCase(), x + 18, 512, "700 15px " + COND, "#9aa1ab", "left", 3); });
+        var y2 = 590;
+        if (d.boxes.length) {
+          txt(d.boxesLabel.toUpperCase(), 64, y2, "700 18px " + COND, "#9aa1ab", "left", 5);
+          var n = d.boxes.length, bw2 = (W - 128 - (n - 1) * 14) / n;
+          d.boxes.forEach(function (b, k) { var x = 64 + k * (bw2 + 14), yy = y2 + 16; var gr = g.createLinearGradient(x, yy, x + bw2, yy + 116); gr.addColorStop(0, hex(col, .13)); gr.addColorStop(1, "rgba(255,255,255,.02)"); rr(x, yy, bw2, 116, 16, gr, hex(col, .38));
+            txt(b.k.toUpperCase(), x + 22, yy + 36, "700 17px " + COND, light(col) ? col : "#F0605A", "left", 3.4);
+            var bf = n === 3 ? 44 : 54; txt(b.big, x + 22, yy + 94, "700 " + bf + "px " + COND, "#fff"); var bx = x + 22 + meas(b.big, "700 " + bf + "px " + COND) + 10;
+            if (b.sub) { var sf = n === 3 ? 20 : 26, subT = b.sub; while (meas(subT, "600 " + sf + "px " + COND) > x + bw2 - 16 - bx && sf > 14) sf -= 1; txt(subT, bx, yy + 94, "600 " + sf + "px " + COND, "#C9CDD3"); } });
+          y2 += 180;
+        }
+        if (d.form.length) {
+          txt(d.formLabel.toUpperCase(), 64, y2, "700 18px " + COND, "#9aa1ab", "left", 5);
+          var cw = (W - 128 - 9 * 10) / 10;
+          d.form.forEach(function (e, k) { var x = 64 + k * (cw + 10), yy = y2 + 16, num = typeof e.res === "number", fill = num ? (e.res === 1 ? "#F2CF5B" : e.res === 2 ? "#D5DAE0" : e.res === 3 ? "#C98B55" : "#23262C") : e.res === "Fin" ? "#23262C" : "#3a1d1d";
+            rr(x, yy, cw, 70, 12, fill); var tc = num && e.res <= 3 ? "#111" : num || e.res === "Fin" ? "#fff" : "#f08a85"; var tt = (e.tie ? "=" : "") + e.res;
+            txt(String(tt), x + cw / 2, yy + (e.gp ? 40 : 46), (num ? "700 34px " : "700 20px ") + COND, tc, "center"); if (e.gp) txt("(" + e.gp + ")", x + cw / 2, yy + 60, "600 15px " + COND, tc, "center"); });
+          y2 += 136;
+        }
+        if (d.series.length) {
+          txt("CAREER BY SERIES", 64, y2, "700 18px " + COND, "#9aa1ab", "left", 5);
+          d.series.forEach(function (z, k) { var yy = y2 + 16 + k * 66; rr(64, yy, W - 128, 56, 14, "rgba(255,255,255,.03)", "rgba(255,255,255,.12)");
+            txt(z[0].toUpperCase(), 88, yy + 37, "700 22px " + COND, "#C9CDD3", "left", 3); var x = 330;
+            [[z[1], z[1] === 1 ? "start" : "starts"], [z[2], z[2] === 1 ? "win" : "wins"], [z[3], z[3] === 1 ? "podium" : "podiums"]].forEach(function (q) { txt(String(q[0]), x, yy + 38, "700 26px " + COND, "#fff"); x += meas(String(q[0]), "700 26px " + COND) + 6; txt(q[1], x, yy + 38, "600 18px " + COND, "#9aa1ab", "left", 1); x += meas(q[1], "600 18px " + COND, 1) + 34; }); });
+        }
+        txt(d.foot, 64, H - 44, "500 20px " + BODY, "#7d848f"); txt(site, W - 64, H - 44, "500 20px " + BODY, "#7d848f", "right");
+      }
+      var file = d.name.replace(/[^A-Za-z0-9]+/g, "-") + (trib ? "-tribute-card.png" : "-driver-card.png");
+      return new Promise(function (res, rej) {
+        cv.toBlob(function (blob) {
+          if (!blob) return rej(new Error("no image"));
+          var fl = null; try { fl = new File([blob], file, { type: "image/png" }); } catch (e) {}
+          var touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+          if (touch && fl && navigator.canShare && navigator.canShare({ files: [fl] })) navigator.share({ files: [fl], title: d.name }).then(res, function (e) { if (e && e.name === "AbortError") res(); else save(); });
+          else save();
+          function save() { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); res(); }
+        }, "image/png");
+      });
+    });
   }
 
   /* ---------------- Driver comparison (compare.html?a=…&b=…) ---------------- */
@@ -2250,7 +2385,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-05T16:43:00+10:00", what: "Narly Cup Round 9 results made official" },
+    "home": { when: "2026-12-05T23:43:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-04T22:42:00+10:00", what: "Round 9 team standings added" },
     "narly-cup": { when: "2026-12-05T16:43:00+10:00", what: "Narly Cup Round 9 results made official" },
     "gt3-endurance": { when: "2026-12-05T16:39:00+10:00", what: "Round 9 corrections: Tankneo-1 DNF, GLR_Scotty 9 laps down" }

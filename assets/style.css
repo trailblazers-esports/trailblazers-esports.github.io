@@ -914,3 +914,8 @@ html.smopen { overflow: hidden; }
 @media print { .goback { display: none; } }
 .rfc .rfgp { font: 700 11px var(--cond); margin-left: 3px; opacity: .85; letter-spacing: 0; }
 @media (max-width: 760px) { .rfc .rfgp { font-size: 10px; margin-left: 2px; } }
+
+/* Download driver card button (profiles) */
+.sharebtn { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--tc, var(--red)); background: transparent; color: #fff; font: 700 14px var(--cond); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+.sharebtn:hover { background: rgba(255,255,255,.06); }
+.sharebtn:disabled { opacity: .6; cursor: wait; }
