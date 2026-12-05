@@ -1477,7 +1477,8 @@
     var f1 = function (v) { return v.toFixed(1); };
     var teamOf = function (x, r) { return x.standingsFormat === "archive" ? clubTeam(r[1], SEA) : x.teams[r[2]]; };
     var ptsOf = function (x, r) { return x.standingsFormat === "archive" ? +r[6] || 0 : +r[8] || 0; };
-    var html = '<div class="pills awseas" role="group" aria-label="Season">' + list.map(function (n) { return '<a class="pill" href="records-awards.html' + (n === CUR ? "" : "?season=" + n) + '"' + (n === SEA ? ' aria-pressed="true"' : "") + ">S" + n + "</a>"; }).join("") + "</div>" +
+    var html = '<div class="pills awseas" role="group" aria-label="Season"><label class="label" for="awSeason">Season</label><span class="selectwrap"><span class="selectshown" aria-hidden="true">Season ' + SEA + (isCur && !final ? " \u00b7 current" : "") + '</span><select id="awSeason" class="select" aria-label="Season">' +
+      list.map(function (n) { return '<option value="' + n + '"' + (n === SEA ? " selected" : "") + ">Season " + n + (n === CUR && !final ? " \u00b7 current" : "") + "</option>"; }).join("") + "</select></span></div>" +
       '<p class="lead">The best of GT7 Season ' + SEA + " across all three series – worked out automatically from " + (isCur ? "every race" : "the season’s championship results") + ".</p>" +
       '<div class="awpv' + (final ? " fin" : "") + '">' + (final ? "Final · GT7 Season " + SEA : "Preview · after Round " + after + " · final after Round " + total) + "</div>";
     // Champions
@@ -1526,6 +1527,7 @@
       "Average finish and Mr Consistent need " + MIN + "+ finishes; RGQ, DNF, DC and DNS don’t count as finishes. Points machine = championship points across all three series (after drops). Most improved compares average finish with the season before (8+ finishes in each). Strongest finish compares the first and second half of the season (4+ finishes in each). Rookie = first season in the club. Team of the season = team points across all three series" + (tl.length ? "" : " (team championships start in GT7 Season 4)") + ".</p>";
     $("aw").innerHTML = html;
     document.title = "Season " + SEA + " Awards · TB Race Results";
+    $("awSeason").addEventListener("change", function () { var n = +this.value; location.href = "records-awards.html" + (n === CUR ? "" : "?season=" + n); });
   }
 
   /* Biggest rivals on driver profiles (active drivers). */
@@ -2539,7 +2541,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-06T00:06:00+10:00", what: "" },
+    "home": { when: "2026-12-06T00:15:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-04T22:42:00+10:00", what: "Round 9 team standings added" },
     "narly-cup": { when: "2026-12-05T16:43:00+10:00", what: "Narly Cup Round 9 results made official" },
     "gt3-endurance": { when: "2026-12-05T16:39:00+10:00", what: "Round 9 corrections: Tankneo-1 DNF, GLR_Scotty 9 laps down" }
