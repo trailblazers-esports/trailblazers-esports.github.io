@@ -1386,41 +1386,85 @@
     $("riv").innerHTML = html;
   }
 
-  /* Season Awards (Records): worked out from the current season's race results. Average finish / Mr Consistent need 10+ finishes. */
+  /* Season Awards (Records). Current season: worked out from the race results. Older seasons: from the championship sheets
+     (places from podium markers / points, as in Recent form). Average finish and Mr Consistent need 10+ finishes. */
+  function awardsPlaces(x) {
+    // Per round: { name: place } for an archive season (null where the place isn't known).
+    var season = x.season, nR = x.roundCount || 0, out = [];
+    (x.standings || []).forEach(function (r) { nR = Math.max(nR, (r[3] || []).length); });
+    for (var i = 0; i < nR; i++) {
+      var cs = (x.standings || []).map(function (q) { return [q[1], String((q[3] || [])[i] == null ? "" : q[3][i])]; });
+      var pv = function (re) { var c = cs.filter(function (c) { return re.test(c[1]); })[0]; return c ? parseInt(c[1], 10) : null; };
+      var w1 = pv(/p1/), w2 = pv(/p2/), w3 = pv(/p3/), ok = w1 && (w2 == null || w2 === w1 - 2) && (w3 == null || w3 === w1 - 4);
+      var rd = {};
+      cs.forEach(function (c) {
+        var m = /p([123])/.exec(c[1]), v = parseInt(c[1], 10), pl = null;
+        if (m) pl = +m[1]; else if (!/^\d/.test(c[1])) return;
+        else if (x.noPoints) pl = v; else if (season >= 11) pl = v > 0 && v <= 40 ? 44 - v : null; else if (ok && w1 - 1 - v >= 4) pl = w1 - 1 - v;
+        rd[c[0]] = pl;
+      });
+      out.push(rd);
+    }
+    return out;
+  }
   function awardsPage() {
-    var SEA = BASE.season || 18, MIN = 10, CAL = window.CALENDAR || {}, total = (CAL.rounds || []).length || 10;
-    var after = Math.min.apply(null, ORDER.map(function (id) { return ALL[id].standingsAfter || 0; }));
-    var final = after >= total && !ORDER.some(function (id) { return ALL[id].provisional; });
+    var CUR = BASE.season || 18, MIN = 10, CAL = window.CALENDAR || {};
+    var seasons = {}; Object.keys(ALL).forEach(function (k) { var x = ALL[k]; if (x.standings && x.standings.length) seasons[x.season || CUR] = 1; });
+    var list = Object.keys(seasons).map(Number).sort(function (a, b) { return b - a; });
+    var want = parseInt(new URLSearchParams(location.search).get("season"), 10), SEA = seasons[want] ? want : CUR;
+    var isCur = SEA === CUR;
+    var ofSeason = function (n) { return ORDER.map(function (id) { return n === CUR ? ALL[id] : ALL[id + "-s" + n]; }).filter(function (x) { return x && x.standings && x.standings.length; }); };
+    var XS = ofSeason(SEA);
+    var total = isCur ? ((CAL.rounds || []).length || 10) : Math.max.apply(null, XS.map(function (x) { return x.roundCount || 10; }));
+    var after = isCur ? Math.min.apply(null, XS.map(function (x) { return x.standingsAfter || 0; })) : total;
+    var final = !isCur || (after >= total && !XS.some(function (x) { return x.provisional; }));
+    var noPts = XS.every(function (x) { return x.noPoints; });
     var secs = function (t) { var m = /^(?:(\d+):)?(\d+):(\d+\.\d+)$/.exec(t || ""); return m ? (+(m[1] || 0)) * 3600 + (+m[2]) * 60 + (+m[3]) : null; };
     var gap = function (t) { var m = /^\+(?:(\d+):)?(\d+\.\d+)$/.exec(t || ""); return m ? (+(m[1] || 0)) * 60 + (+m[2]) : null; };
     var avg = function (a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; };
     var sd = function (a) { var m = avg(a); return Math.sqrt(avg(a.map(function (v) { return (v - m) * (v - m); }))); };
     var D = {}, races = 0, closest = null;
-    var dr = function (n) { return D[n] || (D[n] = { n: n, st: 0, w: 0, pd: 0, fl: 0, pos: [], h1: [], h2: [], team: null }); };
-    ORDER.forEach(function (id) {
-      var x = ALL[id];
-      (x.rounds || []).forEach(function (rd) {
-        races++;
-        var best = null, k = 0, cls = [];
-        rd.rows.forEach(function (r) { var b = secs(r[7]); if (b && (!best || b < best[1])) best = [r[0], b]; });
-        if (best) dr(best[0]).fl++;
-        rd.rows.forEach(function (r) {
-          if (r[4] === "DNS") return;
-          var d = dr(r[0]); d.st++; d.team = x.teams[r[1]] || d.team;
-          if (r[8] === "o") return;
-          k++; cls.push(r); d.pos.push(k); (rd.no <= Math.ceil(total / 2) ? d.h1 : d.h2).push(k);
-          if (k === 1) d.w++; if (k <= 3) d.pd++;
-        });
-        if (cls[1]) { var gv = gap(cls[1][5]); if (gv != null && (!closest || gv < closest.g)) closest = { g: gv, a: cls[0][0], b: cls[1][0], s: x.navLabel, r: rd.no, t: rd.short, ta: x.teams[cls[0][1]] }; }
+    var dr = function (n) { return D[n] || (D[n] = { n: n, st: 0, w: 0, pd: 0, fl: 0, pts: 0, pos: [], h1: [], h2: [], team: null }); };
+    var placesOf = function (n) {
+      // { name: [places] } for season n (for Most improved).
+      var o = {};
+      ofSeason(n).forEach(function (x) {
+        if (x.standingsFormat === "archive") awardsPlaces(x).forEach(function (rd) { Object.keys(rd).forEach(function (k) { if (rd[k]) (o[k] = o[k] || []).push(rd[k]); }); });
+        else (x.rounds || []).forEach(function (rd) { var k = 0; rd.rows.forEach(function (r) { if (r[8] === "c" || r[8] === "l") { k++; (o[r[0]] = o[r[0]] || []).push(k); } }); });
       });
+      return o;
+    };
+    XS.forEach(function (x) {
+      var half = Math.ceil((x.roundCount || total) / 2);
+      if (x.standingsFormat === "archive") {
+        var P = awardsPlaces(x); races += P.length;
+        x.standings.forEach(function (r) {
+          var cells = r[3] || [], st = archiveStarts(cells); if (!st) return;
+          var d = dr(r[1]); d.st += st; d.team = clubTeam(r[1], SEA) || d.team;
+          d.w += cells.filter(function (v) { return /p1/.test(v); }).length; d.pd += cells.filter(function (v) { return /p[123]/.test(v); }).length;
+          if (!x.noPoints) d.pts += +r[6] || 0;
+          P.forEach(function (rd, i) { var pl = rd[r[1]]; if (pl) { d.pos.push(pl); (i < half ? d.h1 : d.h2).push(pl); } });
+        });
+      } else {
+        x.standings.forEach(function (r) { if (r[9] > 0) dr(r[1]).pts += +r[8] || 0; });
+        (x.rounds || []).forEach(function (rd) {
+          races++;
+          var best = null, k = 0, cls = [];
+          rd.rows.forEach(function (r) { var b = secs(r[7]); if (b && (!best || b < best[1])) best = [r[0], b]; });
+          if (best) dr(best[0]).fl++;
+          rd.rows.forEach(function (r) {
+            if (r[4] === "DNS") return;
+            var d = dr(r[0]); d.st++; d.team = x.teams[r[1]] || d.team;
+            if (r[8] === "o") return;
+            k++; cls.push(r); d.pos.push(k); (rd.no <= half ? d.h1 : d.h2).push(k);
+            if (k === 1) d.w++; if (k <= 3) d.pd++;
+          });
+          if (cls[1]) { var gv = gap(cls[1][5]); if (gv != null && (!closest || gv < closest.g)) closest = { g: gv, a: cls[0][0], b: cls[1][0], s: x.navLabel, r: rd.no, t: rd.short, ta: x.teams[cls[0][1]] }; }
+        });
+      }
     });
-    var prev = {}, ever = {};
-    Object.keys(ALL).map(function (k) { return ALL[k]; }).forEach(function (x) {
-      if (x.standingsFormat !== "archive" || !x.standings) return;
-      x.standings.forEach(function (r) { if (archiveStarts(r[3])) ever[r[1]] = 1; });
-      if (x.season !== SEA - 1) return;
-      x.standings.forEach(function (r) { (r[3] || []).forEach(function (c) { c = String(c); var m = /p([123])/.exec(c), v = parseInt(c, 10), p = m ? +m[1] : v > 0 && v <= 40 ? 44 - v : null; if (p) (prev[r[1]] = prev[r[1]] || []).push(p); }); });
-    });
+    var prev = SEA > 1 ? placesOf(SEA - 1) : {}, ever = {};
+    Object.keys(ALL).map(function (k) { return ALL[k]; }).forEach(function (x) { if (x.standingsFormat === "archive" && x.standings && (x.season || CUR) < SEA) x.standings.forEach(function (r) { if (archiveStarts(r[3] || [])) ever[r[1]] = 1; }); });
     var L = Object.keys(D).map(function (n) { return D[n]; });
     var top = function (f, filt) { return L.filter(filt || function () { return true; }).sort(f); };
     var col = function (t) { return (t && t.colour) || "#8C939D"; };
@@ -1431,21 +1475,26 @@
       return '<div class="awc' + (gold ? " gold" : "") + '">' + (lg ? '<img class="lg" src="assets/teams/' + lg + '.png" alt="" aria-hidden="true">' : "") + '<div class="k">' + k + '</div><div class="who"><i style="background:' + col(team) + '"></i>' + (teamLine ? esc(name) : plink(name)) + '</div><div class="tm">' + esc(teamLine || (team ? team.name : "")) + '</div><div class="st">' + stat + "<small>" + sub + "</small></div>" + (ru ? '<div class="ru">' + ru + "</div>" : "") + "</div>";
     };
     var f1 = function (v) { return v.toFixed(1); };
-    var html = '<p class="lead">The best of GT7 Season ' + SEA + " across all three series – worked out automatically from every race.</p>" +
+    var teamOf = function (x, r) { return x.standingsFormat === "archive" ? clubTeam(r[1], SEA) : x.teams[r[2]]; };
+    var ptsOf = function (x, r) { return x.standingsFormat === "archive" ? +r[6] || 0 : +r[8] || 0; };
+    var html = '<div class="pills awseas" role="group" aria-label="Season">' + list.map(function (n) { return '<a class="pill" href="records-awards.html' + (n === CUR ? "" : "?season=" + n) + '"' + (n === SEA ? ' aria-pressed="true"' : "") + ">S" + n + "</a>"; }).join("") + "</div>" +
+      '<p class="lead">The best of GT7 Season ' + SEA + " across all three series – worked out automatically from " + (isCur ? "every race" : "the season’s championship results") + ".</p>" +
       '<div class="awpv' + (final ? " fin" : "") + '">' + (final ? "Final · GT7 Season " + SEA : "Preview · after Round " + after + " · final after Round " + total) + "</div>";
     // Champions
-    html += '<div class="awsec">' + (final ? "Champions" : "Championship leaders") + '</div><div class="awchamps">' + ORDER.map(function (id) {
-      var x = ALL[id], st = x.standings, l = st[0], t = x.teams[l[2]], g2 = st[1] ? +l[8] - +st[1][8] : 0;
-      return card(esc(x.navLabel), l[1], t, l[8], "pts" + (st[1] ? " · " + (g2 ? (final ? "by " : "leads by ") + g2 : "ahead on countback") : ""), st.slice(1, 3).map(function (r) { return "<b>" + esc(r[1]) + "</b> " + r[8]; }).join(" · "), true);
+    html += '<div class="awsec">' + (final ? "Champions" : "Championship leaders") + '</div><div class="awchamps">' + XS.map(function (x) {
+      var st = x.standings, l = st[0], t = teamOf(x, l), lbl = esc(baseOf(x).navLabel);
+      if (x.noPoints) return card(lbl, l[1], t, x.noChampion ? "–" : "1st", x.noChampion ? "no championship – GT7 Season 1 had no points" : "", st.slice(1, 3).map(function (r) { return "<b>" + esc(r[1]) + "</b>"; }).join(" · "), true);
+      var g2 = st[1] ? ptsOf(x, l) - ptsOf(x, st[1]) : 0;
+      return card(lbl, l[1], t, ptsOf(x, l), "pts" + (st[1] ? " · " + (g2 ? (final ? "by " : "leads by ") + g2 : "ahead on countback") : ""), st.slice(1, 3).map(function (r) { return "<b>" + esc(r[1]) + "</b> " + ptsOf(x, r); }).join(" · "), true);
     }).join("") + "</div>";
     // Driver awards
     var cards = [];
     var w = top(function (a, b) { return b.w - a.w || b.pd - a.pd; });
     if (w[0] && w[0].w) cards.push(card("Most wins", w[0].n, w[0].team, w[0].w, "wins from " + w[0].st + " races", rest(w, function (d) { return d.w; })));
     var pd = top(function (a, b) { return b.pd - a.pd || b.w - a.w; });
-    if (pd[0] && pd[0].pd) cards.push(card("Most podiums", pd[0].n, pd[0].team, pd[0].pd, "podiums" + (pd[0].pd === pd[0].pos.length ? " – every race he finished" : " from " + pd[0].st + " races"), rest(pd, function (d) { return d.pd; })));
-    var fl = top(function (a, b) { return b.fl - a.fl || b.w - a.w; });
-    if (fl[0] && fl[0].fl) cards.push(card("Fastest laps", fl[0].n, fl[0].team, fl[0].fl, "fastest laps", rest(fl, function (d) { return d.fl; })));
+    if (pd[0] && pd[0].pd) cards.push(card("Most podiums", pd[0].n, pd[0].team, pd[0].pd, "podiums" + (pd[0].pd === pd[0].pos.length && pd[0].pd === pd[0].st ? " – every race he finished" : " from " + pd[0].st + " races"), rest(pd, function (d) { return d.pd; })));
+    if (!noPts) { var pm = top(function (a, b) { return b.pts - a.pts; }); if (pm[0] && pm[0].pts) cards.push(card("Points machine", pm[0].n, pm[0].team, pm[0].pts.toLocaleString("en-AU"), "championship points, all series", rest(pm, function (d) { return d.pts.toLocaleString("en-AU"); }))); }
+    if (isCur) { var fl = top(function (a, b) { return b.fl - a.fl || b.w - a.w; }); if (fl[0] && fl[0].fl) cards.push(card("Fastest laps", fl[0].n, fl[0].team, fl[0].fl, "fastest laps", rest(fl, function (d) { return d.fl; }))); }
     var q = function (d) { return d.pos.length >= MIN; };
     var av = top(function (a, b) { return avg(a.pos) - avg(b.pos); }, q);
     if (av[0]) cards.push(card("Best average finish", av[0].n, av[0].team, f1(avg(av[0].pos)), "average finish · " + av[0].pos.length + " races", MIN + "+ finishes · " + rest(av, function (d) { return f1(avg(d.pos)); })));
@@ -1453,22 +1502,30 @@
     if (cn[0]) cards.push(card("Mr Consistent", cn[0].n, cn[0].team, "±" + f1(sd(cn[0].pos)), "places · never far from his average", MIN + "+ finishes · " + rest(cn, function (d) { return "±" + f1(sd(d.pos)); })));
     var im = top(function (a, b) { return (avg(a.pos) - avg(prev[a.n])) - (avg(b.pos) - avg(prev[b.n])); }, function (d) { return d.pos.length >= 8 && prev[d.n] && prev[d.n].length >= 8; });
     if (im[0] && avg(im[0].pos) < avg(prev[im[0].n])) cards.push(card("Most improved", im[0].n, im[0].team, f1(avg(prev[im[0].n])) + " → " + f1(avg(im[0].pos)), "average finish, S" + (SEA - 1) + " → S" + SEA, rest(im, function (d) { return f1(avg(prev[d.n])) + " → " + f1(avg(d.pos)); })));
+    var hh = Math.ceil(total / 2);
     var sf = top(function (a, b) { return (avg(a.h2) - avg(a.h1)) - (avg(b.h2) - avg(b.h1)); }, function (d) { return d.h1.length >= 4 && d.h2.length >= 4; });
-    if (sf[0] && avg(sf[0].h2) < avg(sf[0].h1)) cards.push(card("Strongest finish to the season", sf[0].n, sf[0].team, f1(avg(sf[0].h1)) + " → " + f1(avg(sf[0].h2)), "average finish, R1–" + Math.ceil(total / 2) + " → R" + (Math.ceil(total / 2) + 1) + "–" + total, rest(sf, function (d) { return f1(avg(d.h1)) + " → " + f1(avg(d.h2)); })));
-    var ir = top(function (a, b) { return b.st - a.st; }), irTop = ir.filter(function (d) { return d.st === ir[0].st; });
-    if (ir[0]) cards.push(card("Iron Man", irTop.map(function (d) { return d.n; }).join(" & ").length > 26 ? ir[0].n : irTop[0].n, ir[0].team, ir[0].st + " / " + races, "races started", irTop.length > 1 ? "Shared with " + irTop.slice(1).map(function (d) { return "<b>" + esc(d.n) + "</b>"; }).join(", ") : rest(ir, function (d) { return d.st; })));
-    var rk = top(function (a, b) { return b.pd - a.pd || b.w - a.w || avg(a.pos.length ? a.pos : [99]) - avg(b.pos.length ? b.pos : [99]); }, function (d) { return !ever[d.n] && d.st > 0; });
-    if (rk[0]) cards.push(card("Rookie of the season", rk[0].n, rk[0].team, rk[0].pd, "podium" + (rk[0].pd === 1 ? "" : "s") + " in his first season", rest(rk, function (d) { return d.pd + " podium" + (d.pd === 1 ? "" : "s"); })));
+    if (sf[0] && avg(sf[0].h2) < avg(sf[0].h1)) cards.push(card("Strongest finish to the season", sf[0].n, sf[0].team, f1(avg(sf[0].h1)) + " → " + f1(avg(sf[0].h2)), "average finish, R1–" + hh + " → R" + (hh + 1) + "–" + total, rest(sf, function (d) { return f1(avg(d.h1)) + " → " + f1(avg(d.h2)); })));
+    var ir = top(function (a, b) { return b.st - a.st; }), irTop = ir.filter(function (d) { return ir[0] && d.st === ir[0].st; });
+    if (ir[0]) cards.push(card("Iron Man", ir[0].n, ir[0].team, ir[0].st + " / " + races, "races started", irTop.length > 1 ? "Shared with " + irTop.slice(1, 4).map(function (d) { return "<b>" + esc(d.n) + "</b>"; }).join(", ") + (irTop.length > 4 ? " +" + (irTop.length - 4) + " more" : "") : rest(ir, function (d) { return d.st; })));
+    if (SEA > 1) { var rk = top(function (a, b) { return b.pd - a.pd || b.w - a.w || avg(a.pos.length ? a.pos : [99]) - avg(b.pos.length ? b.pos : [99]); }, function (d) { return !ever[d.n] && d.st >= 3; });
+      if (rk[0]) { var rkPd = rk[0].pd > 0, rkA = function (d) { return d.pos.length ? f1(avg(d.pos)) : "\u2013"; };
+        cards.push(card("Rookie of the season", rk[0].n, rk[0].team, rkPd ? rk[0].pd : rkA(rk[0]), rkPd ? "podium" + (rk[0].pd === 1 ? "" : "s") + " in his first season" : "average finish in his first season", rest(rk, function (d) { return rkPd ? d.pd + " podium" + (d.pd === 1 ? "" : "s") : rkA(d) + " avg"; }))); } }
     if (closest) cards.push(card("Closest finish", closest.a, closest.ta, closest.g.toFixed(3) + "s", esc(closest.s) + " R" + closest.r + " · " + esc(closest.t), "", false, "beat " + closest.b));
+    // Closest title fight: smallest gap between 1st and 2nd in any series
+    var tf = XS.filter(function (x) { return !x.noPoints && x.standings[1]; }).map(function (x) { var a = x.standings[0], b = x.standings[1]; return { x: x, a: a, b: b, g: ptsOf(x, a) - ptsOf(x, b) }; }).sort(function (p, q2) { return p.g - q2.g; });
+    if (tf[0]) { var T0 = tf[0]; cards.push(card("Closest title fight" + (final ? "" : " so far"), T0.a[1], teamOf(T0.x, T0.a), T0.g ? "by " + T0.g : "Level", (T0.g ? (T0.g === 1 ? "point" : "points") : "on points – decided on countback") + " · " + esc(baseOf(T0.x).navLabel), "over <b>" + esc(T0.b[1]) + "</b>" + (tf[1] ? " · next closest: " + esc(baseOf(tf[1].x).navLabel) + " by " + tf[1].g : ""))); }
     html += '<div class="awsec">Driver awards · all three series</div><div class="awgrid">' + cards.join("") + "</div>";
     // Team of the season
     var tt = {};
-    ORDER.forEach(function (id) { var tc = TC[id]; if (!tc || tc.manufacturers) return; Object.keys(tc.teams || {}).forEach(function (n) { tt[n] = (tt[n] || 0) + (tc.teams[n] || []).reduce(function (a, b) { return a + (+b || 0); }, 0); }); });
+    XS.forEach(function (x) { var tc = TC[isCur ? groupOf(x) : x.id]; if (!tc || tc.manufacturers) return; Object.keys(tc.teams || {}).forEach(function (n) { tt[n] = (tt[n] || 0) + (tc.teams[n] || []).reduce(function (a, b) { return a + (+b || 0); }, 0); }); });
     var tl = Object.keys(tt).sort(function (a, b) { return tt[b] - tt[a]; });
     if (tl[0]) { var tm0 = { name: tl[0], colour: (CTC[tl[0]] || "#8C939D") };
       html += '<div class="awsec">Team award</div><div class="awgrid">' + card("Team of the season", tl[0], tm0, tt[tl[0]], "team points", tl.slice(1, 3).map(function (n) { return "<b>" + esc(n) + "</b> " + tt[n]; }).join(" · "), true, "all three series combined") + "</div>"; }
-    html += '<p class="pfnote">All awards use GT7 Season ' + SEA + " race results from all three series. Average finish and Mr Consistent need " + MIN + "+ finishes; RGQ, DNF, DC and DNS don’t count as finishes. Fastest laps = quickest best lap in each race (all lobbies together). Most improved compares average finish with GT7 Season " + (SEA - 1) + " (8+ finishes in each). Strongest finish compares the first and second half of the season (4+ finishes in each). Rookie = first season in the club. Team of the season = team points across all three series.</p>";
+    html += '<p class="pfnote">' + (isCur ? "All awards use GT7 Season " + SEA + " race results from all three series. Fastest laps = quickest best lap in each race (all lobbies together). " :
+      "Worked out from GT7 Season " + SEA + "’s championship results: wins and podiums from the podium markers, other places " + (SEA === 1 ? "as listed on the sheets" : SEA < 11 ? "from the points scored in each round (drivers level on points share the place; rounds the club scored differently are left out)" : "from the points (44 − points)") + ". Fastest laps and closest finish need race times, which older seasons don’t have. ") +
+      "Average finish and Mr Consistent need " + MIN + "+ finishes; RGQ, DNF, DC and DNS don’t count as finishes. Points machine = championship points across all three series (after drops). Most improved compares average finish with the season before (8+ finishes in each). Strongest finish compares the first and second half of the season (4+ finishes in each). Rookie = first season in the club. Team of the season = team points across all three series" + (tl.length ? "" : " (team championships start in GT7 Season 4)") + ".</p>";
     $("aw").innerHTML = html;
+    document.title = "Season " + SEA + " Awards · TB Race Results";
   }
 
   /* Biggest rivals on driver profiles (active drivers). */
@@ -2482,7 +2539,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-05T23:59:00+10:00", what: "" },
+    "home": { when: "2026-12-06T00:06:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-04T22:42:00+10:00", what: "Round 9 team standings added" },
     "narly-cup": { when: "2026-12-05T16:43:00+10:00", what: "Narly Cup Round 9 results made official" },
     "gt3-endurance": { when: "2026-12-05T16:39:00+10:00", what: "Round 9 corrections: Tankneo-1 DNF, GLR_Scotty 9 laps down" }
