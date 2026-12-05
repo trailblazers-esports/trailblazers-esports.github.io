@@ -2308,7 +2308,7 @@
   var CC_NAME = { it: "Italy", br: "Brazil", us: "United States", au: "Australia", be: "Belgium", jp: "Japan", gb: "United Kingdom", fr: "France", es: "Spain", at: "Austria", hr: "Croatia", de: "Germany", ca: "Canada", ae: "United Arab Emirates", ch: "Switzerland" };
   var trackFlag = function (t) { var c = TRACK_CC[t]; return c ? '<img class="trflag" src="assets/flags/' + c + '.svg" alt="' + CC_NAME[c] + '" title="' + CC_NAME[c] + '" width="24" height="18">' : ""; };
   // Layout-specific maps ("Track|Layout" -> slug); a layout without one uses the track's map.
-  var LAYOUT_IMG = { "Tokyo Expressway|South Counterclockwise": "tokyo-south-ccw", "Tokyo Expressway|South Clockwise": "tokyo-south-cw", "Tokyo Expressway|East Clockwise": "tokyo-east-cw", "Tokyo Expressway|East Counterclockwise": "tokyo-east-ccw", "Spa-Francorchamps|Full Circuit": "spa", "Spa-Francorchamps|24h Layout": "spa" };
+  var LAYOUT_IMG = { "Tokyo Expressway|South Counterclockwise": "tokyo-south-ccw", "Tokyo Expressway|South Clockwise": "tokyo-south-cw", "Tokyo Expressway|East Clockwise": "tokyo-east-cw", "Tokyo Expressway|East Counterclockwise": "tokyo-east-ccw", "Spa-Francorchamps|Full Circuit": "spa", "Spa-Francorchamps|24h Layout": "spa", "Dragon Trail|Seaside": "dragon-seaside", "Dragon Trail|Seaside Reverse": "dragon-seaside-rev" };
   var trackArt = function (t, cls, lay) {
     // A layout of a multi-layout track only shows its own map, so missing maps are easy to spot.
     if (lay && !LAYOUT_IMG[t + "|" + lay]) return '<div class="' + cls + ' noimg needmap"><span>Map needed</span></div>';
@@ -2578,7 +2578,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-06T07:44:00+10:00", what: "" },
+    "home": { when: "2026-12-06T07:47:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-04T22:42:00+10:00", what: "Round 9 team standings added" },
     "narly-cup": { when: "2026-12-05T16:43:00+10:00", what: "Narly Cup Round 9 results made official" },
     "gt3-endurance": { when: "2026-12-05T16:39:00+10:00", what: "Round 9 corrections: Tankneo-1 DNF, GLR_Scotty 9 laps down" }
