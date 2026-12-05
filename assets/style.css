@@ -942,3 +942,11 @@ html.smopen { overflow: hidden; }
 @media (max-width: 600px) { .awchamps, .awgrid { grid-template-columns: 1fr; } .awc .who { font-size: 24px; } }
 
 .awseas { margin: 4px 0 14px; }
+/* Track History grouped by layout */
+.trhead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 26px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); font-family: var(--cond); font-weight: 700; font-size: 22px; letter-spacing: .05em; text-transform: uppercase; }
+.trhead:first-child { margin-top: 4px; }
+.trhead a { color: var(--bright); text-decoration: none; display: inline-flex; align-items: center; }
+.trhead a:hover { color: var(--red-text); }
+.trhead small { font-family: var(--sans, inherit); font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.trlay { display: block; font-size: .55em; letter-spacing: .08em; color: var(--muted); margin-top: 2px; }
+@media (max-width: 600px) { .trhead { font-size: 18px; } }
