@@ -1493,10 +1493,22 @@
       var addP = function (n, p) { if (!p || p < 1) return; var o2 = place[n] = place[n] || {}; o2[p] = (o2[p] || 0) + 1; };
       Object.keys(ALL).map(function (k) { return ALL[k]; }).forEach(function (x) {
         if (x.standingsFormat === "archive") {
-          (x.standings || []).forEach(function (r) { (r[3] || []).forEach(function (c) {
-            c = String(c); var m = /p([123])/.exec(c);
+          // Season 1 lists places; Seasons 2–10 places are worked out from the round points (winner's points − 1 − points, checked per round); Season 11 on = 44 − points.
+          var nR = 0; (x.standings || []).forEach(function (r) { nR = Math.max(nR, (r[3] || []).length); });
+          var W = [];
+          for (var i = 0; i < nR; i++) {
+            var cs = (x.standings || []).map(function (q) { return String((q[3] || [])[i] == null ? "" : q[3][i]); });
+            var pv = function (re) { var c = cs.filter(function (c) { return re.test(c); })[0]; return c ? parseInt(c, 10) : null; };
+            var w1 = pv(/p1/), w2 = pv(/p2/), w3 = pv(/p3/);
+            W[i] = w1 && (w2 == null || w2 === w1 - 2) && (w3 == null || w3 === w1 - 4) ? w1 : null;
+          }
+          (x.standings || []).forEach(function (r) { (r[3] || []).forEach(function (c, i) {
+            c = String(c); var m = /p([123])/.exec(c), v = parseInt(c, 10);
             if (m) addP(r[1], +m[1]);
-            else if ((x.season || 0) >= 11) { var v = parseInt(c, 10); if (v > 0 && v <= 40) addP(r[1], 44 - v); }
+            else if (!/^\d/.test(c)) return;
+            else if (x.noPoints) addP(r[1], v);
+            else if ((x.season || 0) >= 11) { if (v > 0 && v <= 40) addP(r[1], 44 - v); }
+            else if (W[i] && W[i] - 1 - v >= 4) addP(r[1], W[i] - 1 - v);
           }); });
         } else if (x.rounds) {
           x.rounds.forEach(function (rd) { var k = 0; rd.rows.forEach(function (r) { if (r[8] === "c" || r[8] === "l") { k++; addP(r[0], k); } }); });
@@ -1519,7 +1531,7 @@
       };
       $("profile").innerHTML = '<div class="eyebrow">Profiles</div><h1>Driver profiles</h1><p class="meta">Every driver, A–Z. Tap a driver to open their profile.</p>' +
         '<div class="dvbar"><div class="scope"><button type="button" class="dvtab" data-m="s18">Season 18</button><button type="button" class="dvtab" data-m="all">All drivers</button></div><span class="meta" id="dvcount"></span></div><div class="dvgrid" id="dvgrid"></div>' +
-        '<p class="pfnote">Race starts are career starts across all three series. Best finish is the driver’s best race result and how many times they’ve achieved it (finishing places below 3rd are only on record from GT7 Season 11).</p>';
+        '<p class="pfnote">Race starts are career starts across all three series. Best finish is the driver’s best race result and how many times they’ve achieved it. Places before GT7 Season 11 are worked out from the points scored in each round.</p>';
       document.querySelectorAll(".dvtab").forEach(function (b) { b.addEventListener("click", function () { draw(b.getAttribute("data-m")); }); });
       draw("s18");
       document.title = "Driver profiles · TB Race Results"; return;
@@ -2385,7 +2397,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-05T23:43:00+10:00", what: "" },
+    "home": { when: "2026-12-05T23:54:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-04T22:42:00+10:00", what: "Round 9 team standings added" },
     "narly-cup": { when: "2026-12-05T16:43:00+10:00", what: "Narly Cup Round 9 results made official" },
     "gt3-endurance": { when: "2026-12-05T16:39:00+10:00", what: "Round 9 corrections: Tankneo-1 DNF, GLR_Scotty 9 laps down" }
