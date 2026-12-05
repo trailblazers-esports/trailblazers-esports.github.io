@@ -2307,8 +2307,10 @@
     "Grand Valley": "us", "Willow Springs": "us", "Tokyo Expressway": "jp" };
   var CC_NAME = { it: "Italy", br: "Brazil", us: "United States", au: "Australia", be: "Belgium", jp: "Japan", gb: "United Kingdom", fr: "France", es: "Spain", at: "Austria", hr: "Croatia", de: "Germany", ca: "Canada", ae: "United Arab Emirates", ch: "Switzerland" };
   var trackFlag = function (t) { var c = TRACK_CC[t]; return c ? '<img class="trflag" src="assets/flags/' + c + '.svg" alt="' + CC_NAME[c] + '" title="' + CC_NAME[c] + '" width="24" height="18">' : ""; };
-  var trackArt = function (t, cls) {
-    var k = TRACK_IMG[t];
+  // Layout-specific maps ("Track|Layout" -> slug); a layout without one uses the track's map.
+  var LAYOUT_IMG = { "Tokyo Expressway|South Counterclockwise": "tokyo-south-ccw", "Tokyo Expressway|South Clockwise": "tokyo-south-cw" };
+  var trackArt = function (t, cls, lay) {
+    var k = (lay && LAYOUT_IMG[t + "|" + lay]) || TRACK_IMG[t];
     if (k) return '<div class="' + cls + '"><img src="assets/tracks/' + k + '.png" alt="' + esc(t) + ' track layout" loading="lazy"></div>';
     var ini = t.replace(/[^A-Za-z ]/g, "").split(/\s+/).filter(Boolean).map(function (w) { return w[0]; }).join("").slice(0, 3).toUpperCase();
     return '<div class="' + cls + ' noimg"><span>' + esc(ini) + "</span></div>";
@@ -2376,7 +2378,7 @@
       var tile = function (o, lay, lg) {
         var l = lay ? o.l.filter(function (e) { return e.layout === lay; }) : o.l, run = l.filter(function (e) { return e.run; }),
           next = upcoming.filter(function (r) { return trackOf(r.track) === o.t && (!lay || layoutOf(r.track, o.t) === lay); })[0], nm = lay || o.t;
-        return '<a class="trcard" href="tracks.html?t=' + encodeURIComponent(o.t) + (lay ? "&amp;l=" + encodeURIComponent(lay) : "") + '">' + trackArt(o.t, "trart") + '<div class="trbody"><div class="trn' + (lg ? " long" : "") + '">' + (lay ? "" : trackFlag(o.t)) + "<span>" + esc(nm).replace(/-/g, "‑") + "</span></div>" +
+        return '<a class="trcard" href="tracks.html?t=' + encodeURIComponent(o.t) + (lay ? "&amp;l=" + encodeURIComponent(lay) : "") + '">' + trackArt(o.t, "trart", lay) + '<div class="trbody"><div class="trn' + (lg ? " long" : "") + '">' + (lay ? "" : trackFlag(o.t)) + "<span>" + esc(nm).replace(/-/g, "‑") + "</span></div>" +
           '<div class="trm">' + (run.length ? rr(l, run.length) + '<div class="trlast">Last raced S' + lastRun(l) + "</div>" : "Not raced yet") + "</div>" +
           (run.length ? '<div class="trw">Most wins</div>' + seriesRows(l, "tsrows") : "") +
           (next ? '<div class="trnext">Next up · Round ' + next.no + "</div>" : "") + "</div></a>";
@@ -2406,7 +2408,7 @@
       return "<tr><td class=\"nowrap\"><a href=\"" + href + '">S' + e.season + " R" + e.round + "</a>" + "" + '</td><td class="nowrap">' + esc(ALL[e.gid].navLabel) + (layouts.length > 1 ? '<div class="sub">' + esc(e.layout || e.name) + "</div>" : "") + "</td>" +
         (e.run ? "<td>" + who(e.pod[0], e.season) + "</td><td class=\"hidesm\">" + who(e.pod[1], e.season) + "</td><td class=\"hidesm\">" + who(e.pod[2], e.season) + "</td>" : '<td colspan="3"><span class="none">Not run</span></td>') + "</tr>";
     }).join("");
-    $("trk").innerHTML = (run.length ? '<h2 class="section-title">Most wins by series</h2>' + '<div class="tsbig">' + ORDER.map(function (id) {
+    $("trk").innerHTML = (LQ && LAYOUT_IMG[T + "|" + LQ] ? trackArt(T, "trhero", LQ) : "") + (run.length ? '<h2 class="section-title">Most wins by series</h2>' + '<div class="tsbig">' + ORDER.map(function (id) {
         var top = seriesTop(l, id), races = l.filter(function (e) { return e.gid === id && e.run; }).length;
         return '<div class="tile"><div class="label">' + esc(ALL[id].navLabel) + "</div>" +
           (top.length ? '<div class="tile-big">' + top.map(function (w) { return '<span style="color:' + tcol(w.n, w.s) + '">' + plink(w.n) + "</span>"; }).join('<span class="tsor"> &amp; </span>') + '</div><div class="sub">' + top[0].c + " win" + (top[0].c === 1 ? "" : "s") + (top.length > 1 ? " each" : "") + " \u00b7 " + races + " race" + (races === 1 ? "" : "s") + " here</div>"
@@ -2574,7 +2576,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-06T07:02:00+10:00", what: "" },
+    "home": { when: "2026-12-06T07:34:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-04T22:42:00+10:00", what: "Round 9 team standings added" },
     "narly-cup": { when: "2026-12-05T16:43:00+10:00", what: "Narly Cup Round 9 results made official" },
     "gt3-endurance": { when: "2026-12-05T16:39:00+10:00", what: "Round 9 corrections: Tankneo-1 DNF, GLR_Scotty 9 laps down" }
