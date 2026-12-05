@@ -256,7 +256,7 @@ window.SERIES["gt3-endurance"] = {
         ["Meggs1","GB","Blue","RCF","1:23:53.263","+1:29.443","+1.217","1:46.106","c"],
         ["ExpatChamp","MT","Blue","V12","1:23:59.275","+1:35.455","+6.012","1:46.810","c"],
         ["GGCAS_39","R3","Blue","RCF","1:24:45.503","+2:21.683","+46.228","1:46.714","c"],
-        ["GLR_Scotty","MT","Blue","RCF","8 Laps","+8 Laps","","1:46.390","l"],
+        ["GLR_Scotty","MT","Blue","RCF","9 Laps","+9 Laps","","1:46.390","l"],
         ["Fatalreaper666","MT","Blue","F296","RGQ","RGQ","","1:46.875","o"],
         ["GoHelpTripleD","PV","Blue","650S","RGQ","RGQ","","1:47.093","o"],
         ["Tankneo-1","R3","Blue","RCF","DNF","DNF","","1:46.327","o"],
