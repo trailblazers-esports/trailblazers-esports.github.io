@@ -950,3 +950,5 @@ html.smopen { overflow: hidden; }
 .trhead small { font-family: var(--sans, inherit); font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--muted); }
 .trlay { display: block; font-size: .55em; letter-spacing: .08em; color: var(--muted); margin-top: 2px; }
 @media (max-width: 600px) { .trhead { font-size: 18px; } }
+.trart.needmap span { font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.28); border: 1px dashed rgba(255,255,255,.18); border-radius: 8px; padding: 10px 16px; }
+@media (max-width: 600px) { .trart.needmap span { font-size: 11px; padding: 6px 8px; } }
