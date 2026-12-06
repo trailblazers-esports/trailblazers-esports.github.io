@@ -2293,7 +2293,8 @@
     "Grand Valley": [[/reverse/i, "Highway 1 Reverse"], [/south/i, "South"], [/./, "Highway 1"]],
     "Lago Maggiore": [[/west/i, "West"], [/./, "Full Course"]],
     "Sardegna": [[/a reverse/i, "Road Track A Reverse"], [/\bB\b/, "Road Track B"], [/./, "Road Track A"]],
-    "Deep Forest": [[/reverse/i, "Reverse"], [/./, "Forward"]]
+    "Deep Forest": [[/reverse/i, "Reverse"], [/./, "Forward"]],
+    "Brands Hatch": [[/indy/i, "Indy Circuit"], [/./, "Grand Prix"]]
   };
   var layoutOf = function (nm, t) { var r = LAYOUT_RULES[t || trackOf(nm)]; if (!r) return ""; for (var i = 0; i < r.length; i++) { var m = r[i][0].exec(nm); if (m) return r[i][1].replace("$1", (m[1] || "").toUpperCase()); } return ""; };
   // Track layout images (assets/tracks/<slug>.png) – add a slug here as each image arrives.
@@ -2308,7 +2309,7 @@
   var CC_NAME = { it: "Italy", br: "Brazil", us: "United States", au: "Australia", be: "Belgium", jp: "Japan", gb: "United Kingdom", fr: "France", es: "Spain", at: "Austria", hr: "Croatia", de: "Germany", ca: "Canada", ae: "United Arab Emirates", ch: "Switzerland" };
   var trackFlag = function (t) { var c = TRACK_CC[t]; return c ? '<img class="trflag" src="assets/flags/' + c + '.svg" alt="' + CC_NAME[c] + '" title="' + CC_NAME[c] + '" width="24" height="18">' : ""; };
   // Layout-specific maps ("Track|Layout" -> slug); a layout without one uses the track's map.
-  var LAYOUT_IMG = { "Tokyo Expressway|South Counterclockwise": "tokyo-south-ccw", "Tokyo Expressway|South Clockwise": "tokyo-south-cw", "Tokyo Expressway|East Clockwise": "tokyo-east-cw", "Tokyo Expressway|East Counterclockwise": "tokyo-east-ccw", "Spa-Francorchamps|Full Circuit": "spa", "Spa-Francorchamps|24h Layout": "spa", "Dragon Trail|Seaside": "dragon-seaside", "Dragon Trail|Seaside Reverse": "dragon-seaside-rev", "Dragon Trail|Gardens": "dragon-gardens", "Dragon Trail|Gardens Reverse": "dragon-gardens-rev", "Fuji|Full Course": "fuji-full", "Fuji|Short Course": "fuji-short", "St Croix|Layout A": "stcroix-a", "St Croix|Layout A Reverse": "stcroix-a-rev", "St Croix|Layout B": "stcroix-b", "St Croix|Layout B Reverse": "stcroix-b-rev", "St Croix|Layout C": "stcroix-c", "St Croix|Layout C Reverse": "stcroix-c-rev", "Autopolis|Full Course": "autopolis-full", "Autopolis|Shortcut Course": "autopolis-short", "Monza|Full Circuit": "monza-full", "Monza|No Chicane": "monza-nochicane", "24 Heures du Mans|Full Circuit": "lemans-full", "24 Heures du Mans|No Chicane": "lemans-nochicane" };
+  var LAYOUT_IMG = { "Tokyo Expressway|South Counterclockwise": "tokyo-south-ccw", "Tokyo Expressway|South Clockwise": "tokyo-south-cw", "Tokyo Expressway|East Clockwise": "tokyo-east-cw", "Tokyo Expressway|East Counterclockwise": "tokyo-east-ccw", "Spa-Francorchamps|Full Circuit": "spa", "Spa-Francorchamps|24h Layout": "spa", "Dragon Trail|Seaside": "dragon-seaside", "Dragon Trail|Seaside Reverse": "dragon-seaside-rev", "Dragon Trail|Gardens": "dragon-gardens", "Dragon Trail|Gardens Reverse": "dragon-gardens-rev", "Fuji|Full Course": "fuji-full", "Fuji|Short Course": "fuji-short", "St Croix|Layout A": "stcroix-a", "St Croix|Layout A Reverse": "stcroix-a-rev", "St Croix|Layout B": "stcroix-b", "St Croix|Layout B Reverse": "stcroix-b-rev", "St Croix|Layout C": "stcroix-c", "St Croix|Layout C Reverse": "stcroix-c-rev", "Autopolis|Full Course": "autopolis-full", "Autopolis|Shortcut Course": "autopolis-short", "Monza|Full Circuit": "monza-full", "Monza|No Chicane": "monza-nochicane", "24 Heures du Mans|Full Circuit": "lemans-full", "24 Heures du Mans|No Chicane": "lemans-nochicane", "Brands Hatch|Grand Prix": "brands-hatch", "Brands Hatch|Indy Circuit": "brands-hatch-indy" };
   var trackArt = function (t, cls, lay) {
     // A layout of a multi-layout track only shows its own map, so missing maps are easy to spot.
     if (lay && !LAYOUT_IMG[t + "|" + lay]) return '<div class="' + cls + ' noimg needmap"><span>Map needed</span></div>';
@@ -2389,7 +2390,7 @@
         var lays = {}; o.l.forEach(function (e) { (lays[e.layout] = lays[e.layout] || []).push(e); });
         upcoming.forEach(function (r) { if (trackOf(r.track) === o.t) { var k = layoutOf(r.track, o.t); lays[k] = lays[k] || []; } });
         var keys = Object.keys(lays).sort(function (a, b) { return roundsOf(lays[b]) - roundsOf(lays[a]) || lays[b].filter(function (e) { return e.run; }).length - lays[a].filter(function (e) { return e.run; }).length || lastRun(lays[b]) - lastRun(lays[a]) || a.localeCompare(b); });
-        var single = keys.length === 1 && keys[0] === "";
+        var single = keys.length === 1; // only one layout raced so far (e.g. Brands Hatch Indy stored but never raced) -> plain track tile
         return '<h2 class="trhead"><a href="tracks.html?t=' + encodeURIComponent(o.t) + '">' + trackFlag(o.t) + "<span>" + esc(o.t) + "</span></a><small>" + (o.run.length ? rr(o.l, o.run.length) : "Not raced yet") + " · " + keys.length + " layout" + (keys.length === 1 ? "" : "s") + "</small></h2>" +
           '<div class="trgrid">' + (single ? tile(o, "", o.t.length > 14) : keys.map(function (k) { return tile(o, k || o.t, keys.some(function (z) { return z.length > 14; })); }).join("")) + "</div>";
       }).join("") + note;
@@ -2578,7 +2579,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-06T10:58:00+10:00", what: "" },
+    "home": { when: "2026-12-06T11:11:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-04T22:42:00+10:00", what: "Round 9 team standings added" },
     "narly-cup": { when: "2026-12-05T16:43:00+10:00", what: "Narly Cup Round 9 results made official" },
     "gt3-endurance": { when: "2026-12-05T16:39:00+10:00", what: "Round 9 corrections: Tankneo-1 DNF, GLR_Scotty 9 laps down" }
