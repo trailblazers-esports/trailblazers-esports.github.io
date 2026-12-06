@@ -2266,7 +2266,7 @@
     [/tokyo/i, "Tokyo Expressway"], [/monza/i, "Monza"], [/sardegna/i, "Sardegna"], [/interlagos/i, "Interlagos"],
     [/watkins/i, "Watkins Glen"], [/panorama|bathurst/i, "Mount Panorama"], [/trial mountain/i, "Trial Mountain"],
     [/spa/i, "Spa-Francorchamps"], [/suzuka/i, "Suzuka"], [/kyoto/i, "Kyoto Driving Park"], [/brands/i, "Brands Hatch"],
-    [/le mans|sarthe/i, "Le Mans"], [/alsace/i, "Alsace"], [/catalunya/i, "Catalunya"], [/red bull/i, "Red Bull Ring"],
+    [/le mans|sarthe|24 heures/i, "24 Heures du Mans"], [/alsace/i, "Alsace"], [/catalunya/i, "Catalunya"], [/red bull/i, "Red Bull Ring"],
     [/st\.? croix/i, "St Croix"], [/dragon trail/i, "Dragon Trail"], [/n[uü]rburgring/i, "Nürburgring"],
     [/gilles|villeneuve/i, "Circuit Gilles-Villeneuve"], [/yas marina|abu dhabi/i, "Yas Marina"], [/blue moon/i, "Blue Moon Bay"],
     [/sugo/i, "Sugo"], [/road atlanta|michelin raceway/i, "Road Atlanta"], [/autopolis/i, "Autopolis"], [/autumn ring/i, "Autumn Ring"],
@@ -2282,7 +2282,7 @@
     "Dragon Trail": [[/gardens.*reverse/i, "Gardens Reverse"], [/gardens/i, "Gardens"], [/seaside.*reverse/i, "Seaside Reverse"], [/./, "Seaside"]],
     "Autopolis": [[/short/i, "Shortcut Course"], [/./, "Full Course"]],
     "Catalunya": [[/no chicane/i, "GP No Chicane"], [/./, "GP"]],
-    "Le Mans": [[/no chicane/i, "No Chicane"], [/./, "Full Circuit"]],
+    "24 Heures du Mans": [[/no chicane/i, "No Chicane"], [/./, "Full Circuit"]],
     "Monza": [[/no chicane/i, "No Chicane"], [/./, "Full Circuit"]],
     "Nürburgring": [[/24|endurance/i, "24h"], [/sprint/i, "Sprint"], [/./, "GP"]],
     "Spa-Francorchamps": [[/24h/i, "24h Layout"], [/./, "Full Circuit"]],
@@ -2297,10 +2297,10 @@
   };
   var layoutOf = function (nm, t) { var r = LAYOUT_RULES[t || trackOf(nm)]; if (!r) return ""; for (var i = 0; i < r.length; i++) { var m = r[i][0].exec(nm); if (m) return r[i][1].replace("$1", (m[1] || "").toUpperCase()); } return ""; };
   // Track layout images (assets/tracks/<slug>.png) – add a slug here as each image arrives.
-  var TRACK_IMG = { "Sugo": "sugo", "Fuji": "fuji", "Circuit Gilles-Villeneuve": "gilles-villeneuve", "Laguna Seca": "laguna-seca", "Willow Springs": "willow-springs", "Yas Marina": "yas-marina", "Daytona": "daytona", "Sardegna": "sardegna", "Le Mans": "le-mans", "High Speed Ring": "high-speed-ring", "Road Atlanta": "road-atlanta", "Kyoto Driving Park": "kyoto", "Grand Valley": "grand-valley", "Mount Panorama": "mount-panorama", "Watkins Glen": "watkins-glen", "Suzuka": "suzuka", "Dragon Trail": "dragon-trail", "Deep Forest": "deep-forest", "Alsace": "alsace", "Lago Maggiore": "lago-maggiore", "Interlagos": "interlagos", "Monza": "monza", "Autopolis": "autopolis", "Blue Moon Bay": "blue-moon-bay", "Brands Hatch": "brands-hatch", "Catalunya": "catalunya", "St Croix": "st-croix", "Spa-Francorchamps": "spa", "Tokyo Expressway": "tokyo", "Trial Mountain": "trial-mountain", "Red Bull Ring": "red-bull-ring", "Nürburgring": "nurburgring" };
+  var TRACK_IMG = { "Sugo": "sugo", "Fuji": "fuji", "Circuit Gilles-Villeneuve": "gilles-villeneuve", "Laguna Seca": "laguna-seca", "Willow Springs": "willow-springs", "Yas Marina": "yas-marina", "Daytona": "daytona", "Sardegna": "sardegna", "24 Heures du Mans": "le-mans", "High Speed Ring": "high-speed-ring", "Road Atlanta": "road-atlanta", "Kyoto Driving Park": "kyoto", "Grand Valley": "grand-valley", "Mount Panorama": "mount-panorama", "Watkins Glen": "watkins-glen", "Suzuka": "suzuka", "Dragon Trail": "dragon-trail", "Deep Forest": "deep-forest", "Alsace": "alsace", "Lago Maggiore": "lago-maggiore", "Interlagos": "interlagos", "Monza": "monza", "Autopolis": "autopolis", "Blue Moon Bay": "blue-moon-bay", "Brands Hatch": "brands-hatch", "Catalunya": "catalunya", "St Croix": "st-croix", "Spa-Francorchamps": "spa", "Tokyo Expressway": "tokyo", "Trial Mountain": "trial-mountain", "Red Bull Ring": "red-bull-ring", "Nürburgring": "nurburgring" };
   // Country of each track (fictional GT7 tracks use the country GT7 places them in). Flags: assets/flags (flag-icons, MIT).
   var TRACK_CC = { "Monza": "it", "Sardegna": "it", "Lago Maggiore": "it", "Interlagos": "br", "Watkins Glen": "us", "Mount Panorama": "au",
-    "Trial Mountain": "us", "Spa-Francorchamps": "be", "Suzuka": "jp", "Kyoto Driving Park": "jp", "Brands Hatch": "gb", "Le Mans": "fr",
+    "Trial Mountain": "us", "Spa-Francorchamps": "be", "Suzuka": "jp", "Kyoto Driving Park": "jp", "Brands Hatch": "gb", "24 Heures du Mans": "fr",
     "Alsace": "fr", "Catalunya": "es", "Red Bull Ring": "at", "St Croix": "fr", "Dragon Trail": "hr", "Nürburgring": "de",
     "Circuit Gilles-Villeneuve": "ca", "Yas Marina": "ae", "Blue Moon Bay": "us", "Sugo": "jp", "Road Atlanta": "us", "Autopolis": "jp",
     "Autumn Ring": "jp", "Deep Forest": "ch", "Fuji": "jp", "Daytona": "us", "Laguna Seca": "us", "Goodwood": "gb", "High Speed Ring": "jp",
@@ -2308,7 +2308,7 @@
   var CC_NAME = { it: "Italy", br: "Brazil", us: "United States", au: "Australia", be: "Belgium", jp: "Japan", gb: "United Kingdom", fr: "France", es: "Spain", at: "Austria", hr: "Croatia", de: "Germany", ca: "Canada", ae: "United Arab Emirates", ch: "Switzerland" };
   var trackFlag = function (t) { var c = TRACK_CC[t]; return c ? '<img class="trflag" src="assets/flags/' + c + '.svg" alt="' + CC_NAME[c] + '" title="' + CC_NAME[c] + '" width="24" height="18">' : ""; };
   // Layout-specific maps ("Track|Layout" -> slug); a layout without one uses the track's map.
-  var LAYOUT_IMG = { "Tokyo Expressway|South Counterclockwise": "tokyo-south-ccw", "Tokyo Expressway|South Clockwise": "tokyo-south-cw", "Tokyo Expressway|East Clockwise": "tokyo-east-cw", "Tokyo Expressway|East Counterclockwise": "tokyo-east-ccw", "Spa-Francorchamps|Full Circuit": "spa", "Spa-Francorchamps|24h Layout": "spa", "Dragon Trail|Seaside": "dragon-seaside", "Dragon Trail|Seaside Reverse": "dragon-seaside-rev", "Dragon Trail|Gardens": "dragon-gardens", "Dragon Trail|Gardens Reverse": "dragon-gardens-rev", "Fuji|Full Course": "fuji-full", "Fuji|Short Course": "fuji-short", "St Croix|Layout A": "stcroix-a", "St Croix|Layout A Reverse": "stcroix-a-rev", "St Croix|Layout B": "stcroix-b", "St Croix|Layout B Reverse": "stcroix-b-rev", "St Croix|Layout C": "stcroix-c", "St Croix|Layout C Reverse": "stcroix-c-rev", "Autopolis|Full Course": "autopolis-full", "Autopolis|Shortcut Course": "autopolis-short", "Monza|Full Circuit": "monza-full", "Monza|No Chicane": "monza-nochicane", "Le Mans|Full Circuit": "lemans-full", "Le Mans|No Chicane": "lemans-nochicane" };
+  var LAYOUT_IMG = { "Tokyo Expressway|South Counterclockwise": "tokyo-south-ccw", "Tokyo Expressway|South Clockwise": "tokyo-south-cw", "Tokyo Expressway|East Clockwise": "tokyo-east-cw", "Tokyo Expressway|East Counterclockwise": "tokyo-east-ccw", "Spa-Francorchamps|Full Circuit": "spa", "Spa-Francorchamps|24h Layout": "spa", "Dragon Trail|Seaside": "dragon-seaside", "Dragon Trail|Seaside Reverse": "dragon-seaside-rev", "Dragon Trail|Gardens": "dragon-gardens", "Dragon Trail|Gardens Reverse": "dragon-gardens-rev", "Fuji|Full Course": "fuji-full", "Fuji|Short Course": "fuji-short", "St Croix|Layout A": "stcroix-a", "St Croix|Layout A Reverse": "stcroix-a-rev", "St Croix|Layout B": "stcroix-b", "St Croix|Layout B Reverse": "stcroix-b-rev", "St Croix|Layout C": "stcroix-c", "St Croix|Layout C Reverse": "stcroix-c-rev", "Autopolis|Full Course": "autopolis-full", "Autopolis|Shortcut Course": "autopolis-short", "Monza|Full Circuit": "monza-full", "Monza|No Chicane": "monza-nochicane", "24 Heures du Mans|Full Circuit": "lemans-full", "24 Heures du Mans|No Chicane": "lemans-nochicane" };
   var trackArt = function (t, cls, lay) {
     // A layout of a multi-layout track only shows its own map, so missing maps are easy to spot.
     if (lay && !LAYOUT_IMG[t + "|" + lay]) return '<div class="' + cls + ' noimg needmap"><span>Map needed</span></div>';
@@ -2578,7 +2578,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-06T10:52:00+10:00", what: "" },
+    "home": { when: "2026-12-06T10:53:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-04T22:42:00+10:00", what: "Round 9 team standings added" },
     "narly-cup": { when: "2026-12-05T16:43:00+10:00", what: "Narly Cup Round 9 results made official" },
     "gt3-endurance": { when: "2026-12-05T16:39:00+10:00", what: "Round 9 corrections: Tankneo-1 DNF, GLR_Scotty 9 laps down" }
