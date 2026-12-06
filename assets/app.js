@@ -2276,7 +2276,7 @@
   var trackOf = function (nm) { for (var i = 0; i < TRACK_RULES.length; i++) if (TRACK_RULES[i][0].test(nm)) return TRACK_RULES[i][1]; return nm; };
   // Layout within a track ("" = the track's only layout). Naming variants across seasons are merged.
   var LAYOUT_RULES = {
-    "Tokyo Expressway": [[/east.*counter/i, "East Counterclockwise"], [/east/i, "East Clockwise"], [/inner/i, "South Inner Loop"], [/south.*counter/i, "South Counterclockwise"], [/south/i, "South Clockwise"]],
+    "Tokyo Expressway": [[/east.*counter/i, "East Counterclockwise"], [/east/i, "East Clockwise"], [/south.*counter|inner/i, "South Counterclockwise"], [/south/i, "South Clockwise"]],
     "St Croix": [[/\b([ABC])\b.*reverse/i, "Layout $1 Reverse"], [/\b([ABC])\b/i, "Layout $1"]],
     "Kyoto Driving Park": [[/miyabi.*reverse/i, "Yamagiwa + Miyabi Reverse"], [/miyabi/i, "Yamagiwa + Miyabi"], [/reverse/i, "Yamagiwa Reverse"], [/./, "Yamagiwa"]],
     "Dragon Trail": [[/gardens.*reverse/i, "Gardens Reverse"], [/gardens/i, "Gardens"], [/seaside.*reverse/i, "Seaside Reverse"], [/./, "Seaside"]],
@@ -2578,7 +2578,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-06T08:16:00+10:00", what: "" },
+    "home": { when: "2026-12-06T10:27:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-04T22:42:00+10:00", what: "Round 9 team standings added" },
     "narly-cup": { when: "2026-12-05T16:43:00+10:00", what: "Narly Cup Round 9 results made official" },
     "gt3-endurance": { when: "2026-12-05T16:39:00+10:00", what: "Round 9 corrections: Tankneo-1 DNF, GLR_Scotty 9 laps down" }
