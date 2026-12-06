@@ -1172,7 +1172,8 @@
     $("eyebrow").textContent = "Season " + season + (after ? " · after Round " + after : "");
     var CAL = window.CALENDAR, nr = CAL && CAL.season === season ? CAL.rounds.filter(function (r) { return r.no === after + 1; })[0] : null;
     if (nr) {
-      $("next").innerHTML = '<div><div class="k">Next up · Round ' + nr.no + '</div><div class="t">' + esc(nr.track) + '</div></div><div class="d">' + nr.dates.map(function (d, i) {
+      var nT = trackOf(nr.track), nL = layoutOf(nr.track, nT), nM = LAYOUT_IMG[nT + "|" + nL] ? nL : "";
+      $("next").innerHTML = '<a class="nxmap" href="tracks.html?t=' + encodeURIComponent(nT) + (nM ? "&amp;l=" + encodeURIComponent(nM) : "") + '" aria-label="' + esc(nT) + ' track history">' + trackArt(nT, "nxm", nM) + "</a>" + '<div><div class="k">Next up · Round ' + nr.no + '</div><div class="t">' + esc(nr.track) + '</div></div><div class="d">' + nr.dates.map(function (d, i) {
         var x = cur[i];
         // Once a series has run this round: green box, tick and the winner (top lobby), linking to that round's results.
         var res = x && (x.rounds || []).filter(function (r) { return r.no === nr.no; })[0];
@@ -2581,7 +2582,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-06T20:08:00+10:00", what: "" },
+    "home": { when: "2026-12-06T22:47:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-04T22:42:00+10:00", what: "Round 9 team standings added" },
     "narly-cup": { when: "2026-12-05T16:43:00+10:00", what: "Narly Cup Round 9 results made official" },
     "gt3-endurance": { when: "2026-12-05T16:39:00+10:00", what: "Round 9 corrections: Tankneo-1 DNF, GLR_Scotty 9 laps down" }

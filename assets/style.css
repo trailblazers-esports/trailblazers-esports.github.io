@@ -955,3 +955,9 @@ html.smopen { overflow: hidden; }
 /* Season Awards: every card tinted with the winner's team colour */
 .awc.tcol { background: radial-gradient(460px 220px at 100% 0%, color-mix(in srgb, var(--tc) 22%, transparent), transparent 72%), var(--panel); border-color: color-mix(in srgb, var(--tc) 38%, var(--border)); }
 .awc.gold.tcol { background: radial-gradient(460px 220px at 100% 0%, color-mix(in srgb, var(--tc) 22%, transparent), transparent 72%), var(--panel); border: 2px solid #F2CF5B; box-shadow: 0 0 0 1px rgba(242,207,91,.25), 0 0 22px rgba(242,207,91,.18); }
+/* Next up strip: track map */
+.home .next .nxmap { display: block; flex: none; text-decoration: none; }
+.home .next .nxm { width: 150px; height: 80px; display: flex; align-items: center; justify-content: center; }
+.home .next .nxm img { max-width: 100%; max-height: 80px; filter: drop-shadow(0 0 .5px #fff) drop-shadow(0 0 .5px #fff); }
+.home .next .nxm.noimg { display: none; }
+@media (max-width: 600px) { .home .next .nxm { width: 120px; height: 66px; } .home .next .nxm img { max-height: 66px; } }
