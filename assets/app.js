@@ -2288,7 +2288,6 @@
     "Spa-Francorchamps": [[/24h/i, "24h Layout"], [/./, "Full Circuit"]],
     "Fuji": [[/short|no chicane/i, "Short Course"], [/./, "Full Course"]],
     "Watkins Glen": [[/short/i, "Short Course"], [/./, "Long Course"]],
-    "Daytona": [[/infield/i, "Infield"], [/./, "Road Course"]],
     "Alsace": [[/reverse/i, "Village Reverse"], [/./, "Village"]],
     "Grand Valley": [[/south.*reverse|reverse.*south/i, "South Reverse"], [/south/i, "South"], [/reverse/i, "Highway 1 Reverse"], [/./, "Highway 1"]],
     "Lago Maggiore": [[/west.*reverse|reverse.*west/i, "West Reverse"], [/west/i, "West"], [/east.*reverse|reverse.*east/i, "East Reverse"], [/east/i, "East"], [/reverse/i, "Full Course Reverse"], [/./, "Full Course"]],
@@ -2579,7 +2578,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-06T13:47:00+10:00", what: "" },
+    "home": { when: "2026-12-06T13:51:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-04T22:42:00+10:00", what: "Round 9 team standings added" },
     "narly-cup": { when: "2026-12-05T16:43:00+10:00", what: "Narly Cup Round 9 results made official" },
     "gt3-endurance": { when: "2026-12-05T16:39:00+10:00", what: "Round 9 corrections: Tankneo-1 DNF, GLR_Scotty 9 laps down" }
