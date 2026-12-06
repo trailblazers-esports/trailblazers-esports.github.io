@@ -1472,7 +1472,8 @@
     var rest = function (arr, f) { return arr.slice(1, 3).map(function (d) { return "<b>" + esc(d.n) + "</b> " + f(d); }).join(" · "); };
     var card = function (k, name, team, stat, sub, ru, gold, teamLine) {
       var lg = tlogo(team);
-      return '<div class="awc' + (gold ? " gold" : "") + '">' + (lg ? '<img class="lg" src="assets/teams/' + lg + '.png" alt="" aria-hidden="true">' : "") + '<div class="k">' + k + '</div><div class="who"><i style="background:' + col(team) + '"></i>' + (teamLine ? esc(name) : plink(name)) + '</div><div class="tm">' + esc(teamLine || (team ? team.name : "")) + '</div><div class="st">' + stat + "<small>" + sub + "</small></div>" + (ru ? '<div class="ru">' + ru + "</div>" : "") + "</div>";
+      var tc = team && team.colour ? team.colour : "";
+      return '<div class="awc' + (gold ? " gold" : "") + (tc ? ' tcol" style="--tc:' + tc : "") + '">' + (lg ? '<img class="lg" src="assets/teams/' + lg + '.png" alt="" aria-hidden="true">' : "") + '<div class="k">' + k + '</div><div class="who"><i style="background:' + col(team) + '"></i>' + (teamLine ? esc(name) : plink(name)) + '</div><div class="tm">' + esc(teamLine || (team ? team.name : "")) + '</div><div class="st">' + stat + "<small>" + sub + "</small></div>" + (ru ? '<div class="ru">' + ru + "</div>" : "") + "</div>";
     };
     var f1 = function (v) { return v.toFixed(1); };
     var teamOf = function (x, r) { return x.standingsFormat === "archive" ? clubTeam(r[1], SEA) : x.teams[r[2]]; };
@@ -2580,7 +2581,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-06T14:13:00+10:00", what: "" },
+    "home": { when: "2026-12-06T20:08:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-04T22:42:00+10:00", what: "Round 9 team standings added" },
     "narly-cup": { when: "2026-12-05T16:43:00+10:00", what: "Narly Cup Round 9 results made official" },
     "gt3-endurance": { when: "2026-12-05T16:39:00+10:00", what: "Round 9 corrections: Tankneo-1 DNF, GLR_Scotty 9 laps down" }
