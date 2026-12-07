@@ -1916,7 +1916,7 @@
     };
     var SA = stats(A), SB = stats(B);
     // Head to head: every round both drivers started in the same race.
-    var hh = { n: 0, a: 0, b: 0 };
+    var hh = { n: 0, a: 0, b: 0 }, hl = [];
     Object.keys(ALL).map(function (k) { return ALL[k]; }).forEach(function (x) {
       if (x.standingsFormat === "archive") {
         if (!x.standings) return;
@@ -1925,7 +1925,8 @@
         ra[3].forEach(function (v, i) {
           var w = rb[3][i]; if (!/^\d/.test(v) || !/^\d/.test(w)) return;
           var pa = parseInt(v, 10), pb = parseInt(w, 10); if (pa === pb) return;
-          hh.n++; if (x.noPoints ? pa < pb : pa > pb) hh.a++; else hh.b++;
+          hh.n++; var aw = x.noPoints ? pa < pb : pa > pb; if (aw) hh.a++; else hh.b++;
+          hl.push({ s: x.season || 0, r: i + 1, x: x, t: (x.roundNames || [])[i] || "", aw: aw });
         });
       } else {
         (x.rounds || []).forEach(function (rd) {
@@ -1933,9 +1934,22 @@
           rd.rows.forEach(function (y, i) { if (y[0] === A.name && y[8] !== "o") ia = i; if (y[0] === B.name && y[8] !== "o") ib = i; });
           if (ia < 0 || ib < 0) return;
           hh.n++; if (ia < ib) hh.a++; else hh.b++;
+          hl.push({ s: x.season || 18, r: rd.no, x: x, t: rd.track || rd.short || "", aw: ia < ib });
         });
       }
     });
+    // Last 5 races together: oldest to latest, box in the winner's team colour with their initial(s).
+    var last5 = function () {
+      hl.sort(function (p, q) { return p.s - q.s || p.r - q.r || ORDER.indexOf(groupOf(p.x)) - ORDER.indexOf(groupOf(q.x)); });
+      var L = hl.slice(-5), ta = (A.team || {}).colour || "#8C939D", tb = (B.team || {}).colour || "#8C939D";
+      if (tb === ta) tb = "#C9CDD3";
+      var same = A.name.charAt(0).toUpperCase() === B.name.charAt(0).toUpperCase();
+      var ini = function (n) { return same ? n.replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() : n.charAt(0).toUpperCase(); };
+      return '<div class="cmpl5"><div class="cmpl5h">Last ' + L.length + ' races together <small>oldest to latest</small></div><div class="cmpl5r">' + L.map(function (e, i) {
+        var n = e.aw ? A.name : B.name, c = e.aw ? ta : tb;
+        return '<div class="l5"><i style="background:' + c + '" title="' + esc(n) + ' ahead · ' + esc(e.t) + '">' + esc(ini(n)) + '</i><small>S' + e.s + ' ' + esc(SHORT(e.x)) + ' R' + e.r + '</small>' + (i === L.length - 1 ? '<em>Latest</em>' : '') + '</div>';
+      }).join('') + '</div></div>';
+    };
     var head = function (o, side) {
       var t = o.team || { name: "Privateer", colour: "#8C939D" };
       return '<a class="cmph ' + side + '" href="driver.html?name=' + encodeURIComponent(o.name) + '"><div class="pfno" style="background:' + t.colour + '">' + esc(o.no || "–") + '</div><div class="cmphn"><div class="cmpn">' + esc(o.name) + '</div><div class="cmpt">' + bar(t.colour) + esc(t.name) + " · " + o.seasons.length + " season" + (o.seasons.length > 1 ? "s" : "") + "</div></div></a>";
@@ -1960,7 +1974,7 @@
         line("Starts", A.starts, B.starts) + line("Wins", A.wins, B.wins) + line("Podiums", A.podiums, B.podiums) + line("Points", A.points, B.points) + line("Titles", SA.titles, SB.titles) +
         line("Win %", pct(A.wins, A.starts), pct(B.wins, B.starts), true) + line("Podium %", pct(A.podiums, A.starts), pct(B.podiums, B.starts), true) + "</div>" +
       '<div class="cmpbox"><h2 class="cmph2">When they’ve raced each other</h2>' +
-        (hh.n ? '<div class="cmphh"><div><b>' + hh.a + "</b><small>" + esc(A.name) + ' finished ahead</small></div><div class="mid">' + hh.n + " race" + (hh.n > 1 ? "s" : "") + '<br>together</div><div class="r"><b>' + hh.b + "</b><small>" + esc(B.name) + ' finished ahead</small></div></div><div class="cmpb big"><span style="width:' + (hh.a / hh.n * 100) + '%"></span></div>'
+        (hh.n ? '<div class="cmphh"><div><b>' + hh.a + "</b><small>" + esc(A.name) + ' finished ahead</small></div><div class="mid">' + hh.n + " race" + (hh.n > 1 ? "s" : "") + '<br>together</div><div class="r"><b>' + hh.b + "</b><small>" + esc(B.name) + ' finished ahead</small></div></div><div class="cmpb big"><span style="width:' + (hh.a / hh.n * 100) + '%"></span></div>' + last5()
           : '<p class="meta">They haven’t started the same race yet.</p>') + "</div>" +
       '<div class="cmpbox"><h2 class="cmph2">By series <small>starts · wins · podiums · titles</small></h2>' + ser + "</div>" +
       '<p class="pfnote">Counted as on Driver Records. “Finished ahead” compares every round both drivers started in the same race (for older seasons, by round points; same points don’t count). Gold = the better figure.</p>';
@@ -2582,7 +2596,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-07T13:47:00+10:00", what: "WJF Trophy Round 9 results made official" },
+    "home": { when: "2026-12-07T16:37:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-04T22:42:00+10:00", what: "Round 9 team standings added" },
     "narly-cup": { when: "2026-12-05T16:43:00+10:00", what: "Narly Cup Round 9 results made official" },
     "gt3-endurance": { when: "2026-12-07T13:47:00+10:00", what: "WJF Trophy Round 9 results made official" }

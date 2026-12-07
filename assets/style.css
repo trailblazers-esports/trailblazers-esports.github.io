@@ -961,3 +961,13 @@ html.smopen { overflow: hidden; }
 .home .next .nxm img { max-width: 100%; max-height: 80px; filter: drop-shadow(0 0 .5px #fff) drop-shadow(0 0 .5px #fff); }
 .home .next .nxm.noimg { display: none; }
 @media (max-width: 600px) { .home .next .nxm { width: 120px; height: 66px; } .home .next .nxm img { max-height: 66px; } }
+/* Head to head: last 5 races together */
+.cmpl5 { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); text-align: center; }
+.cmpl5h { font-family: var(--cond); font-weight: 600; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.cmpl5h small { letter-spacing: .08em; text-transform: none; font-family: inherit; opacity: .8; margin-left: 6px; }
+.cmpl5r { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.cmpl5 .l5 { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 58px; }
+.cmpl5 .l5 i { width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; font: 700 17px var(--cond); font-style: normal; color: #111; }
+.cmpl5 .l5 small { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.cmpl5 .l5 em { font-style: normal; font-family: var(--cond); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--red-text); margin-top: -2px; }
+@media (max-width: 600px) { .cmpl5 .l5 { min-width: 50px; } .cmpl5 .l5 i { width: 34px; height: 34px; font-size: 15px; } }
