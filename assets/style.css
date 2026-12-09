@@ -971,3 +971,10 @@ html.smopen { overflow: hidden; }
 .cmpl5 .l5 small { font-size: 11px; color: var(--muted); white-space: nowrap; }
 .cmpl5 .l5 em { font-style: normal; font-family: var(--cond); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--red-text); margin-top: -2px; }
 @media (max-width: 600px) { .cmpl5 .l5 { min-width: 50px; } .cmpl5 .l5 i { width: 34px; height: 34px; font-size: 15px; } }
+/* Records leader boxes: team colour fade + logo */
+.tile.tfade { position: relative; overflow: hidden; background: radial-gradient(420px 180px at 100% 0%, color-mix(in srgb, var(--tc) 22%, transparent), transparent 72%), var(--tile); border-color: color-mix(in srgb, var(--tc) 38%, var(--line)); padding-right: 84px; }
+.tile.tfade .tlogo { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); width: 56px; height: 56px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0,0,0,.45)); }
+@media (max-width: 600px) { .tile.tfade { padding-right: 74px; } .tile.tfade .tlogo { width: 48px; height: 48px; } }
+.tile.tfade { isolation: isolate; }
+.tile.tfade .tbg { position: absolute; left: 18%; top: 50%; transform: translateY(-50%); width: 62%; height: 150%; object-fit: contain; object-position: center; opacity: .12; z-index: -1; pointer-events: none; }
+.tile.tfade .tbg[src*="/mc.png"] { opacity: .07; }

@@ -433,6 +433,11 @@
 
   /* Standings podium (top 3 on 2-1-3 steps) – used on driver standings, current and finished seasons. */
   function teamLogo(name) { var n = (window.TEAM_ALIASES || {})[name] || name; return TEAM_LOGO[n] || ""; }
+  // Records leader box with the team's colour fade and logo (single leader only).
+  function fadeTileOpen(col, team) {
+    var lg = team ? teamLogo(team) : "";
+    return '<div class="tile tfade" style="--tc:' + col + '">' + (lg ? '<img class="tbg" src="assets/teams/' + lg + '.png" alt="" aria-hidden="true"><img class="tlogo" src="assets/teams/' + lg + '.png" alt="" aria-hidden="true">' : "");
+  }
   function standingsPodium(head, items) {
     return '<div class="pod spod"><div class="podhd">' + esc(head) + '</div><div class="podrow">' + [1, 0, 2].map(function (i) {
       var d = items[i]; if (!d) return "<div></div>";
@@ -710,10 +715,11 @@
     };
     // Leader's name big in their team's colour with the figure underneath; a tie shows the figure big and the names underneath.
     var dcol = function (nm) { var o = all.filter(function (d) { return d.name === nm; })[0]; return o && o.team && o.team.colour || "#fff"; };
+    var dteam = function (nm) { var o = all.filter(function (d) { return d.name === nm; })[0]; return o && o.team && o.team.name || ""; };
     var cl = function (nm) { return '<span style="color:' + dcol(nm) + '">' + plink(nm) + "</span>"; };
     var tile = function (label, t, unit) {
       var n = Number(t.v).toLocaleString("en-AU") + " " + unit + (t.v === 1 ? "" : "s");
-      if (t.who.length === 1) return '<div class="tile"><div class="label">' + label + '</div><div class="tile-big" style="color:' + dcol(t.who[0]) + '">' + plink(t.who[0]) + '</div><div class="sub">' + n + "</div></div>";
+      if (t.who.length === 1) return fadeTileOpen(dcol(t.who[0]), dteam(t.who[0])) + '<div class="label">' + label + '</div><div class="tile-big" style="color:' + dcol(t.who[0]) + '">' + plink(t.who[0]) + '</div><div class="sub">' + n + "</div></div>";
       return '<div class="tile"><div class="label">' + label + '</div><div class="tile-big">' + n + ' each</div><div class="sub" style="white-space:normal">' +
         "<span>" + t.who.slice(0, 3).map(cl).join(", ") + (t.who.length > 3 ? " and " + (t.who.length - 3) + " more" : "") + "</span></div></div>";
     };
@@ -903,7 +909,7 @@
   var teamTile = function (label, t, unit) {
     var n = Number(t.v).toLocaleString("en-AU") + " " + unit + (t.v === 1 ? "" : "s");
     var link = function (nm) { return '<a class="plink" style="color:' + teamColour(nm) + '" href="team.html?name=' + encodeURIComponent(nm) + '">' + esc(nm) + "</a>"; };
-    if (t.who.length === 1) return '<div class="tile"><div class="label">' + label + '</div><div class="tile-big" style="color:' + teamColour(t.who[0]) + '">' + link(t.who[0]) + '</div><div class="sub">' + n + "</div></div>";
+    if (t.who.length === 1) return fadeTileOpen(teamColour(t.who[0]), t.who[0]) + '<div class="label">' + label + '</div><div class="tile-big" style="color:' + teamColour(t.who[0]) + '">' + link(t.who[0]) + '</div><div class="sub">' + n + "</div></div>";
     return '<div class="tile"><div class="label">' + label + '</div><div class="tile-big">' + n + ' each</div><div class="sub" style="white-space:normal">' + "<span>" + t.who.map(link).join(", ") + "</span></div></div>";
   };
   var tbar = function (n) { return '<span class="bar" style="background:' + teamColour(n) + ';margin-right:8px"></span>'; };
