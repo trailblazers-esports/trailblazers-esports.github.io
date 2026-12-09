@@ -434,6 +434,9 @@
   /* Standings podium (top 3 on 2-1-3 steps) – used on driver standings, current and finished seasons. */
   function teamLogo(name) { var n = (window.TEAM_ALIASES || {})[name] || name; return TEAM_LOGO[n] || ""; }
   // Records leader box with the team's colour fade and logo (single leader only).
+  // Standings row: team colour fade from the position cell, faded logo behind the driver name.
+  function fadeRowAttr(t) { return t && t.colour && t.name !== "Privateer" ? ' style="--tc:' + t.colour + '"' : ""; }
+  function fadeRowLogo(t) { var lg = t && t.name !== "Privateer" ? teamLogo(t.name) : ""; return lg ? '<img class="rbg" src="assets/teams/' + lg + '.png" alt="" aria-hidden="true">' : ""; }
   function fadeTileOpen(col, team) {
     var lg = team ? teamLogo(team) : "";
     return '<div class="tile tfade" style="--tc:' + col + '">' + (lg ? '<img class="tbg" src="assets/teams/' + lg + '.png" alt="" aria-hidden="true"><img class="tlogo" src="assets/teams/' + lg + '.png" alt="" aria-hidden="true">' : "");
@@ -495,10 +498,10 @@
       rounds.map(function (r) { var nm = S.roundNames && S.roundNames[r - 1]; return '<th class="c" scope="col">' + (nm ? '<abbr title="Round ' + r + " · " + esc(nm) + '" style="text-decoration:none">R' + r + "</abbr>" : "R" + r) + "</th>"; }).join("") +
       '<th scope="col" class="r">Subtotal</th><th scope="col" class="r">Drop</th>' + (hasPen ? '<th scope="col" class="r">Penalty</th>' : "") + '<th scope="col" class="r">Points</th></tr>';
     $("rows").innerHTML = S.standings.map(function (x) {
-      var p = Number(x[0]);
-      return '<tr class="' + (p <= 3 ? "podium" : "") + '">' +
+      var p = Number(x[0]), ft = showTeams ? clubTeam(x[1], S.season) : null;
+      return '<tr class="' + (p <= 3 ? "podium" : "") + (fadeRowAttr(ft) ? " tfrow" : "") + '"' + fadeRowAttr(ft) + '>' +
         '<td><span class="chip' + (p <= 3 ? " p" + p : "") + '">' + esc(x[0]) + "</span></td>" +
-        '<td><div class="driver' + (p === 1 ? " champion" : "") + '">' + plink(x[1]) + (p === 1 ? ' <span class="crown">Champion</span>' : "") + "</div>" +
+        '<td class="tfdrv">' + fadeRowLogo(ft) + '<div class="driver' + (p === 1 ? " champion" : "") + '">' + plink(x[1]) + (p === 1 ? ' <span class="crown">Champion</span>' : "") + "</div>" +
           (function (t) { return t ? '<div class="sub nowrap">' + bar(t.colour) + esc(t.name) + "</div>" : ""; })(showTeams ? clubTeam(x[1], S.season) : null) + "</td>" +
         '<td class="t r" style="color:var(--dim)">' + esc(x[2]) + "</td>" +
         (hasCar ? '<td class="car">' + (esc(carOf(x[1])) || "—") + "</td>" : "") +
@@ -1149,9 +1152,9 @@
       }).map(function (x) {
         var p = Number(x[0]);
         var t = team(x[2]);
-        return '<tr class="' + (p <= 3 ? "podium" : "") + '">' +
+        return '<tr class="' + (p <= 3 ? "podium" : "") + (fadeRowAttr(t) ? " tfrow" : "") + '"' + fadeRowAttr(t) + '>' +
           '<td><span class="chip' + (p <= 3 ? " p" + p : "") + '">' + esc(x[0]) + "</span></td>" +
-          '<td><div class="driver' + (p === 1 ? " champion" : "") + '">' + plink(x[1]) + '</div><div class="sub nowrap">' + bar(t.colour) + esc(t.name) + "</div></td>" +
+          '<td class="tfdrv">' + fadeRowLogo(t) + '<div class="driver' + (p === 1 ? " champion" : "") + '">' + plink(x[1]) + '</div><div class="sub nowrap">' + bar(t.colour) + esc(t.name) + "</div></td>" +
           '<td class="car">' + (esc(car(x[3])) || "—") + "</td>" +
           x[4].map(function (v) { return '<td class="c">' + cell(v) + "</td>"; }).join("") +
           '<td class="t r" style="color:var(--muted)">' + x[5] + "</td>" +

@@ -978,3 +978,7 @@ html.smopen { overflow: hidden; }
 .tile.tfade { isolation: isolate; }
 .tile.tfade .tbg { position: absolute; left: 18%; top: 50%; transform: translateY(-50%); width: 62%; height: 150%; object-fit: contain; object-position: center; opacity: .12; z-index: -1; pointer-events: none; }
 .tile.tfade .tbg[src*="/mc.png"] { opacity: .07; }
+/* Standings rows: team colour fade from the position, faded team logo behind the name */
+tr.tfrow td.tfdrv { position: relative; overflow: hidden; isolation: isolate; }
+tr.tfrow td.tfdrv .rbg { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); height: 150%; max-width: 70%; object-fit: contain; opacity: .13; z-index: -1; pointer-events: none; }
+tr.tfrow td.tfdrv .rbg[src*="/mc.png"] { opacity: .08; }
