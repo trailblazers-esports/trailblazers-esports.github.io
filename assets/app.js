@@ -558,7 +558,8 @@
     $("tiles").innerHTML =
       (function () {
         var who = list.filter(function (o) { return o.titles === top.titles; }).map(function (o) { return o.name; });
-        return '<div class="tile"><div class="label">Most titles</div><div class="tile-big' + (who.length === 1 ? " champion" : "") + '">' + (who.length === 1 ? esc(who[0]) : top.titles + (top.titles === 1 ? " title each" : " titles each")) + '</div><div class="sub" style="white-space:normal">' +
+        var lt = who.length === 1 ? list[0].team : null;
+        return (lt && lt.name && lt.name !== "Privateer" ? fadeTileOpen(lt.colour || "#8C939D", lt.name) : '<div class="tile">') + '<div class="label">Most titles</div><div class="tile-big' + (who.length === 1 ? " champion" : "") + '">' + (who.length === 1 ? esc(who[0]) : top.titles + (top.titles === 1 ? " title each" : " titles each")) + '</div><div class="sub" style="white-space:normal">' +
           (who.length === 1 ? top.titles + (top.titles === 1 ? " title" : " titles") : esc(who.slice(0, 3).join(", ")) + (who.length > 3 ? " and " + (who.length - 3) + " more" : "")) + "</div></div>";
       })() +
       (SCOPE_ALL ? (function () {
@@ -566,7 +567,7 @@
         var rows = ORDER.map(function (id) { var x = done.filter(function (d) { return groupOf(d) === id; })[0]; return x ? '<div class="lcrow"><span>' + esc(SHORT(ALL[id])) + '</span><b style="color:' + ((clubTeam(x.standings[0][1], x.season) || {}).colour || "#fff") + '">' + plink(x.standings[0][1]) + "</b>" + '<small>S' + x.season + " · " + pts(x, x.standings[0]) + " pts</small></div>" : ""; }).join("");
         return '<div class="tile"><div class="label">Latest champions</div>' + rows + "</div>";
       })() :
-      '<div class="tile"><div class="label">Latest champion</div><div class="tile-big" style="color:' + ((clubTeam(latest.standings[0][1], latest.season) || {}).colour || "#fff") + '">' + plink(latest.standings[0][1]) + '</div><div class="sub">Season ' + latest.season + " · " + pts(latest, latest.standings[0]) + " pts</div></div>") +
+      (function () { var t = clubTeam(latest.standings[0][1], latest.season); return t && t.name && t.name !== "Privateer" ? fadeTileOpen(t.colour || "#8C939D", t.name) : '<div class="tile">'; })() + '<div class="label">Latest champion</div><div class="tile-big" style="color:' + ((clubTeam(latest.standings[0][1], latest.season) || {}).colour || "#fff") + '">' + plink(latest.standings[0][1]) + '</div><div class="sub">Season ' + latest.season + " · " + pts(latest, latest.standings[0]) + " pts</div></div>") +
       '<div class="tile"><div class="label">Different champions</div><div class="tile-big">' + list.length + '</div><div class="sub">from ' + done.length + (SCOPE_ALL ? " championships" : " seasons") + "</div></div>";
 
     $("head").innerHTML = '<tr><th scope="col">#</th><th scope="col">Driver</th><th scope="col" class="r">Titles</th><th scope="col">' + (SCOPE_ALL ? "Titles won" : "Seasons won") + "</th></tr>";
@@ -2471,10 +2472,11 @@
       var next = (Math.floor(L[unit] / step) + 1) * step;
       return { next: next, go: next - L[unit] };
     };
+    var msOpen = function (o) { return o.team && o.team.name && o.team.name !== "Privateer" ? fadeTileOpen(o.team.colour || "#8C939D", o.team.name) : '<div class="tile">'; };
     var fs = firstClub(LS, 100, "starts"), fp = firstClub(LP, 1000, "points");
     $("tiles").innerHTML =
-      '<div class="tile"><div class="label">Most starts</div><div class="tile-big" style="color:' + ((LS.team && LS.team.colour) || "#fff") + '">' + plink(LS.name) + '</div><div class="sub">' + fmt(LS.starts) + " starts" + (active[LS.name] ? " · " + fs.go + " from the " + fmt(fs.next) + " club – no one there yet" : "") + "</div></div>" +
-      '<div class="tile"><div class="label">Most points</div><div class="tile-big" style="color:' + ((LP.team && LP.team.colour) || "#fff") + '">' + plink(LP.name) + '</div><div class="sub">' + fmt(LP.points) + " points · in the " + fmt(Math.floor(LP.points / 1000) * 1000) + " club</div></div>" +
+      msOpen(LS) + '<div class="label">Most starts</div><div class="tile-big" style="color:' + ((LS.team && LS.team.colour) || "#fff") + '">' + plink(LS.name) + '</div><div class="sub">' + fmt(LS.starts) + " starts" + (active[LS.name] ? " · " + fs.go + " from the " + fmt(fs.next) + " club – no one there yet" : "") + "</div></div>" +
+      msOpen(LP) + '<div class="label">Most points</div><div class="tile-big" style="color:' + ((LP.team && LP.team.colour) || "#fff") + '">' + plink(LP.name) + '</div><div class="sub">' + fmt(LP.points) + " points · in the " + fmt(Math.floor(LP.points / 1000) * 1000) + " club</div></div>" +
       '<div class="tile"><div class="label">Club members</div><div class="tile-big">' + all.filter(function (o) { return o.starts >= 100; }).length + " · " + all.filter(function (o) { return o.points >= 1000; }).length + '</div><div class="sub">100+ starts · 1,000+ points</div></div>';
     $("near").innerHTML = near.length ? near.map(function (n) {
       return '<div class="ms"><div class="num">' + fmt(n.go) + '<small>to go</small></div><div class="msb"><div class="who">' + bar(n.o) + plink(n.o.name) + '</div><div class="what">' + fmt(n.next) + " " + n.k[2] + " club · on " + fmt(n.o[n.k[0]]) + '</div><div class="prog"><i style="width:' + n.pct + '%"></i></div></div></div>';
