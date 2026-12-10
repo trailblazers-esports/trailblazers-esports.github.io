@@ -71,7 +71,7 @@ h1 { margin: 6px 0 6px; font-family: var(--cond); font-weight: 700; font-size: c
 .nowrap { white-space: nowrap; }
 
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.scroll { overflow-x: auto; overflow-y: hidden; overscroll-behavior-y: auto; }
 table { width: 100%; border-collapse: collapse; }
 th { background: var(--head); text-align: left; padding: 12px 10px; font-family: var(--cond); font-weight: 600; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); white-space: nowrap; border-bottom: 1px solid #262A31; }
 td { padding: 10px; border-top: 1px solid var(--line-soft); vertical-align: middle; }
