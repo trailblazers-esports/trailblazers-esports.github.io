@@ -15,12 +15,13 @@ window.SERIES["narly-cup"] = {
   seriesLine: "Trailblazers S18 Narlycup GT500",
   pages: { results: "narly-cup.html", championship: "narly-cup-championship.html", calendar: "narly-cup-calendar.html", records: "records-drivers.html?series=narly-cup", teamrecords: "records-teams.html?series=narly-cup", champions: "records-titles.html?series=narly-cup" },
   hasLobbies: false,
+  provisional: { rounds: [10], text: "Results pending Round 10 stewards\u2019 reviews" },
   // Provisional until the club confirms stewards' reviews are done (remove when told).
   resultNotes: ["DNS = did not start", "DNF = did not finish (no points)", "DQ = disqualified", "DC and RGQ shown as listed in the results"],
-  source: "Results transcribed from the club's Round 1–9 result sheets.",
+  source: "Results transcribed from the club's Round 1–10 result sheets.",
   standingsRules: "Points: 1st 45, 2nd 43, 3rd 41, 4th 40, then 1 point less per position. TOTAL = all rounds before the drop. DROP = the driver\u2019s lowest round, not counting the final round (the final round can never be dropped). A driver gets a drop if they raced every round, or every round except the final one; anyone who missed an earlier round gets no drop. DC scores its finishing position. DNS scores 0 and counts as the drop. RGQ and DQ (disqualification) score 0 and are not a drop round (next-lowest score is dropped instead). Ties split on countback: most wins, then 2nds, 3rds and so on.",
   standingsKey: ["swatches", "dropped", "* = DC, scored on finishing position", "DNF = did not finish (0 pts)", "DQ = disqualified", "– = did not enter"],
-  standingsSource: "Standings after Round 9 worked out from the round results with the club’s rules (Rounds 1–5 as published by the club) (includes the Round 2 disqualification). Starts, wins and podiums counted from the round results.",
+  standingsSource: "Standings after Round 10 worked out from the round results with the club’s rules (Rounds 1–5 as published by the club) (includes the Round 2 disqualification). Starts, wins and podiums counted from the round results.",
 
   teams: {
     RR: { name: "Roadsick Racing", colour: "#FACC15" },
@@ -205,33 +206,54 @@ window.SERIES["narly-cup"] = {
         ["GGCAS_39","R3","","SUP","2 Laps","+2 Laps","","1:47.020","l"],
         ["Fatalreaper666","MT","","GTR","RGQ","RGQ","","1:46.019","o"]
       ]
+    },
+    {
+      no: 10, track: "Yas Marina Circuit", short: "Yas Marina",
+      entries: 15, starters: 14, leadLap: 12,
+      rows: [
+        ["Rollscanhardly","MT","","SUP","49:55.650","Winner","","1:53.126","c"],
+        ["Colin_t24","RR","","SUP","50:01.916","+6.266","+6.266","1:53.225","c"],
+        ["brettubrettu26","MT","","SUP","50:04.137","+8.487","+2.221","1:53.375","c"],
+        ["MAD_MITCH_76","MT","","SUP","50:26.927","+31.277","+22.790","1:53.974","c"],
+        ["Fatalreaper666","MT","","GTR","50:27.237","+31.587","+0.310","1:53.732","c"],
+        ["Trickybrewer","R3","","SUP","50:28.636","+32.986","+1.399","1:54.016","c"],
+        ["MasoMarvel87","RR","","GTR","50:39.535","+43.885","+10.899","1:53.886","c"],
+        ["Tankneo-1","R3","","GTR","50:46.881","+51.231","+7.346","1:53.850","c"],
+        ["iphonedoc","RR","","GTR","51:05.379","+1:09.729","+18.498","1:54.293","c"],
+        ["GLR_Scotty","MT","","SUP","51:05.730","+1:10.080","+0.351","1:54.959","c"],
+        ["capella13b","GB","","SUP","51:19.978","+1:24.328","+14.248","1:55.608","c"],
+        ["Kezaudio","RR","","SUP","51:31.681","+1:36.031","+11.703","1:55.574","c"],
+        ["Hamitothebone","MT","","SUP","1 Lap","+1 Lap","","1:56.029","l"],
+        ["GGCAS_39","R3","","SUP","RGQ","RGQ","","1:54.613","o"],
+        ["S7R_Ando787","RR","","NA","DNS","DNS","","","o"]
+      ]
     }
   ],
   // Standings after Round 7, worked out from the round results with the club's rules (no club standings image yet).
-  // [pos, driver, team, car, [R1..R9], total, drop, gap, points, starts, wins, podiums]
+  // [pos, driver, team, car, [R1..R10], total, drop, gap, points, starts, wins, podiums]
   // Round cell codes: "43p2" = 43 pts, 2nd in that round; "33d" = dropped; "41p3d" = dropped podium; "*" suffix = DC; "DNS"; "DNF"; "RGQ"; "DQ"; "–" = did not enter
-  standingsAfter: 9,
+  standingsAfter: 10,
   standings: [
-    ["1","MAD_MITCH_76","MT","SUP",["34d","37","38","43p2","38","38","41p3","38","40"],347,-34,"Leader",313,9,0,2],
-    ["2","iphonedoc","RR","GTR",["38","30","43p2","38","41p3","DNS","40","43p2","37"],310,0,"-3",310,8,0,3],
-    ["3","Trickybrewer","R3","SUP",["40","38","37","DNS","33","36","43p2","40","35"],302,0,"-11",302,8,0,1],
-    ["4","GLR_Scotty","MT","SUP",["36","40","34","39","–","39","39","37","38"],302,0,"-11",302,8,0,0],
-    ["5","MasoMarvel87","RR","GTR",["–","43p2","–","40","39","43p2","45p1","41p3","36"],287,0,"-26",287,7,1,4],
-    ["6","capella13b","GB","SUP",["32d","34","32","36","34","37","38","36","33"],312,-32,"-33",280,9,0,0],
-    ["7","Colin_t24","RR","SUP",["45p1","DQ","45p1","41p3","43p2","45p1","DNS","–","41p3"],260,0,"-53",260,7,3,6],
-    ["8","Kezaudio","RR","SUP",["41p3","41p3","–","–","–","41p3","37","39","–"],199,0,"-114",199,5,0,3],
-    ["9","Fatalreaper666","MT","GTR",["35","36","36","RGQ","35d","35","35","RGQ","RGQ"],212,-35,"-136",177,9,0,0],
-    ["10","Tankneo-1","R3","GTR",["30*","29","39","RGQ","37","RGQ","–","–","39"],174,0,"-139",174,7,0,0],
-    ["11","Hamitothebone","MT","SUP",["33","35","–","–","–","–","36","35","34"],173,0,"-140",173,5,0,0],
-    ["12","GGCAS_39","R3","SUP",["–","32","33","35","DNF","–","–","34","32"],166,0,"-147",166,6,0,0],
-    ["13","brettubrettu26","MT","SUP",["–","–","40","45p1","36","40","–","–","–"],161,0,"-152",161,4,1,1],
-    ["14","WallFinder","MT","GTR",["43p2","33d","41p3","37","40","–","–","–","–"],194,-33,"-152",161,5,0,2],
-    ["15","S7R_Ando787","RR","SUP",["–","45p1","–","–","45p1","–","–","–","45p1"],135,0,"-178",135,3,3,3],
-    ["16","Rollscanhardly","MT","SUP",["–","–","–","–","–","–","–","45p1","43p2"],88,0,"-225",88,2,1,2],
-    ["17","Tim_turtle_79","MT","GTR",["37","39","RGQ","–","–","–","–","–","–"],76,0,"-237",76,3,0,0],
-    ["18","RiotheSpeedster","R3","GTR",["31","31","–","–","–","–","–","–","–"],62,0,"-251",62,2,0,0],
-    ["19","Pjmack75","RR","SUP",["39","DNS","–","–","–","–","–","–","–"],39,0,"-274",39,1,0,0],
-    ["20","ricreene","R3","SUP",["–","–","35","–","–","–","–","–","–"],35,0,"-278",35,1,0,0],
-    ["21","MalevolentOne666","MT","NA",["–","–","DNS","–","–","–","–","–","–"],0,0,"-313",0,0,0,0]
+    ["1","MAD_MITCH_76","MT","SUP",["34d","37","38","43p2","38","38","41p3","38","40","40"],387,-34,"Leader",353,10,0,2],
+    ["2","iphonedoc","RR","GTR",["38","30","43p2","38","41p3","DNS","40","43p2","37","35"],345,0,"-8",345,9,0,3],
+    ["3","Trickybrewer","R3","SUP",["40","38","37","DNS","33","36","43p2","40","35","38"],340,0,"-13",340,9,0,1],
+    ["4","GLR_Scotty","MT","SUP",["36","40","34","39","–","39","39","37","38","34"],336,0,"-17",336,9,0,0],
+    ["5","MasoMarvel87","RR","GTR",["–","43p2","–","40","39","43p2","45p1","41p3","36","37"],324,0,"-29",324,8,1,4],
+    ["6","capella13b","GB","SUP",["32d","34","32","36","34","37","38","36","33","33"],345,-32,"-40",313,10,0,0],
+    ["7","Colin_t24","RR","SUP",["45p1","DQ","45p1","41p3","43p2","45p1","DNS","–","41p3","43p2"],303,0,"-50",303,8,3,7],
+    ["8","Kezaudio","RR","SUP",["41p3","41p3","–","–","–","41p3","37","39","–","32"],231,0,"-122",231,6,0,3],
+    ["9","Fatalreaper666","MT","GTR",["35","36","36","RGQ","35d","35","35","RGQ","RGQ","39"],251,-35,"-137",216,10,0,0],
+    ["10","Tankneo-1","R3","GTR",["30*","29","39","RGQ","37","RGQ","–","–","39","36"],210,0,"-143",210,8,0,0],
+    ["11","Hamitothebone","MT","SUP",["33","35","–","–","–","–","36","35","34","31"],204,0,"-149",204,6,0,0],
+    ["12","brettubrettu26","MT","SUP",["–","–","40","45p1","36","40","–","–","–","41p3"],202,0,"-151",202,5,1,2],
+    ["13","GGCAS_39","R3","SUP",["–","32","33","35","DNF","–","–","34","32","RGQ"],166,0,"-187",166,7,0,0],
+    ["14","WallFinder","MT","GTR",["43p2","33d","41p3","37","40","–","–","–","–","–"],194,-33,"-192",161,5,0,2],
+    ["15","S7R_Ando787","RR","SUP",["–","45p1","–","–","45p1","–","–","–","45p1","DNS"],135,0,"-218",135,3,3,3],
+    ["16","Rollscanhardly","MT","SUP",["–","–","–","–","–","–","–","45p1","43p2","45p1"],133,0,"-220",133,3,2,3],
+    ["17","Tim_turtle_79","MT","GTR",["37","39","RGQ","–","–","–","–","–","–","–"],76,0,"-277",76,3,0,0],
+    ["18","RiotheSpeedster","R3","GTR",["31","31","–","–","–","–","–","–","–","–"],62,0,"-291",62,2,0,0],
+    ["19","Pjmack75","RR","SUP",["39","DNS","–","–","–","–","–","–","–","–"],39,0,"-314",39,1,0,0],
+    ["20","ricreene","R3","SUP",["–","–","35","–","–","–","–","–","–","–"],35,0,"-318",35,1,0,0],
+    ["21","MalevolentOne666","MT","NA",["–","–","DNS","–","–","–","–","–","–","–"],0,0,"-353",0,0,0,0]
   ]
 };

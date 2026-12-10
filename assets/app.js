@@ -2651,9 +2651,9 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-10T12:15:00+10:00", what: "Tuesday Series Season 18 complete – iphonedoc is champion" },
+    "home": { when: "2026-12-10T21:50:00+10:00", what: "Narly Cup Round 10 results added (provisional)" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
-    "narly-cup": { when: "2026-12-05T16:43:00+10:00", what: "Narly Cup Round 9 results made official" },
+    "narly-cup": { when: "2026-12-10T21:50:00+10:00", what: "Round 10 results added (provisional)" },
     "gt3-endurance": { when: "2026-12-07T13:47:00+10:00", what: "WJF Trophy Round 9 results made official" }
   };
   var UPDATED = (page === "home" ? UPDATES.home : S === BASE && !S.final ? UPDATES[groupOf(S)] : null) || {}; // past seasons: none
