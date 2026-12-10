@@ -392,8 +392,12 @@
     });
     var pct = function (v) { return (Math.round(v * 1000) / 10).toFixed(1) + "%"; };
     var winners = rounds.map(function (r) {
-      var w = S.standings.filter(function (x) { return /^1p1$/.test(x[3][r - 1]); }).map(function (x) { return esc(x[1]); });
-      return '<div class="tile-row"><span>Round ' + r + "</span><span>" + (w.join(" / ") || "—") + "</span></div>";
+      var w = S.standings.filter(function (x) { return /^1p1$/.test(x[3][r - 1]); }).map(function (x) {
+        var t = clubTeam(x[1], S.season), lg = t && t.name && t.name !== "Privateer" ? teamLogo(t.name) : "";
+        return esc(x[1]) + (lg ? '<img src="assets/teams/' + lg + '.png" alt="' + esc(t.name) + '" title="' + esc(t.name) + '">' : t && t.colour ? '<i style="background:' + t.colour + '"></i>' : "");
+      });
+      var nm = S.roundNames && S.roundNames[r - 1];
+      return '<div class="tile-row"><span class="rwtrk"><b class="rwno">R' + r + "</b>" + (nm ? '<span class="rwdot"> \u00b7 </span>' + esc(nm) : "") + '</span><span class="rwn">' + (w.join('<span class="rwdot"> / </span>') || "—") + "</span></div>";
     }).join("");
     var most = function (k, label) {
       var best = Math.max.apply(null, rows.map(function (o) { return o[k]; }));
@@ -404,7 +408,7 @@
       '<div class="tile"><div class="label">No official champion</div><div class="tile-big" style="font-size:20px">No points system in Season 1</div>' +
       '<div class="sub" style="white-space:normal;margin-bottom:6px">Drivers are listed by race starts, sorted by wins, podiums, win %, podium % and then starts.</div>' +
       most("wins", "Most wins") + most("pods", "Most podiums") + most("starts", "Most starts") + "</div>" +
-      '<div class="tile"><div class="label">Round winners</div>' + winners + "</div>";
+      '<div class="tile rwtile"><div class="label">Round winners</div>' + winners + "</div>";
     var showTeams = !!(window.SEASON_TEAMS || {})[S.season];
     var hasCar = !!(S.carOf || S.seasonCar);
     var carOf = function (nm) { return (S.carOf && S.carOf[nm]) || (S.carOf ? "" : S.seasonCar) || ""; };
