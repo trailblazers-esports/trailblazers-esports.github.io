@@ -1161,7 +1161,7 @@
           x[4].map(function (v) { return '<td class="c">' + cell(v) + "</td>"; }).join("") +
           '<td class="t r" style="color:var(--muted)">' + x[5] + "</td>" +
           '<td class="t r" style="color:var(--dim)">' + x[6] + "</td>" +
-          (x[7] === "Leader" ? '<td class="r"><span class="winner" style="font-size:15px">' + (S.final ? "Champion" : "Leader") + '</span></td>' : '<td class="t r" style="color:var(--muted)">' + esc(x[7]) + "</td>") +
+          (x[7] === "Leader" ? '<td class="r"><span class="winner" style="font-size:15px' + (S.final ? ';color:#F2CF5B' : '') + '">' + (S.final ? "Champion" : "Leader") + '</span></td>' : '<td class="t r" style="color:var(--muted)">' + esc(x[7]) + "</td>") +
           '<td class="t r">' + x[9] + "</td>" +
           '<td class="t r">' + (x[10] || '<span class="none">0</span>') + "</td>" +
           '<td class="t r">' + (x[11] || '<span class="none">0</span>') + "</td>" +
@@ -2057,7 +2057,7 @@
       var after = arch || S.final ? "Final standings" : "After Round " + S.standingsAfter;
       var dcols = [{ l: "Pos", w: 64, k: "pos" }, { l: "Driver / Team", w: 0, k: "drv" }];
       for (var i = 1; i <= n; i++) dcols.push({ l: "R" + i, w: n > 8 ? 54 : 62, a: "c" });
-      dcols = dcols.concat(S.noPoints ? [{ l: "Starts", w: 76, a: "r" }, { l: "Wins", w: 66, a: "r" }, { l: "Podiums", w: 90, a: "r" }] : arch ? [{ l: "Total", w: 76, a: "r" }, { l: "Drop", w: 64, a: "r" }, { l: "Points", w: 86, a: "r" }] : [{ l: "Total", w: 72, a: "r" }, { l: "Drop", w: 62, a: "r" }, { l: "Gap", w: 64, a: "r" }, { l: "Points", w: 86, a: "r" }]);
+      dcols = dcols.concat(S.noPoints ? [{ l: "Starts", w: 76, a: "r" }, { l: "Wins", w: 66, a: "r" }, { l: "Podiums", w: 90, a: "r" }] : arch ? [{ l: "Total", w: 76, a: "r" }, { l: "Drop", w: 64, a: "r" }, { l: "Points", w: 86, a: "r" }] : [{ l: "Total", w: 72, a: "r" }, { l: "Drop", w: 62, a: "r" }, { l: "Gap", w: S.final && !S.noChampion ? 96 : 64, a: "r" }, { l: "Points", w: 86, a: "r" }]);
       spec = {
         file: tag + "-Driver-Standings-" + (arch ? "Final" : "after-R" + S.standingsAfter) + ".png",
         champTag: !!(arch || S.final) && !S.noChampion,
@@ -2069,7 +2069,7 @@
           var c = [{ pos: isNaN(pos) ? r[0] : pos }, { name: r[1], team: t }].concat((arch ? r[3] : r[4]).map(roundCell));
           if (S.noPoints) c = c.concat([{ t: String(archiveStarts(r[3])), font: "mono", st: "dim" }, { t: String(r[3].filter(function (v) { return /p1$/.test(v); }).length), font: "mono" }, { t: String(r[3].filter(function (v) { return /p[123]$/.test(v); }).length), st: "pts" }]);
           else if (arch) c = c.concat([{ t: String(r[4]), font: "mono", st: "dim" }, { t: String(r[5] || 0), font: "mono", st: "dim" }, { t: String(r[6]), st: "pts" }]);
-          else c = c.concat([{ t: String(r[5]), font: "mono", st: "dim" }, { t: String(r[6] || 0), font: "mono", st: "dim" }, { t: r[7] === "Leader" ? "–" : String(r[7]), font: "mono", st: "dim" }, { t: String(r[8]), st: "pts" }]);
+          else c = c.concat([{ t: String(r[5]), font: "mono", st: "dim" }, { t: String(r[6] || 0), font: "mono", st: "dim" }, (r[7] === "Leader" && S.final && !S.noChampion ? { t: "CHAMPION", st: "champ" } : { t: r[7] === "Leader" ? "–" : String(r[7]), font: "mono", st: "dim" }), { t: String(r[8]), st: "pts" }]);
           return { cells: c, pod: pos <= 3 };
         }),
         foot: S.noPoints ? "Finishing position in each round. No points system and no official champion this season \u2013 sorted by wins, then podiums. \u2013 = did not enter." : "Gold / silver / bronze = 1st / 2nd / 3rd in that round. Struck out = dropped round. * = DC, scored on finishing position. – = did not enter."
@@ -2214,7 +2214,7 @@
           }
           var ax = c.a === "r" ? c.x + c.ww - 8 : c.a === "c" ? c.x + c.ww / 2 : c.x + 8, al = c.a === "r" ? "right" : c.a === "c" ? "center" : "left";
           if (v.lobby) { g.fillStyle = v.lobby === "Red" ? "#E5483F" : "#3C7BF0"; rr(c.x + 8, cy - 7, 4, 14, 2); g.fill(); text(v.lobby, c.x + 18, cy, "400 14px " + BODY, C.soft); return; }
-          var f = v.font === "mono" ? "500 14px " + MONO : v.st === "pts" ? "700 19px " + COND : v.st === "win" ? "700 15px " + COND : v.small ? "600 12px " + COND : "500 15px " + BODY;
+          var f = v.font === "mono" ? "500 14px " + MONO : v.st === "pts" ? "700 19px " + COND : v.st === "win" || v.st === "champ" ? "700 15px " + COND : v.small ? "600 12px " + COND : "500 15px " + BODY;
           var t = fit(String(v.t), f, c.ww - 12);
           if (/^p[123]$/.test(v.st)) {
             var w2 = Math.max(38, meas("600 14px " + MONO, t) + 14), pc = v.st === "p1" ? C.gold : v.st === "p2" ? C.silver : C.bronze;
@@ -2222,8 +2222,8 @@
             text(t, al === "center" ? ax : al === "right" ? ax - w2 / 2 : ax + w2 / 2, cy + 1, "600 14px " + MONO, "#141210", "center"); return;
           }
           if (v.st === "fl") { var w3 = meas(f, t) + 14; rr(ax - w3, cy - 12, w3, 24, 4); g.fillStyle = C.flBg; g.fill(); text(t, ax - 7, cy + 1, f, C.fl, "right"); return; }
-          var col = v.st === "dim" ? C.dim : v.st === "soft" ? C.soft : v.st === "drop" ? "#7D838C" : v.st === "pts" || v.st === "win" ? "#fff" : C.text;
-          text(t, ax, cy + 1, v.st === "drop" ? "500 14px " + MONO : /^\d/.test(t) && c.a === "c" ? "500 14px " + MONO : f, col, al, v.st === "win" ? "1.2px" : null);
+          var col = v.st === "dim" ? C.dim : v.st === "soft" ? C.soft : v.st === "drop" ? "#7D838C" : v.st === "champ" ? "#F2CF5B" : v.st === "pts" || v.st === "win" ? "#fff" : C.text;
+          text(t, ax, cy + 1, v.st === "drop" ? "500 14px " + MONO : /^\d/.test(t) && c.a === "c" ? "500 14px " + MONO : f, col, al, v.st === "win" || v.st === "champ" ? "1.2px" : null);
           if (v.st === "drop") { var dw = meas("500 14px " + MONO, t); var x0 = al === "center" ? ax - dw / 2 : al === "right" ? ax - dw : ax; g.fillStyle = "#7D838C"; g.fillRect(x0 - 1, cy, dw + 2, 1.5); }
         });
       });
