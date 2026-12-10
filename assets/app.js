@@ -304,9 +304,9 @@
         var podium = !out && r.pos <= 3;
         var t = team(r.tk);
         var isFL = secs(r.best) === fastest;
-        html += '<tr class="' + (podium ? "podium" : out ? "out" : "") + '">' +
+        html += '<tr class="' + (podium ? "podium" : out ? "out" : "") + (fadeRowLogo(t) ? " tfrow" : "") + '">' +
           '<td><span class="chip' + (podium ? " p" + r.pos : out ? " nc" : "") + '">' + r.pos + "</span></td>" +
-          '<td><div class="driver">' + plink(r.driver) + '</div><div class="sub nowrap">' + bar(t.colour) + esc(t.name) + "</div></td>" +
+          '<td class="tfdrv">' + fadeRowLogo(t) + '<div class="driver">' + plink(r.driver) + '</div><div class="sub nowrap">' + bar(t.colour) + esc(t.name) + "</div></td>" +
           (S.hasLobbies ? '<td><div class="sub nowrap">' + bar(LOBBY[r.lobby] || "#8C939D") + esc(r.lobby) + "</div></td>" : "") +
           '<td class="car">' + (esc(r.car) || "—") + "</td>" +
           '<td class="t r" style="color:' + (r.status === "c" ? "var(--soft)" : "var(--dim)") + '">' + esc(r.time) + "</td>" +
@@ -415,10 +415,10 @@
       '<th scope="col" class="r">Starts</th><th scope="col" class="r">Wins</th><th scope="col" class="r">Podiums</th><th scope="col" class="r">Win %</th><th scope="col" class="r">Podium %</th></tr>';
     var cell = function (v) { var m = /^(\d+)(p[123])$/.exec(v); return m ? '<span class="rp ' + m[2] + '">P' + m[1] + "</span>" : /^\d+$/.test(v) ? '<span class="t">P' + v + "</span>" : roundCell(v); };
     $("rows").innerHTML = rows.map(function (o) {
-      var x = o.x, p = Number(x[0]);
-      return '<tr class="' + (p <= 3 ? "podium" : "") + '">' +
+      var x = o.x, p = Number(x[0]), ft = showTeams ? clubTeam(x[1], S.season) : null;
+      return '<tr class="' + (p <= 3 ? "podium" : "") + (fadeRowLogo(ft) ? " tfrow" : "") + '">' +
         '<td><span class="chip' + (p <= 3 ? " p" + p : "") + '">' + esc(x[0]) + "</span></td>" +
-        '<td><div class="driver">' + plink(x[1]) + "</div>" +
+        '<td class="tfdrv">' + fadeRowLogo(ft) + '<div class="driver">' + plink(x[1]) + "</div>" +
           (function (t) { return t ? '<div class="sub nowrap">' + bar(t.colour) + esc(t.name) + "</div>" : ""; })(showTeams ? clubTeam(x[1], S.season) : null) + "</td>" +
         '<td class="t r" style="color:var(--dim)">' + esc(x[2]) + "</td>" +
         (hasCar ? '<td class="car">' + (esc(carOf(x[1])) || "—") + "</td>" : "") +
@@ -1084,8 +1084,9 @@
     $("head").innerHTML = '<tr><th scope="col">Pos</th><th scope="col">' + (manu ? "Manufacturer" : "Team") + '</th>' + rounds.map(function (r) { return '<th class="c" scope="col">R' + r + "</th>"; }).join("") + '<th scope="col" class="r">Gap</th><th scope="col" class="r">Points</th></tr>';
     $("rows").innerHTML = tab.map(function (t, i) {
       var p = i + 1;
-      return '<tr class="' + (p <= 3 ? "podium" : "") + '"><td><span class="chip' + (p <= 3 ? " p" + p : "") + '">' + p + "</span></td>" +
-        '<td><div class="driver nowrap' + (p === 1 ? " champion" : "") + '">' + tbar(t.name) + (manu ? esc(t.name) : tlink((window.TEAM_ALIASES || {})[t.name] || t.name, t.name)) + (p === 1 && !live ? ' <span class="crown">Champions</span>' : "") + "</div></td>" +
+      var tlg = manu ? "" : fadeRowLogo({ name: t.name });
+      return '<tr class="' + (p <= 3 ? "podium" : "") + (tlg ? " tfrow" : "") + '"><td><span class="chip' + (p <= 3 ? " p" + p : "") + '">' + p + "</span></td>" +
+        '<td class="tfdrv">' + tlg + '<div class="driver nowrap' + (p === 1 ? " champion" : "") + '">' + tbar(t.name) + (manu ? esc(t.name) : tlink((window.TEAM_ALIASES || {})[t.name] || t.name, t.name)) + (p === 1 && !live ? ' <span class="crown">Champions</span>' : "") + "</div></td>" +
         t.pts.map(function (v, r) { var k = rank[r][i]; return '<td class="c">' + (notRun.indexOf(r + 1) >= 0 ? '<span class="np" title="Round not run">NP</span>' : k && k <= 3 ? '<span class="rp p' + k + '">' + v + "</span>" : '<span class="t">' + v + "</span>") + "</td>"; }).join("") +
         '<td class="t r" style="color:var(--muted)">' + (p === 1 ? "–" : "−" + (champ.total - t.total)) + '</td><td class="r"><span class="points">' + t.total + "</span></td></tr>";
     }).join("") + priv.map(function (t) {
