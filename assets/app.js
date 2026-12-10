@@ -490,7 +490,24 @@
       return { name: x[1], team: t ? t.name : "", colour: t ? t.colour : "", pts: x[6], gap: i ? "\u2212" + (champ[6] - x[6]) + " to champion" : "Champion", extra: w + " win" + (w === 1 ? "" : "s") };
     }));
     $("spodium").hidden = false;
-    $("tiles").innerHTML = ""; $("tiles").hidden = true;
+    // Round winners (same style as the current season): red round number, silver track, winner + team logo.
+    var rwTeams = showTeamsT;
+    var noWin = function (r) {
+      var c = S.standings.map(function (x) { return x[3][r - 1]; });
+      if (c.indexOf("NE") >= 0) return "No event";
+      if (c.indexOf("NP") >= 0) return (S.standingsKey || []).some(function (k) { return /no points awarded/i.test(k); }) ? "No points awarded" : "Round not run";
+      return "\u2014";
+    };
+    var rwRows = rounds.map(function (r) {
+      var w = S.standings.filter(function (x) { return /^\d+p1d?\*?$/.test(x[3][r - 1] || ""); }).map(function (x) {
+        var t = rwTeams ? clubTeam(x[1], S.season) : null, lg = t && t.name && t.name !== "Privateer" ? teamLogo(t.name) : "";
+        return esc(x[1]) + (lg ? '<img src="assets/teams/' + lg + '.png" alt="' + esc(t.name) + '" title="' + esc(t.name) + '">' : t && t.colour ? '<i style="background:' + t.colour + '"></i>' : "");
+      });
+      var nm = S.roundNames && S.roundNames[r - 1];
+      return '<div class="tile-row"><span class="rwtrk"><b class="rwno">R' + r + "</b>" + (nm ? '<span class="rwdot"> \u00b7 </span>' + esc(nm) : "") + '</span><span class="rwn">' + (w.length ? w.join('<span class="rwdot"> / </span>') : '<span class="rwnone">' + noWin(r) + "</span>") + "</span></div>";
+    });
+    $("tiles").innerHTML = '<div class="tile rwtile"><div class="label">Round winners</div>' + rwRows.join("") + "</div>";
+    $("tiles").hidden = false;
 
     var hasPen = S.standings.some(function (x) { return x[7]; });
     var showTeams = (S.season || 99) >= (window.TEAMS_FROM_SEASON || 0) || !!(window.SEASON_TEAMS || {})[S.season];
