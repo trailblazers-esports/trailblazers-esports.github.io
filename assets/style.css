@@ -989,3 +989,4 @@ tr.tfrow td:first-child::before { content: ""; position: absolute; left: 0; top:
 .rwtile .tile-row .rwtrk { color: var(--soft); font-weight: 500; }
 .rwtile .rwno { color: var(--red-text); font-weight: 600; }
 .rwtile .rwdot { color: #6B7079; }
+.rwtile > .label { color: var(--text); font-weight: 600; }
