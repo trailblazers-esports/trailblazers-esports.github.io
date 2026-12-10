@@ -1112,7 +1112,7 @@
     var tiedWith = S.standings.slice(1).filter(function (x) { return x[8] === leader[8]; }).map(function (x) { return x[1]; });
     var cols = 10 + S.rounds.length;
 
-    $("eyebrow").textContent = S.eyebrow + " · After Round " + S.standingsAfter;
+    $("eyebrow").textContent = S.eyebrow + (S.final ? " · Final standings" : " · After Round " + S.standingsAfter);
     provNote(!!S.provisional);
     $("rules").textContent = S.standingsRules || "";
     $("source").textContent = S.standingsSource || "";
@@ -1129,9 +1129,9 @@
       '<th scope="col" class="r">Points</th></tr>';
 
     var top3 = S.standings.slice(0, 3);
-    podiumSlot().innerHTML = standingsPodium("Championship top 3 \u00b7 after Round " + S.standingsAfter, top3.map(function (x, i) {
+    podiumSlot().innerHTML = standingsPodium(S.final ? "Final standings \u00b7 season top 3" : "Championship top 3 \u00b7 after Round " + S.standingsAfter, top3.map(function (x, i) {
       var t = S.teams[x[2]] || { name: "", colour: "#8C939D" };
-      var gap = i ? (x[8] === leader[8] ? "Level \u2013 behind on countback" : "\u2212" + (leader[8] - x[8]) + " to leader") : (tiedWith.length ? "Leader \u2013 ahead on countback" : "Championship leader");
+      var gap = i ? (x[8] === leader[8] ? "Level \u2013 behind on countback" : "\u2212" + (leader[8] - x[8]) + (S.final ? " to champion" : " to leader")) : (tiedWith.length ? (S.final ? "Champion \u2013 ahead on countback" : "Leader \u2013 ahead on countback") : (S.final ? "Season champion" : "Championship leader"));
       return { name: x[1], team: t.name, colour: t.colour, pts: x[8], gap: gap, extra: x[10] + " win" + (x[10] === 1 ? "" : "s") + " \u00b7 " + x[11] + " podium" + (x[11] === 1 ? "" : "s") };
     }));
     $("spodium").hidden = false;
@@ -1156,12 +1156,12 @@
         var t = team(x[2]);
         return '<tr class="' + (p <= 3 ? "podium" : "") + (fadeRowAttr(t) ? " tfrow" : "") + '"' + fadeRowAttr(t) + '>' +
           '<td><span class="chip' + (p <= 3 ? " p" + p : "") + '">' + esc(x[0]) + "</span></td>" +
-          '<td class="tfdrv">' + fadeRowLogo(t) + '<div class="driver' + (p === 1 ? " champion" : "") + '">' + plink(x[1]) + '</div><div class="sub nowrap">' + bar(t.colour) + esc(t.name) + "</div></td>" +
+          '<td class="tfdrv">' + fadeRowLogo(t) + '<div class="driver' + (p === 1 ? " champion" : "") + '">' + plink(x[1]) + (p === 1 && S.final ? ' <span class="crown">Champion</span>' : "") + '</div><div class="sub nowrap">' + bar(t.colour) + esc(t.name) + "</div></td>" +
           '<td class="car">' + (esc(car(x[3])) || "—") + "</td>" +
           x[4].map(function (v) { return '<td class="c">' + cell(v) + "</td>"; }).join("") +
           '<td class="t r" style="color:var(--muted)">' + x[5] + "</td>" +
           '<td class="t r" style="color:var(--dim)">' + x[6] + "</td>" +
-          (x[7] === "Leader" ? '<td class="r"><span class="winner" style="font-size:15px">Leader</span></td>' : '<td class="t r" style="color:var(--muted)">' + esc(x[7]) + "</td>") +
+          (x[7] === "Leader" ? '<td class="r"><span class="winner" style="font-size:15px">' + (S.final ? "Champion" : "Leader") + '</span></td>' : '<td class="t r" style="color:var(--muted)">' + esc(x[7]) + "</td>") +
           '<td class="t r">' + x[9] + "</td>" +
           '<td class="t r">' + (x[10] || '<span class="none">0</span>') + "</td>" +
           '<td class="t r">' + (x[11] || '<span class="none">0</span>') + "</td>" +
@@ -2054,7 +2054,7 @@
       };
     } else if (view === "drivers") {
       var arch = S.standingsFormat === "archive", st = S.standings, n = arch ? (S.roundCount || st[0][3].length) : S.rounds.length;
-      var after = arch ? "Final standings" : "After Round " + S.standingsAfter;
+      var after = arch || S.final ? "Final standings" : "After Round " + S.standingsAfter;
       var dcols = [{ l: "Pos", w: 64, k: "pos" }, { l: "Driver / Team", w: 0, k: "drv" }];
       for (var i = 1; i <= n; i++) dcols.push({ l: "R" + i, w: n > 8 ? 54 : 62, a: "c" });
       dcols = dcols.concat(S.noPoints ? [{ l: "Starts", w: 76, a: "r" }, { l: "Wins", w: 66, a: "r" }, { l: "Podiums", w: 90, a: "r" }] : arch ? [{ l: "Total", w: 76, a: "r" }, { l: "Drop", w: 64, a: "r" }, { l: "Points", w: 86, a: "r" }] : [{ l: "Total", w: 72, a: "r" }, { l: "Drop", w: 62, a: "r" }, { l: "Gap", w: 64, a: "r" }, { l: "Points", w: 86, a: "r" }]);
@@ -2638,8 +2638,8 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-10T11:45:00+10:00", what: "Tuesday Series Round 10 results now official" },
-    "wrx-evo-gr4": { when: "2026-12-10T11:45:00+10:00", what: "Round 10 results now official" },
+    "home": { when: "2026-12-10T12:15:00+10:00", what: "Tuesday Series Season 18 complete – iphonedoc is champion" },
+    "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-05T16:43:00+10:00", what: "Narly Cup Round 9 results made official" },
     "gt3-endurance": { when: "2026-12-07T13:47:00+10:00", what: "WJF Trophy Round 9 results made official" }
   };
