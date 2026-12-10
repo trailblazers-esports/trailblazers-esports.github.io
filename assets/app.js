@@ -453,7 +453,8 @@
   }
   function winnerRow(label, name, teamName, colour) {
     var lg = teamName ? teamLogo(teamName) : "";
-    return '<div class="tile-row"><span>' + label + '</span><span class="rwn">' + esc(name) + (lg ? '<img src="assets/teams/' + lg + '.png" alt="' + esc(teamName) + '" title="' + esc(teamName) + '">' : colour ? '<i style="background:' + colour + '"></i>' : "") + "</span></div>";
+    label = label.replace(/^(R\d+) \u00b7 /, '<b class="rwno">$1</b><span class="rwdot"> \u00b7 </span>');
+    return '<div class="tile-row"><span class="rwtrk">' + label + '</span><span class="rwn">' + esc(name) + (lg ? '<img src="assets/teams/' + lg + '.png" alt="' + esc(teamName) + '" title="' + esc(teamName) + '">' : colour ? '<i style="background:' + colour + '"></i>' : "") + "</span></div>";
   }
   function podiumSlot() {
     var el = $("spodium");
