@@ -982,3 +982,6 @@ html.smopen { overflow: hidden; }
 tr.tfrow td.tfdrv { position: relative; overflow: hidden; isolation: isolate; }
 tr.tfrow td.tfdrv .rbg { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); height: 150%; max-width: 70%; object-fit: contain; opacity: .13; z-index: -1; pointer-events: none; }
 tr.tfrow td.tfdrv .rbg[src*="/mc.png"] { opacity: .08; }
+/* Faint team colour outline across the top-left corner of each row */
+tr.tfrow td:first-child { position: relative; }
+tr.tfrow td:first-child::before { content: ""; position: absolute; left: 0; top: 0; width: 420px; height: 100%; border-top: 1.5px solid color-mix(in srgb, var(--tc) 70%, transparent); border-left: 1.5px solid color-mix(in srgb, var(--tc) 70%, transparent); background: radial-gradient(ellipse 60% 120% at 0 0, color-mix(in srgb, var(--tc) 16%, transparent), transparent 70%); -webkit-mask-image: radial-gradient(ellipse 100% 140% at 0 0, #000 0%, rgba(0,0,0,.5) 35%, transparent 80%); mask-image: radial-gradient(ellipse 100% 140% at 0 0, #000 0%, rgba(0,0,0,.5) 35%, transparent 80%); pointer-events: none; z-index: 2; }
