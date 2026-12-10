@@ -2089,6 +2089,7 @@
         })).concat([{ t: isPriv || !i ? "–" : "-" + (L - t.total), font: "mono", st: "dim" }, { t: String(t.total), st: "pts" }]) };
       };
       spec = {
+        champTag: finalSeason, champWord: "CHAMPIONS",
         file: tag + "-Team-Standings-" + (finalSeason ? "Final" : "after-R" + m) + ".png",
         eyebrow: S.eyebrow + " · " + (finalSeason ? "Final standings" : "After Round " + m), title: tc.manufacturers ? "Manufacturer Standings" : "Team Standings",
         meta: tc.manufacturers ? "Manufacturers' championship" : "Each team's best three drivers score every round · " + tc.scale + "-" + (tc.scale - 1) + "-" + (tc.scale - 2) + "… down to 0",
@@ -2198,16 +2199,19 @@
           if (c.k === "drv") {
             var tcol = colourOf(v.team), nameW = c.ww - 16;
             var tn = (v.team ? (v.team.name === v.name ? "" : v.team.name) : "Privateer") + (v.sub ? " · " + v.sub : "");
-            if (!tn) { g.fillStyle = tcol; rr(c.x + 8, cy - 8, 4, 16, 2); g.fill(); text(fit(v.name, "600 16px " + BODY, nameW - 12), c.x + 18, cy, "600 16px " + BODY, "#F2F3F5"); return; }
-            var isChamp = sp.champTag && String(row.cells[0].pos) === "1";
-            var tagW = isChamp ? meas("700 10px " + COND, "CHAMPION") + 2.2 * 7 + 14 : 0;
+            var isChamp = sp.champTag && String(row.cells[0].pos) === "1", cw = sp.champWord || "CHAMPION";
+            var tagW = isChamp ? meas("700 10px " + COND, cw) + 1.6 * cw.length + 14 : 0;
+            var drawTag = function (nx, ny) { rr(nx, ny - 8, tagW, 16, 3); g.strokeStyle = "rgba(242,207,91,.75)"; g.lineWidth = 1; g.stroke(); text(cw, nx + tagW / 2 + 1, ny + 0.5, "700 10px " + COND, "#F2CF5B", "center", "1.6px"); };
+            if (!tn) {
+              g.fillStyle = tcol; rr(c.x + 8, cy - 8, 4, 16, 2); g.fill();
+              var sn = fit(v.name, "600 16px " + BODY, nameW - 12 - (isChamp ? tagW + 8 : 0));
+              text(sn, c.x + 18, cy, "600 16px " + BODY, isChamp ? "#F2CF5B" : "#F2F3F5");
+              if (isChamp) drawTag(c.x + 18 + meas("600 16px " + BODY, sn) + 8, cy);
+              return;
+            }
             var shownName = fit(v.name, "600 16px " + BODY, nameW - (isChamp ? tagW + 8 : 0));
             text(shownName, c.x + 8, cy - 9, "600 16px " + BODY, row.out ? C.dim : isChamp ? "#F2CF5B" : "#F2F3F5");
-            if (isChamp) {
-              var tx = c.x + 8 + meas("600 16px " + BODY, shownName) + 8;
-              rr(tx, cy - 17, tagW, 16, 3); g.strokeStyle = "rgba(242,207,91,.75)"; g.lineWidth = 1; g.stroke();
-              text("CHAMPION", tx + tagW / 2 + 1, cy - 8.5, "700 10px " + COND, "#F2CF5B", "center", "1.6px");
-            }
+            if (isChamp) drawTag(c.x + 8 + meas("600 16px " + BODY, shownName) + 8, cy - 9);
             g.fillStyle = tcol; rr(c.x + 8, cy + 4, 4, 12, 2); g.fill();
             text(fit(tn, "400 13px " + BODY, nameW - 12), c.x + 18, cy + 10, "400 13px " + BODY, C.muted);
             return;
