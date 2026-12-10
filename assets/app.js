@@ -2060,6 +2060,7 @@
       dcols = dcols.concat(S.noPoints ? [{ l: "Starts", w: 76, a: "r" }, { l: "Wins", w: 66, a: "r" }, { l: "Podiums", w: 90, a: "r" }] : arch ? [{ l: "Total", w: 76, a: "r" }, { l: "Drop", w: 64, a: "r" }, { l: "Points", w: 86, a: "r" }] : [{ l: "Total", w: 72, a: "r" }, { l: "Drop", w: 62, a: "r" }, { l: "Gap", w: 64, a: "r" }, { l: "Points", w: 86, a: "r" }]);
       spec = {
         file: tag + "-Driver-Standings-" + (arch ? "Final" : "after-R" + S.standingsAfter) + ".png",
+        champTag: !!(arch || S.final) && !S.noChampion,
         eyebrow: S.eyebrow + " · " + after, title: "Championship Standings",
         meta: S.noPoints ? "No points system this season" : "Each driver's lowest round is dropped",
         badge: stdBadge, cols: dcols,
@@ -2198,7 +2199,15 @@
             var tcol = colourOf(v.team), nameW = c.ww - 16;
             var tn = (v.team ? (v.team.name === v.name ? "" : v.team.name) : "Privateer") + (v.sub ? " · " + v.sub : "");
             if (!tn) { g.fillStyle = tcol; rr(c.x + 8, cy - 8, 4, 16, 2); g.fill(); text(fit(v.name, "600 16px " + BODY, nameW - 12), c.x + 18, cy, "600 16px " + BODY, "#F2F3F5"); return; }
-            text(fit(v.name, "600 16px " + BODY, nameW), c.x + 8, cy - 9, "600 16px " + BODY, row.out ? C.dim : "#F2F3F5");
+            var isChamp = sp.champTag && String(row.cells[0].pos) === "1";
+            var tagW = isChamp ? meas("700 10px " + COND, "CHAMPION") + 2.2 * 7 + 14 : 0;
+            var shownName = fit(v.name, "600 16px " + BODY, nameW - (isChamp ? tagW + 8 : 0));
+            text(shownName, c.x + 8, cy - 9, "600 16px " + BODY, row.out ? C.dim : isChamp ? "#F2CF5B" : "#F2F3F5");
+            if (isChamp) {
+              var tx = c.x + 8 + meas("600 16px " + BODY, shownName) + 8;
+              rr(tx, cy - 17, tagW, 16, 3); g.strokeStyle = "rgba(242,207,91,.75)"; g.lineWidth = 1; g.stroke();
+              text("CHAMPION", tx + tagW / 2 + 1, cy - 8.5, "700 10px " + COND, "#F2CF5B", "center", "1.6px");
+            }
             g.fillStyle = tcol; rr(c.x + 8, cy + 4, 4, 12, 2); g.fill();
             text(fit(tn, "400 13px " + BODY, nameW - 12), c.x + 18, cy + 10, "400 13px " + BODY, C.muted);
             return;
