@@ -2096,10 +2096,16 @@
         foot: tc.manufacturers ? "Points as published by the club. Gold / silver / bronze = top three in that round." : "Team points by finishing order among each team's best three drivers (Privateers skipped). A DC doesn't score team points. Gold / silver / bronze = top three teams in that round."
       };
     }
+    var TLOGO = {};
     return Promise.all([
       document.fonts && document.fonts.load ? Promise.all(["700 50px 'Barlow Condensed'", "600 16px 'Barlow'", "500 16px 'Barlow'", "500 15px 'JetBrains Mono'"].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : null,
       new Promise(function (res) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { res(null); }; im.src = "assets/logo.png"; })
-    ]).then(function (got) { return drawCard(spec, got[1]); });
+    ].concat((function () {
+      // Team logos for the faint logo behind each name (same as the tables on the page).
+      var seen = {};
+      spec.rows.forEach(function (row) { var v = row.cells[1], t = v && v.team; if (t && t.name && t.name !== "Privateer" && !v.sub && teamLogo(t.name)) seen[t.name] = teamLogo(t.name); });
+      return Object.keys(seen).map(function (n) { return new Promise(function (res) { var im = new Image(); im.onload = function () { TLOGO[n] = im; res(); }; im.onerror = function () { res(); }; im.src = "assets/teams/" + seen[n] + ".png"; }); });
+    })())).then(function (got) { return drawCard(spec, got[1]); });
 
     function drawCard(sp, logo) {
       sp.eyebrow = sp.eyebrow.replace(/(^|[^\w])(?:GT7 )?Season (\d+)/, "$1GT7 Season $2");
@@ -2153,6 +2159,29 @@
         if (row.pod) { g.fillStyle = "#13161B"; g.fillRect(PAD - 16, y, inner + 32, ROW); }
         if (row.out) { g.fillStyle = "#0D0E11"; g.fillRect(PAD - 16, y, inner + 32, ROW); }
         if (ri) { g.fillStyle = C.line; g.fillRect(PAD - 16, y, inner + 32, 1); }
+        // Faint team colour corner (outline + soft fade) and faint logo behind the name.
+        var dv = row.cells[1], dt = dv && dv.team, dlg = dt && TLOGO[dt.name];
+        if (dlg && !dv.sub) {
+          var hx = colourOf(dt), rgb = [1, 3, 5].map(function (k) { return parseInt(hx.substr(k, 2), 16); }).join(","), x0 = PAD - 16;
+          var rad = function (a) { return "rgba(" + rgb + "," + a + ")"; };
+          g.save(); g.beginPath(); g.rect(x0, y, inner + 32, ROW); g.clip();
+          g.translate(x0, y); g.scale(1, (ROW * 1.4) / 260);
+          var fg = g.createRadialGradient(0, 0, 0, 0, 0, 260); fg.addColorStop(0, rad(0.16)); fg.addColorStop(1, rad(0)); g.fillStyle = fg; g.fillRect(0, 0, 260, 260);
+          g.restore();
+          var tg = g.createLinearGradient(x0, 0, x0 + 330, 0); tg.addColorStop(0, rad(0.7)); tg.addColorStop(0.35, rad(0.35)); tg.addColorStop(1, rad(0));
+          g.fillStyle = tg; g.fillRect(x0, y, 330, 1.5);
+          var lg2 = g.createLinearGradient(0, y, 0, y + ROW); lg2.addColorStop(0, rad(0.7)); lg2.addColorStop(1, rad(0.25));
+          g.fillStyle = lg2; g.fillRect(x0, y, 1.5, ROW);
+          var dc = sp.cols[1];
+          if (dc) {
+            var lh = ROW * 1.5, lw = dlg.width * lh / dlg.height, maxW = dc.ww * 0.7;
+            if (lw > maxW) { lh = lh * maxW / lw; lw = maxW; }
+            g.save(); g.beginPath(); g.rect(dc.x, y + 1, dc.ww, ROW - 1); g.clip();
+            g.globalAlpha = /\/mc\.png$/.test(dlg.src) ? 0.08 : 0.13;
+            g.drawImage(dlg, dc.x + dc.ww - 4 - lw, cy - lh / 2, lw, lh);
+            g.restore();
+          }
+        }
         row.cells.forEach(function (v, ci) {
           var c = sp.cols[ci]; if (!c) return;
           if (c.k === "pos") {
