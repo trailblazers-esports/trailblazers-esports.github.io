@@ -165,7 +165,7 @@
           });
           races.push({ season: season, round: i + 1, gid: gid, ev: ev });
         }
-      } else if (x.rounds && !x.final) {
+      } else if (x.rounds) {
         x.rounds.forEach(function (rd) {
           var ev = [], k = 0;
           rd.rows.forEach(function (r) {
@@ -1350,7 +1350,7 @@
           x.standings.forEach(function (r) { var v = String((r[3] || [])[i] == null ? "" : r[3][i]); if (/^\d/.test(v)) { var p = parseInt(v, 10); sc.push([r[1], x.noPoints ? -p : p]); } });
           races.push({ season: season, round: i + 1, gid: gid, cur: false, sc: sc });
         }
-      } else if (x.rounds && !x.final) {
+      } else if (x.rounds) {
         x.rounds.forEach(function (rd) {
           var sc = [];
           rd.rows.forEach(function (y, i) { if (y[8] !== "o") sc.push([y[0], -i]); });
@@ -1618,7 +1618,7 @@
           var nm = x.roundNames ? x.roundNames[i] : "";
           list.push({ x: x, season: season, round: i + 1, res: res, tie: tie, track: nm ? trackOf(nm) : "Round " + (i + 1), href: baseOf(x).pages.championship + seasonQuery(x) });
         });
-      } else if (x.rounds && !x.final) {
+      } else if (x.rounds) {
         var st = (x.standings || []).filter(function (r) { return r[1] === N; })[0];
         x.rounds.forEach(function (rd, i) {
           var k = 0, j = 0, res = null, gp = 0;
@@ -2425,7 +2425,7 @@
           });
           ev.push({ x: x, gid: gid, season: season, round: i + 1, name: nm, track: trackOf(nm), layout: layoutOf(nm), date: x.roundDates ? x.roundDates[i] : "", pod: pod, run: run && !!pod[0] });
         });
-      } else if (x.rounds && !x.final) {
+      } else if (x.rounds) {
         x.rounds.forEach(function (rd) {
           var fin = rd.rows.filter(function (r) { return r[8] !== "o"; }), best = null;
           rd.rows.forEach(function (r) { if (r[7] && (!best || secs(r[7]) < secs(best[7]))) best = r; });
