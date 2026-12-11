@@ -266,7 +266,7 @@ window.SERIES["gt3-endurance"] = {
     },
     {
       no: 10, track: "Yas Marina Circuit", short: "Yas Marina",
-      entries: 19, starters: 18, leadLap: 10, lobbies: "Blue & Red lobbies",
+      entries: 19, starters: 18, leadLap: 8, lobbies: "Blue & Red lobbies",
       rows: [
         ["Arty_Bicycle","MC","Blue","F296","1:59:27.503","Winner","","1:52.406","c"],
         ["NWR_NICO71","MC","Blue","F296","1:59:47.763","+20.260","+20.260","1:52.769","c"],
@@ -276,10 +276,10 @@ window.SERIES["gt3-endurance"] = {
         ["Tankneo-1","R3","Red","RCF","2:00:48.602","+1:21.099","+6.657","1:54.169","c"],
         ["brettubrettu26","MT","Red","M6","2:00:54.319","+1:26.816","+5.717","1:54.067","c"],
         ["Trickybrewer","R3","Blue","RCF","2:01:00.043","+1:32.540","+5.724","1:53.818","c"],
-        ["GoHelpTripleD","PV","Red","650S","2:01:23.823","+1:56.320","+23.780","1:54.925","c"],
+        ["GoHelpTripleD","PV","Red","650S","1 Lap","+1 Lap","+23.780","1:54.925","l"],
         ["MAD_MITCH_76","MT","Blue","F296","1 Lap","+1 Lap","+2.144","1:53.554","l"],
         ["VETERANPP","GB","Blue","RCF","1 Lap","+1 Lap","+0.387","1:53.924","l"],
-        ["b-man228","R3","Red","F296","2:01:27.224","+1:59.721","+0.870","1:54.233","c"],
+        ["b-man228","R3","Red","F296","1 Lap","+1 Lap","+0.870","1:54.233","l"],
         ["Pjmack75","RR","Blue","F296","1 Lap","+1 Lap","+54.356","1:54.051","l"],
         ["Barberphil","GB","Blue","RCF","1 Lap","+1 Lap","+0.418","1:55.005","l"],
         ["Meggs1","GB","Red","RCF","1 Lap","+1 Lap","+12.775","1:54.540","l"],
