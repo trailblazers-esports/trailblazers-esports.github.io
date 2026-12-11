@@ -1521,7 +1521,8 @@
       var st = x.standings, l = st[0], t = teamOf(x, l), lbl = esc(baseOf(x).navLabel);
       if (x.noPoints) return card(lbl, l[1], t, x.noChampion ? "–" : "1st", x.noChampion ? "no championship – GT7 Season 1 had no points" : "", st.slice(1, 3).map(function (r) { return "<b>" + esc(r[1]) + "</b>"; }).join(" · "), true);
       var g2 = st[1] ? ptsOf(x, l) - ptsOf(x, st[1]) : 0;
-      return card(lbl, l[1], t, ptsOf(x, l), "pts" + (st[1] ? " · " + (g2 ? (final ? "by " : "leads by ") + g2 : "ahead on countback") : ""), st.slice(1, 3).map(function (r) { return "<b>" + esc(r[1]) + "</b> " + ptsOf(x, r); }).join(" · "), true);
+      var won = final || x.final || x.standingsFormat === "archive";   // this series' season is finished
+      return card(lbl, l[1], t, ptsOf(x, l), "pts" + (st[1] ? " · " + (g2 ? (won ? "won by " : "leads by ") + g2 : (won ? "won on countback" : "ahead on countback")) : ""), st.slice(1, 3).map(function (r) { return "<b>" + esc(r[1]) + "</b> " + ptsOf(x, r); }).join(" · "), true);
     }).join("") + "</div>";
     // Driver awards
     var cards = [];
