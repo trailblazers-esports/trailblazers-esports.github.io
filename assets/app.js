@@ -1004,7 +1004,7 @@
     $("meta").textContent = keys.length ? span + " · " + keys.length + (keys.length === 1 ? " team championship" : " team championships") + " · " + all.length + " teams" : "No team championships on the site yet";
     document.title = "Teams' Titles · " + LABEL + " · TB Race Results";
     var enteredLabel = SCOPE_ALL ? "Series entered" : "Seasons entered";
-    var rulesFull = "Team titles cover GT7 Seasons 4\u201317, the finished seasons with a team championship \u2013 the club didn\u2019t run one in Seasons 1\u20133, and Season 18 counts once it finishes. Titles = team championships won. Rounds won = rounds in which the team scored the most team points (a tie counts for each team). Races won = races won by the team's drivers in those championships. " + (SCOPE_ALL ? "Series entered = team championships (one series in one season) in which at least one of the team's drivers started a race. " : "Seasons entered = seasons of the " + BASE.navLabel + " in which at least one of the team's drivers started a race. ") +
+    var rulesFull = "Team titles cover " + (span ? "GT7 " + span : "the finished seasons") + ", the finished seasons with a team championship \u2013 the club didn\u2019t run one in Seasons 1\u20133. Titles = team championships won. Rounds won = rounds in which the team scored the most team points (a tie counts for each team). Races won = races won by the team's drivers in those championships. " + (SCOPE_ALL ? "Series entered = team championships (one series in one season) in which at least one of the team's drivers started a race. " : "Seasons entered = seasons of the " + BASE.navLabel + " in which at least one of the team's drivers started a race. ") +
       "Points = team championship points: each round a team's best three drivers score, on a points scale set for each series and season (see each season's team standings). Privateers don't count as a team. Team RSR and Team RNR count as MC Motorsport. Starts, wins and podiums are on Team Records. Figures as published by the club.";
     $("rules").textContent = rulesFull;
     if (!all.length) { $("tiles").innerHTML = ""; $("head").innerHTML = ""; $("rows").innerHTML = '<tr><td class="empty">No team championships on the site yet.</td></tr>'; $("head2").innerHTML = ""; $("rows2").innerHTML = ""; return; }
@@ -2463,7 +2463,7 @@
     // A round = one visit to the track (all three series race it); races = the series races actually run.
     var roundsOf = function (l) { return uniq(l.map(function (e) { return e.season + "-" + e.round; })).length; };
     var rr = function (l, run) { var n = roundsOf(l); return n + " round" + (n === 1 ? "" : "s") + " \u00b7 " + run + " race" + (run === 1 ? "" : "s"); };
-    var note = '<p class="pfnote">Every track raced from GT7 Season 2 to Season 18, from the club’s calendars. All three series race the same track each round. Season 18 counts rounds raced so far.</p>';
+    var note = '<p class="pfnote">Every track raced from GT7 Season 2 to Season 18, from the club’s calendars. All three series race the same track each round. The current season counts each round once it’s raced.</p>';
     if (!q) {
       var list = Object.keys(groups).map(function (t) { var l = groups[t], run = l.filter(function (e) { return e.run; }); return { t: t, l: l, run: run, top: tally(l)[0], last: l.reduce(function (m, e) { return Math.max(m, e.season); }, 0), next: upcoming.filter(function (r) { return trackOf(r.track) === t; })[0] }; })
         .sort(function (a, b) { return roundsOf(b.l) - roundsOf(a.l) || b.run.length - a.run.length || b.last - a.last || a.t.localeCompare(b.t); });
@@ -2673,10 +2673,10 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-12T22:45:00+10:00", what: "Narly Cup and WJF Trophy Round 10 results now official" },
+    "home": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – champions: iphonedoc (Tuesday), MAD_MITCH_76 (Narly), NWR_NICO71 (WJF)" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
-    "narly-cup": { when: "2026-12-12T22:45:00+10:00", what: "Round 10 results now official" },
-    "gt3-endurance": { when: "2026-12-12T22:45:00+10:00", what: "Round 10 results now official" }
+    "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
+    "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
   };
   var UPDATED = (page === "home" ? UPDATES.home : S === BASE && !S.final ? UPDATES[groupOf(S)] : null) || {}; // past seasons: none
   (function () {

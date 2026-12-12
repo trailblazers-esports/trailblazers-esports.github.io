@@ -15,6 +15,7 @@ window.SERIES["gt3-endurance"] = {
   seriesLine: "Trailblazers S18 WJF Trophy",
   pages: { results: "wjf-trophy.html", championship: "championship.html", calendar: "wjf-calendar.html", records: "records-drivers.html?series=gt3-endurance", teamrecords: "records-teams.html?series=gt3-endurance", champions: "records-titles.html?series=gt3-endurance" },
   hasLobbies: true,
+  final: true,
   // Provisional until the club confirms stewards' reviews are done (remove when told).
   resultNotes: ["DNS = did not start", "DC and RGQ shown as listed in the results"],
   source: "Results transcribed from the club's Round 1–9 result sheets.",
