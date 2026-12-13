@@ -2345,7 +2345,7 @@
       '<div class="eyebrow">Team profile</div>' +
       '<div class="pfhead">' + (TEAM_LOGO[T] ? '<img class="tplogo" src="assets/teams/' + TEAM_LOGO[T] + '.png" alt="' + esc(T) + ' logo">' : '<div class="pfno tpbadge" style="background:' + o.colour + '">' + esc(badge) + '</div>') + '<div><h1>' + esc(T) + '</h1><div class="pfteam">Racing since Season ' + first + " · " + o.drivers.length + " drivers" + (lineup.length ? " · " + lineup.length + " in Season 18" : "") + "</div>" +
         (form && form.list ? '<div class="pfteam" style="margin-top:2px">Previously ' + form.list.map(esc).join(" and ") + "</div>" : "") + "</div></div>" +
-      '<div class="pftiles tpfade" style="--tc:' + o.colour + '"><div><b class="gold">' + titles + "</b><span>Team titles</span></div><div><b>" + o.titles + "</b><span>Drivers' titles</span></div><div><b>" + o.wins + "</b><span>Race wins</span></div><div><b>" + o.podiums + "</b><span>Podiums</span></div><div><b>" + o.starts + "</b><span>Starts</span></div><div><b>" + o.seasons.length + "</b><span>Seasons</span></div></div>" +
+      '<div class="pftiles tpfade' + (titles > 0 ? " tphl" : "") + '" style="--tc:' + o.colour + '"><div><b class="gold">' + titles + "</b><span>Team titles</span></div><div><b>" + o.titles + "</b><span>Drivers' titles</span></div><div><b>" + o.wins + "</b><span>Race wins</span></div><div><b>" + o.podiums + "</b><span>Podiums</span></div><div><b>" + o.starts + "</b><span>Starts</span></div><div><b>" + o.seasons.length + "</b><span>Seasons</span></div></div>" +
       (lineup.length ? '<h2 class="section-title">Season 18 line-up</h2><div class="tpline">' + lineup.map(function (n) { return '<a href="driver.html?name=' + encodeURIComponent(n) + '">' + (RN[n] != null ? '<b style="background:' + o.colour + '">' + esc(RN[n]) + "</b>" : "") + esc(n) + "</a>"; }).join("") + "</div>" : "") +
       '<div class="tptwo"><div><h2 class="section-title">Team championship history</h2>' + gridHtml + '</div><div><h2 class="section-title">Drivers for the team</h2>' + topHtml + "</div></div>" +
       '<p class="pfnote">Starts = rounds in which at least one of the team’s drivers started; wins, podiums and drivers’ titles are counted for the team the driver raced for in that season, as on Team Records' + (form ? " (" + form.list.map(esc).join(" and ") + " counted as " + esc(T) + ")" : "") + ". Team titles and positions are from the team championships (from Season 4). * Season in progress. Driver figures are only those for this team.</p>";
@@ -2785,7 +2785,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-13T21:00:00+10:00", what: "" },
+    "home": { when: "2026-12-13T21:04:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
