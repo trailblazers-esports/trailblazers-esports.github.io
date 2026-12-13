@@ -1018,3 +1018,17 @@ tr.tfrow td:first-child::before { content: ""; position: absolute; left: 0; top:
 .smsoon b { display: flex; align-items: center; gap: 10px; font-family: var(--cond); font-size: 18px; letter-spacing: .06em; text-transform: uppercase; }
 .smsoon b em { font-style: normal; font-size: 11px; letter-spacing: .14em; padding: 3px 7px; border-radius: 4px; color: #F2CF5B; border: 1px solid rgba(242,207,91,.55); }
 .smsoon span { display: block; font-size: 13px; color: var(--dim); margin-top: 1px; }
+/* Head to Head name boxes: team colour fade + logo (same look as the records leader boxes) */
+.cmph.cmphf { position: relative; overflow: hidden; isolation: isolate; border-color: color-mix(in srgb, var(--tc) 38%, var(--border));
+  background: radial-gradient(460px 190px at 100% 0%, color-mix(in srgb, var(--tc) 22%, transparent), transparent 72%), var(--panel); padding-right: 92px; }
+.cmph.cmphf .tlogo { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); width: 58px; height: 58px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0,0,0,.45)); }
+.cmph.cmphf .tbg { position: absolute; left: 30%; top: 50%; transform: translateY(-50%); width: 50%; height: 160%; object-fit: contain; opacity: .1; z-index: -1; pointer-events: none; }
+.cmph.cmphf .tbg[src*="/mc.png"] { opacity: .06; }
+.cmph.cmphf.right { padding-right: 16px; padding-left: 92px; background: radial-gradient(460px 190px at 0% 0%, color-mix(in srgb, var(--tc) 22%, transparent), transparent 72%), var(--panel); }
+.cmph.cmphf.right .tlogo { right: auto; left: 18px; }
+.cmph.cmphf.right .tbg { left: 20%; }
+@media (max-width: 700px) {
+  .cmph.cmphf.right { padding-left: 16px; padding-right: 84px; background: radial-gradient(460px 190px at 100% 0%, color-mix(in srgb, var(--tc) 22%, transparent), transparent 72%), var(--panel); }
+  .cmph.cmphf .tlogo, .cmph.cmphf.right .tlogo { left: auto; right: 14px; width: 50px; height: 50px; }
+  .cmph.cmphf { padding-right: 84px; }
+}

@@ -1986,7 +1986,10 @@
     };
     var head = function (o, side) {
       var t = o.team || { name: "Privateer", colour: "#8C939D" };
-      return '<a class="cmph ' + side + '" href="driver.html?name=' + encodeURIComponent(o.name) + '"><div class="pfno" style="background:' + t.colour + '">' + esc(o.no || "–") + '</div><div class="cmphn"><div class="cmpn">' + esc(o.name) + '</div><div class="cmpt">' + bar(t.colour) + esc(t.name) + " · " + o.seasons.length + " season" + (o.seasons.length > 1 ? "s" : "") + "</div></div></a>";
+      var lg = t.name && t.name !== "Privateer" ? teamLogo(t.name) : "";
+      return '<a class="cmph ' + side + (lg ? " cmphf" : "") + '" style="--tc:' + t.colour + '" href="driver.html?name=' + encodeURIComponent(o.name) + '">' +
+        (lg ? '<img class="tbg" src="assets/teams/' + lg + '.png" alt="" aria-hidden="true"><img class="tlogo" src="assets/teams/' + lg + '.png" alt="" aria-hidden="true">' : "") +
+        '<div class="pfno" style="background:' + t.colour + '">'  + esc(o.no || "–") + '</div><div class="cmphn"><div class="cmpn">' + esc(o.name) + '</div><div class="cmpt">' + bar(t.colour) + esc(t.name) + " · " + o.seasons.length + " season" + (o.seasons.length > 1 ? "s" : "") + "</div></div></a>";
     };
     var pct = function (a, b) { return b ? Math.round(a / b * 1000) / 10 : 0; };
     var line = function (l, a, b, isPct) {
@@ -2780,7 +2783,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-13T19:24:00+10:00", what: "" },
+    "home": { when: "2026-12-13T20:10:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
