@@ -1047,3 +1047,27 @@ tr.tfrow td:first-child::before { content: ""; position: absolute; left: 0; top:
 .lcrow.lcf { grid-template-columns: 62px 1fr auto; align-items: center; margin: 6px -10px 0; padding: 7px 10px; border-radius: 8px; background: radial-gradient(260px 70px at 0% 0%, color-mix(in srgb, var(--tc) 22%, transparent), transparent 75%); border: 1px solid color-mix(in srgb, var(--tc) 28%, transparent); }
 .lcrow.lcf b { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .lcrow .lclg { width: auto; height: 24px; max-width: 40px; object-fit: contain; flex: none; filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
+/* Rivalries: split team colour fade on the closest-rivalry box, small team logos */
+.rvhero.rvsplitbg { background: radial-gradient(520px 260px at 0% 0%, color-mix(in srgb, var(--ca) 22%, transparent), transparent 70%), radial-gradient(520px 260px at 100% 0%, color-mix(in srgb, var(--cb) 22%, transparent), transparent 70%), var(--panel); }
+.rvdn small { display: flex; align-items: center; gap: 7px; }
+.rvdn.r small { justify-content: flex-end; }
+.rvhlg { width: auto; height: 22px; max-width: 44px; object-fit: contain; filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
+.rvnm .rvlg2 { width: auto; height: 22px; max-width: 40px; object-fit: contain; flex: none; filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
+.rvrec { min-width: 96px; }
+.rvnums { gap: 10px; }
+@media (max-width: 600px) {
+  .rvt td { padding: 10px 6px; }
+  .rvnm { gap: 5px; }
+  .rvnm .rvlg2 { height: 17px; max-width: 30px; }
+  .rvdn small { font-size: 12px; }
+  .rvhlg { height: 18px; max-width: 34px; }
+}
+@media (max-width: 600px) { .rvt td { font-size: 13px; padding: 10px 5px; } .rvt td:first-child { padding-left: 10px; } .rvt td:nth-child(3) { padding-right: 10px; } .rvrec { min-width: 84px; width: 30%; } .rvnm .rvlg2 { height: 15px; max-width: 26px; } }
+/* Closest-rivalry box: border fading from the left team colour to the right team colour around the top half */
+.rvhero.rvsplitbg { position: relative; }
+.rvhero.rvsplitbg::before { content: ""; position: absolute; inset: -1px; border-radius: 14px; padding: 2px; pointer-events: none;
+  background: linear-gradient(90deg, var(--ca), var(--cb));
+  -webkit-mask: linear-gradient(180deg, #000 0%, rgba(0,0,0,.6) 30%, transparent 58%), linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: source-in, xor;
+  mask: linear-gradient(180deg, #000 0%, rgba(0,0,0,.6) 30%, transparent 58%), linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: intersect, exclude; }

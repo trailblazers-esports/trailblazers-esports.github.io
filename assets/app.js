@@ -1384,6 +1384,7 @@
   }
   var RIVAL_MIN = 50;
   var rvClose = function (x, y) { return Math.abs(x.a - x.b) / x.n - Math.abs(y.a - y.b) / y.n || y.n - x.n; };
+  var rvLogo = function (n, cls) { var t = clubTeam(n, BASE.season || 18); var lg = t && t.name && t.name !== "Privateer" ? teamLogo(t.name) : ""; return lg ? '<img class="' + cls + '" src="assets/teams/' + lg + '.png" alt="' + esc(t.name) + '" title="' + esc(t.name) + '">' : ""; };
   var rvColour = function (n) { return ((clubTeam(n, BASE.season || 18) || {}).colour) || "#8C939D"; };
   var rvBar = function (a, b, ca, cb) { var pa = a + b ? a / (a + b) * 100 : 50; return '<div class="rvbar"><span style="width:' + pa + "%;background:" + ca + '"></span><span style="width:' + (100 - pa) + "%;background:" + (cb === ca ? "#C9CDD3" : cb) + '"></span></div>'; };
   var rvCur = function (h) { return h.cn ? "S" + (BASE.season || 18) + " " + h.ca + "–" + h.cb : "Not met in S" + (BASE.season || 18); };
@@ -1395,7 +1396,7 @@
     var close = live.filter(function (h) { return h.n >= RIVAL_MIN; }).sort(rvClose);
     var tname = function (n) { return ((clubTeam(n, S) || {}).name) || "Privateer"; };
     var cmp = function (h) { return "compare.html?a=" + encodeURIComponent(h.A) + "&b=" + encodeURIComponent(h.B); };
-    var nm = function (n, right) { var c = rvColour(n); return '<span class="rvnm' + (right ? " r" : "") + '">' + (right ? "" : '<i style="background:' + c + '"></i>') + plink(n) + (right ? '<i style="background:' + c + '"></i>' : "") + "</span>"; };
+    var nm = function (n, right) { var c = rvColour(n), lg = rvLogo(n, "rvlg2"), bar = '<i style="background:' + c + '"></i>'; return '<span class="rvnm' + (right ? " r" : "") + '">' + (right ? "" : bar + lg) + plink(n) + (right ? lg + bar : "") + "</span>"; };
     var row = function (h) {
       return '<tr><td>' + nm(h.A) + '</td><td class="rvrec"><a href="' + cmp(h) + '" title="Full head to head"><div class="rvnums"><span>' + h.a + "</span><span>" + h.b + "</span></div>" + rvBar(h.a, h.b, rvColour(h.A), rvColour(h.B)) + "</a></td><td>" + nm(h.B, true) +
         '</td><td class="rvm hidesm">' + h.n + ' races</td><td class="rvm hidesm">' + rvCur(h) + "</td></tr>";
@@ -1405,8 +1406,8 @@
     if (top) {
       var lead = top.a === top.b ? "dead level" : (top.a > top.b ? top.A : top.B) + " has the edge";
       var ca = rvColour(top.A), cb = rvColour(top.B);
-      html += '<div class="rvhero"><div class="rveb">The closest rivalry in the club</div>' +
-        '<div class="rvvs"><div class="rvdn">' + plink(top.A) + "<small>" + esc(tname(top.A)) + '</small></div><div class="rvsc">' + top.a + "<i>–</i>" + top.b + '</div><div class="rvdn r">' + plink(top.B) + "<small>" + esc(tname(top.B)) + "</small></div></div>" +
+      html += '<div class="rvhero rvsplitbg" style="--ca:' + ca + ";--cb:" + cb + '"><div class="rveb">The closest rivalry in the club</div>' +
+        '<div class="rvvs"><div class="rvdn">' + plink(top.A) + '<small>' + rvLogo(top.A, "rvhlg") + esc(tname(top.A)) + '</small></div><div class="rvsc">' + top.a + "<i>–</i>" + top.b + '</div><div class="rvdn r">' + plink(top.B) + '<small>' + esc(tname(top.B)) + rvLogo(top.B, "rvhlg") + "</small></div></div>" +
         rvBar(top.a, top.b, ca, cb) + '<div class="rvsub">' + top.n + " races together · " + (top.a === top.b ? "dead level" : "separated by " + Math.abs(top.a - top.b) + " · " + lead) + "</div>" +
         '<div class="rvsplit">' + ORDER.map(function (id) { var g = top.g[id]; return g ? "<div><b>" + g[0] + "–" + g[1] + "</b><span>" + esc(SHORT(ALL[id])) + "</span></div>" : ""; }).join("") +
         "<div><b>" + (top.cn ? top.ca + "–" + top.cb : "–") + "</b><span>GT7 Season " + S + "</span></div>" +
@@ -2795,7 +2796,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-13T21:29:00+10:00", what: "" },
+    "home": { when: "2026-12-13T21:40:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
