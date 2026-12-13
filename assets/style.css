@@ -1038,3 +1038,7 @@ tr.tfrow td:first-child::before { content: ""; position: absolute; left: 0; top:
 .memorial.stars { --mc: #F0524A; }
 .memorial .mono { border-color: color-mix(in srgb, var(--mc) 55%, rgba(195, 200, 207, 0.55)); }
 .pftable tr.tfrow td.tfdrv .rbg { height: 64px; max-width: 55%; opacity: .1; }
+/* Team profile stat boxes: team colour fade */
+.pftiles.tpfade div { background: radial-gradient(260px 140px at 0% 0%, color-mix(in srgb, var(--tc) 24%, transparent), transparent 75%), var(--panel); border-color: color-mix(in srgb, var(--tc) 36%, var(--border)); }
+.pftiles.tpfade div:first-child { border: 2px solid #F2CF5B; box-shadow: 0 0 18px rgba(242,207,91,.22); background: radial-gradient(260px 140px at 0% 0%, rgba(242,207,91,.16), transparent 75%), radial-gradient(260px 140px at 0% 0%, color-mix(in srgb, var(--tc) 22%, transparent), transparent 75%), var(--panel); }
+.pftiles.tpfade div:first-child b { color: #F2CF5B; }
