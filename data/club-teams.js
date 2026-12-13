@@ -141,7 +141,7 @@ window.SEASON_TEAMS = {
     "Khush_Vekaria": "Triple R Motorsport",
     "OhDennn": "Privateer"
   },
-  15: { "Fatalreaper666": "Triple R Motorsport" },
+  15: { "Fatalreaper666": "Privateer", "Arty_Bicycle": "Privateer", "b-man228": "Privateer" },
   16: { "Fatalreaper666": "Triple R Motorsport" },
   17: { "Fatalreaper666": "Triple R Motorsport" }
 };
