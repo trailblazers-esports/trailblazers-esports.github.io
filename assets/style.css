@@ -1071,3 +1071,11 @@ tr.tfrow td:first-child::before { content: ""; position: absolute; left: 0; top:
   -webkit-mask-composite: source-in, xor;
   mask: linear-gradient(180deg, #000 0%, rgba(0,0,0,.6) 30%, transparent 58%), linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: intersect, exclude; }
+
+/* Driver profile header: team panel */
+.pfhead.pfteamhd{position:relative;isolation:isolate;overflow:hidden;padding:22px 24px;border-radius:16px;background:radial-gradient(560px 260px at 0% 0%,color-mix(in srgb,var(--tc) 24%,transparent),transparent 72%),#121419}
+.pfhead.pfteamhd::before{content:"";position:absolute;inset:0;border-radius:16px;padding:1.5px;background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 75%,transparent),transparent 55%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none}
+.pfhead.pfteamhd .pfbg{position:absolute;right:-30px;top:50%;transform:translateY(-50%);height:130%;max-width:60%;object-fit:contain;opacity:.07;z-index:-1;pointer-events:none}
+.pfhead.pfteamhd .pfbg[src*="/mc.png"],.pfhead.pfteamhd .pfbg[src*="/triple-r.png"]{opacity:.045}
+@media (max-width:600px){.pfhead.pfteamhd{padding:16px 12px}.pfhead.pfteamhd .pfbg{right:-50px;height:110%;max-width:none}}
+@media (max-width:600px){.pfhead.pfteamhd .cmpbtn,.pfhead.pfteamhd .sharebtn{padding:7px 10px;font-size:12.5px;letter-spacing:.06em;white-space:nowrap}}
