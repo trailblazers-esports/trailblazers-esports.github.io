@@ -772,9 +772,10 @@
       $("rows").innerHTML = rows.map(function (o, i) {
         var key = [o[k], o.wins, o.pct, o.podiums, o.ppct, o.starts].join("|");
         if (key !== prev) pos = i + 1; prev = key;
-        return '<tr class="' + (pos <= 3 ? "podium" : "") + '">' +
-          '<td><span class="chip' + (pos <= 3 ? " p" + pos : "") + '">' + pos + "</span></td>" +
-          '<td><div class="driver">' + plink(o.name) + (o.no ? ' <span class="rno" title="Last race number used">#' + esc(o.no) + "</span>" : "") + "</div>" + (o.team ? '<div class="sub nowrap">' + bar(o.team.colour) + esc(o.team.name) + "</div>" : "") + "</td>" +
+        var rlg = fadeRowLogo(o.team);
+        return "<tr" + (rlg ? ' class="tfrow"' + fadeRowAttr(o.team) : "") + ">" +
+          '<td><span class="chip">' + pos + "</span></td>" +
+          '<td' + (rlg ? ' class="tfdrv"' : "") + ">" + rlg + '<div class="driver">' + plink(o.name) + (o.no ? ' <span class="rno" title="Last race number used">#' + esc(o.no) + "</span>" : "") + "</div>" + (o.team ? '<div class="sub nowrap">' + bar(o.team.colour) + esc(o.team.name) + "</div>" : "") + "</td>" +
           '<td class="t r' + (k === "wins" ? " hot" : "") + '">' + (o.wins || '<span class="none">0</span>') + "</td>" +
           '<td class="t r' + (k === "podiums" ? " hot" : "") + '">' + (o.podiums || '<span class="none">0</span>') + "</td>" +
           '<td class="t r' + (k === "starts" ? " hot" : "") + '">' + o.starts + "</td>" +
@@ -901,9 +902,10 @@
         var key = [o[k], o.wins, o.podiums, o.titles, o.starts].join("|");
         if (key !== prev) pos = i + 1; prev = key;
         var td = function (c, html) { return '<td class="t r' + (k === c ? " hot" : "") + '">' + html + "</td>"; };
-        return '<tr class="' + (pos <= 3 ? "podium" : "") + '">' +
-          '<td><span class="chip' + (pos <= 3 ? " p" + pos : "") + '">' + pos + "</span></td>" +
-          '<td><div class="driver nowrap"><span class="bar" style="background:' + o.colour + ';margin-right:8px"></span>' + tlink(o.name) + "</div>" +
+        var tt = { name: o.name, colour: o.colour }, tlg2 = fadeRowLogo(tt);
+        return "<tr" + (tlg2 ? ' class="tfrow"' + fadeRowAttr(tt) : "") + ">" +
+          '<td><span class="chip">' + pos + "</span></td>" +
+          '<td' + (tlg2 ? ' class="tfdrv"' : "") + ">" + tlg2 + '<div class="driver nowrap"><span class="bar" style="background:' + o.colour + ';margin-right:8px"></span>' + tlink(o.name) + "</div>" +
           (formerly[o.name] ? '<div class="sub nowrap">Previously ' + joinNames(formerly[o.name].list, false) + "</div>" : "") + "</td>" +
           '<td class="t r' + (k === "nseasons" ? " hot" : "") + '" title="Seasons ' + o.seasons.slice().sort(function (a, b) { return a - b; }).join(", ") + '">' + o.nseasons + "</td>" +
           '<td class="t r' + (k === "ndrivers" ? " hot" : "") + '" title="' + esc(o.drivers.slice().sort(function (a, b) { return a.localeCompare(b); }).join(", ")) + '">' + o.ndrivers + "</td>" +
@@ -2791,7 +2793,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-13T21:12:00+10:00", what: "" },
+    "home": { when: "2026-12-13T21:19:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
