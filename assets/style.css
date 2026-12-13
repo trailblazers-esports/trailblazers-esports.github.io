@@ -1079,3 +1079,8 @@ tr.tfrow td:first-child::before { content: ""; position: absolute; left: 0; top:
 .pfhead.pfteamhd .pfbg[src*="/mc.png"],.pfhead.pfteamhd .pfbg[src*="/triple-r.png"]{opacity:.045}
 @media (max-width:600px){.pfhead.pfteamhd{padding:16px 12px}.pfhead.pfteamhd .pfbg{right:-50px;height:110%;max-width:none}}
 @media (max-width:600px){.pfhead.pfteamhd .cmpbtn,.pfhead.pfteamhd .sharebtn{padding:7px 10px;font-size:12.5px;letter-spacing:.06em;white-space:nowrap}}
+
+/* Milestones by Season rows: faint team logo */
+.smr{position:relative;overflow:hidden;isolation:isolate}
+.smr .smlg{position:absolute;right:-14px;top:50%;transform:translateY(-50%);height:150%;max-width:46%;object-fit:contain;opacity:.08;z-index:-1;pointer-events:none}
+.smr .smlg[src*="/mc.png"],.smr .smlg[src*="/triple-r.png"]{opacity:.05}
