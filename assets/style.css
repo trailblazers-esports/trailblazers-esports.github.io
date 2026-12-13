@@ -1032,3 +1032,4 @@ tr.tfrow td:first-child::before { content: ""; position: absolute; left: 0; top:
   .cmph.cmphf .tlogo, .cmph.cmphf.right .tlogo { left: auto; right: 14px; width: 50px; height: 50px; }
   .cmph.cmphf { padding-right: 84px; }
 }
+.rvpo .rvlg { display: inline-block; width: auto; max-width: 48px; height: 24px; object-fit: contain; margin-left: 8px; vertical-align: -5px; filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }

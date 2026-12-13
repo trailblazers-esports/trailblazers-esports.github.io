@@ -1579,7 +1579,8 @@
     var most = mine.slice().sort(function (x, y) { return y.n - x.n; })[0], S = BASE.season || 18, my = rvColour(N);
     var rows = c.slice(0, 3).map(function (m) {
       var oc = rvColour(m.o), lead = m.w > m.l ? N + " leads" : m.w < m.l ? m.o + " leads" : "Level";
-      return '<div class="rvpr"><div class="rvpo"><i style="background:' + oc + '"></i>' + plink(m.o) + "<small>" + esc(lead) + '</small></div><a class="rvpb" href="compare.html?a=' + encodeURIComponent(N) + "&b=" + encodeURIComponent(m.o) + '" title="Full head to head"><div class="rvnums"><span>' + m.w + "</span><em>W – L</em><span>" + m.l + "</span></div>" + rvBar(m.w, m.l, my, oc) +
+      var ot = clubTeam(m.o, S), olg = ot && ot.name && ot.name !== "Privateer" ? teamLogo(ot.name) : "";
+      return '<div class="rvpr"><div class="rvpo"><i style="background:' + oc + '"></i>' + plink(m.o) + (olg ? '<img class="rvlg" src="assets/teams/' + olg + '.png" alt="' + esc(ot.name) + '" title="' + esc(ot.name) + '">' : "") + "<small>" + esc(lead) + '</small></div><a class="rvpb" href="compare.html?a=' + encodeURIComponent(N) + "&b=" + encodeURIComponent(m.o) + '" title="Full head to head"><div class="rvnums"><span>' + m.w + "</span><em>W – L</em><span>" + m.l + "</span></div>" + rvBar(m.w, m.l, my, oc) +
         '</a><div class="rvpm"><b>' + m.n + "</b> races · " + (m.cn ? "S" + S + " " + m.cw + "–" + m.cl : "not met in S" + S) + "</div></div>";
     }).join("");
     return '<div class="rvp"><div class="rfh"><b>Biggest rivals</b><span>Closest head-to-head records · current drivers, ' + th + "+ races together</span></div>" + rows +
@@ -2783,7 +2784,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-13T20:10:00+10:00", what: "" },
+    "home": { when: "2026-12-13T20:38:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
