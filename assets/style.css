@@ -991,3 +991,25 @@ tr.tfrow td:first-child::before { content: ""; position: absolute; left: 0; top:
 .rwtile .rwdot { color: #6B7079; }
 .rwtile > .label { color: var(--text); font-weight: 600; }
 .rwtile .rwnone { color: var(--dim); font-weight: 500; }
+/* Milestones by season */
+.smh { margin: 22px 0 10px; font: 700 15px "Barlow Condensed", sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--red-text); }
+.smbig { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.smb { position: relative; overflow: hidden; border-radius: 12px; padding: 14px 16px; background: radial-gradient(380px 180px at 100% 0%, color-mix(in srgb, var(--tc) 22%, transparent), transparent 72%), var(--tile); border: 1px solid color-mix(in srgb, var(--tc) 40%, var(--line)); }
+.smb .tbg { position: absolute; right: -12px; bottom: -12px; height: 96px; opacity: .1; pointer-events: none; }
+.smb .tbg[src*="/mc.png"] { opacity: .07; }
+.smbn { font: 700 46px/1 "Barlow Condensed", sans-serif; background: linear-gradient(180deg, #FFF2B8, #FFE68A 40%, #E2AE1E); -webkit-background-clip: text; background-clip: text; color: transparent; white-space: nowrap; }
+.smbu { font: 700 12px "Barlow Condensed", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #F2CF5B; margin-top: 2px; }
+.smnm { margin-top: 8px; font: 700 19px/1.1 "Barlow Condensed", sans-serif; text-transform: uppercase; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.smnm a { color: #fff; }
+.smw { margin-top: 3px; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.smgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.smr { display: flex; align-items: center; gap: 12px; border-radius: 10px; padding: 8px 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 14%, transparent), transparent 65%), var(--tile); border: 1px solid var(--line); min-width: 0; }
+.smr .smnm { margin-top: 0; font-size: 17px; }
+.smrn { width: 74px; flex: none; text-align: center; font: 700 26px/1 "Barlow Condensed", sans-serif; color: #fff; }
+.smrn.f { font-size: 15px; line-height: 1.1; color: #F2CF5B; }
+.smfirst { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; }
+.smfirst > span { display: inline-flex; align-items: center; gap: 6px; font: 600 16px "Barlow Condensed", sans-serif; text-transform: uppercase; }
+.smfirst > span a { color: #fff; }
+.smfirst em { font: 400 12px Barlow, sans-serif; text-transform: none; font-style: normal; color: var(--muted); }
+@media (max-width: 900px) { .smbig { grid-template-columns: repeat(2, 1fr); } .smgrid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .smbig, .smgrid { grid-template-columns: 1fr; } .smbn { font-size: 40px; } }

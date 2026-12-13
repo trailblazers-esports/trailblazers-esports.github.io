@@ -2516,6 +2516,74 @@
   }
 
   /* ---------------- Milestones (starts clubs every 100, points clubs every 1,000) ---------------- */
+
+  // Career milestones reached in each season (all three series combined, career totals).
+  var SMS_CACHE = null;
+  function seasonMilestones() {
+    if (SMS_CACHE) return SMS_CACHE;
+    var races = [];
+    Object.keys(ALL).map(function (k) { return ALL[k]; }).forEach(function (x) {
+      var season = x.season || 18, gid = groupOf(x), arch = x.standingsFormat === "archive";
+      var pts = {};   // driver -> [points per round]
+      if (!x.noPoints && x.standings) x.standings.forEach(function (r) {
+        var cells = (arch ? r[3] : r[4]) || [];
+        pts[r[1]] = cells.map(function (v) { var m = String(v == null ? "" : v).match(/^(\d+)/); return m ? +m[1] : 0; });
+      });
+      var fin = {};
+      if (!x.noPoints && x.standings) x.standings.forEach(function (r) { fin[r[1]] = +(arch ? r[6] : r[8]) || 0; });
+      if (arch) {
+        if (!x.standings) return;
+        var n = 0; x.standings.forEach(function (r) { n = Math.max(n, (r[3] || []).length); });
+        for (var i = 0; i < n; i++) {
+          var ev = [];
+          x.standings.forEach(function (r) {
+            var v = String((r[3] || [])[i] == null ? "" : r[3][i]);
+            if (!(/^\d/.test(v) || v === "RGQ" || v === "DNF" || v === "CC" || v === "DQ")) return;
+            ev.push([r[1], /p1$/.test(v), /p[123]$/.test(v), (pts[r[1]] || [])[i] || 0]);
+          });
+          races.push({ season: season, round: i + 1, gid: gid, ev: ev, fin: fin });
+        }
+      } else if (x.rounds) {
+        x.rounds.forEach(function (rd) {
+          var ev = [], k = 0;
+          rd.rows.forEach(function (r) {
+            if (r[4] === "DNS") return;
+            var cls = r[8] === "c" || r[8] === "l"; if (cls) k++;
+            ev.push([r[0], cls && k === 1, cls && k <= 3, (pts[r[0]] || [])[rd.no - 1] || 0]);
+          });
+          races.push({ season: season, round: rd.no, gid: gid, ev: ev, fin: fin });
+        });
+      }
+    });
+    races.sort(function (a, b) { return a.season - b.season || a.round - b.round || ORDER.indexOf(a.gid) - ORDER.indexOf(b.gid); });
+    var ms = function (n) { return n === 1 || n === 10 || n === 25 || n === 50 || n === 75 || (n >= 100 && n % 25 === 0); };
+    var c = {}, out = {}, prior = {}, run = {}, seasonFin = {}, curSea = null;
+    var closeSeason = function () { Object.keys(seasonFin).forEach(function (d) { prior[d] = (prior[d] || 0) + seasonFin[d]; }); run = {}; seasonFin = {}; };
+    races.forEach(function (r) {
+      if (r.season !== curSea) {
+        if (curSea !== null) closeSeason();
+        curSea = r.season;
+        races.filter(function (q) { return q.season === curSea; }).forEach(function (q) { if (q.__seen) return; });
+        // season totals after drops, per driver, all series
+        var seen = {};
+        races.forEach(function (q) { if (q.season !== curSea || seen[q.gid]) return; seen[q.gid] = 1; Object.keys(q.fin).forEach(function (d) { seasonFin[d] = (seasonFin[d] || 0) + q.fin[d]; }); });
+      }
+      var L = out[r.season] = out[r.season] || [];
+      var at = { gid: r.gid, round: r.round };
+      r.ev.forEach(function (e) {
+        var d = c[e[0]] = c[e[0]] || { st: 0, w: 0, pd: 0 };
+        d.st++; if (ms(d.st)) L.push({ name: e[0], kind: "starts", n: d.st, at: at });
+        if (e[1]) { d.w++; if (ms(d.w)) L.push({ name: e[0], kind: "wins", n: d.w, at: at }); }
+        if (e[2]) { d.pd++; if (ms(d.pd)) L.push({ name: e[0], kind: "podiums", n: d.pd, at: at }); }
+        if (e[3]) {
+          var p0 = (prior[e[0]] || 0) + (run[e[0]] || 0); run[e[0]] = (run[e[0]] || 0) + e[3]; var p1 = p0 + e[3];
+          for (var t = Math.floor(p0 / 1000) + 1; t * 1000 <= p1; t++)
+            if ((prior[e[0]] || 0) + (seasonFin[e[0]] || 0) >= t * 1000) L.push({ name: e[0], kind: "points", n: t * 1000, at: at });
+        }
+      });
+    });
+    SMS_CACHE = out; return out;
+  }
   function milestonesPage() {
     var DRD = driverRecordsData(), all = DRD.all, seasons = DRD.seasons;
     var active = {};
@@ -2564,6 +2632,45 @@
     $("clubsStarts").innerHTML = clubs("starts", 100, "starts");
     $("clubsPoints").innerHTML = clubs("points", 1000, "points");
     $("rules").textContent = "Starts are counted as on Driver Records (classified finishes, RGQ, DNF, CC and DQ; not DNS). Points are each season's championship points added together (after drops and penalties; GT7 Season 1 had no points). Seasons 2–10 used the field-size points system and Seasons 11–18 score 45 for a win, so recent seasons add more points. Each driver is shown in their highest club; faded = not racing this season." + (SCOPE_ALL ? " All Time adds the three series together." : "");
+    // Milestones by season
+    (function () {
+      var SMS = seasonMilestones(), seas = Object.keys(SMS).map(Number).sort(function (a, b) { return b - a; });
+      var q = +(new URLSearchParams(location.search).get("msseason") || seas[0]); if (seas.indexOf(q) < 0) q = seas[0];
+      var L = SMS[q] || [];
+      var ordn = function (n) { return n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : n % 10 === 1 ? "st" : n % 10 === 2 ? "nd" : n % 10 === 3 ? "rd" : "th"); };
+      var SER = { "wrx-evo-gr4": "Tuesday", "narly-cup": "Narly", "gt3-endurance": "WJF" };
+      var where = function (m) { return (SER[m.at.gid] || (ALL[m.at.gid] || {}).navLabel || "") + " R" + m.at.round; };
+      var tm = function (m) { return clubTeam(m.name, q) || { name: "", colour: "#8C939D" }; };
+      var unit = { starts: "career start", wins: "career win", podiums: "career podium" };
+      var firstTxt = { starts: "First race", wins: "First win", podiums: "First podium" };
+      var score = function (m) { return m.kind === "points" ? -1 : m.kind === "wins" ? (m.n === 1 ? 900 : 1000 + m.n) : m.n >= 100 ? (m.kind === "podiums" ? 600 : 300) + m.n : -1; };
+      var head = L.filter(function (m) { return score(m) > 0; }).sort(function (a, b) { return score(b) - score(a); }).slice(0, 6);
+      var isHead = function (m) { return head.indexOf(m) >= 0; };
+      var big = function (m) {
+        var t = tm(m), lg = t.name && t.name !== "Privateer" ? teamLogo(t.name) : "";
+        return '<div class="smb" style="--tc:' + t.colour + '">' + (lg ? '<img class="tbg" src="assets/teams/' + lg + '.png" alt="" aria-hidden="true">' : "") +
+          '<div class="smbn">' + (m.n === 1 ? firstTxt[m.kind] : ordn(m.n)) + '</div><div class="smbu">' + (m.n === 1 ? "&nbsp;" : unit[m.kind]) + '</div>' +
+          '<div class="smnm"><span class="bar" style="background:' + t.colour + '"></span>' + plink(m.name) + '</div><div class="smw">' + esc(t.name || "") + (t.name ? " · " : "") + where(m) + "</div></div>";
+      };
+      var row = function (m, label, sub) {
+        var t = tm(m);
+        return '<div class="smr" style="--tc:' + t.colour + '"><div class="smrn' + (m.n === 1 && m.kind !== "points" ? " f" : "") + '">' + label + '</div><div><div class="smnm"><span class="bar" style="background:' + t.colour + '"></span>' + plink(m.name) + '</div><div class="smw">' + sub + "</div></div></div>";
+      };
+      var sect = function (title, list, fn) { return list.length ? '<h3 class="smh">' + title + '</h3><div class="smgrid">' + list.map(fn).join("") + "</div>" : ""; };
+      var by = function (k) { return L.filter(function (m) { return m.kind === k && !isHead(m) && !(k === "starts" && m.n === 1); }).sort(function (a, b) { return b.n - a.n; }); };
+      var firsts = L.filter(function (m) { return m.kind === "starts" && m.n === 1; });
+      var html = '<div class="pills awseas" role="group" aria-label="Season"><label class="label" for="msSeason">Season</label><span class="selectwrap"><span class="selectshown" aria-hidden="true">GT7 Season ' + q + '</span><select id="msSeason" class="select" aria-label="Season">' +
+        seas.map(function (n) { return '<option value="' + n + '"' + (n === q ? " selected" : "") + ">GT7 Season " + n + "</option>"; }).join("") + "</select></span></div>" +
+        '<p class="mssub"><b>' + L.length + "</b> career milestones reached in GT7 Season " + q + " · career totals across all three series</p>" +
+        (head.length ? '<h3 class="smh">Headline milestones</h3><div class="smbig">' + head.map(big).join("") + "</div>" : "") +
+        sect("Points Clubs Joined", by("points"), function (m) { return row(m, Number(m.n).toLocaleString("en-AU"), "joined the " + Number(m.n).toLocaleString("en-AU") + " club · " + where(m)); }) +
+        sect("Wins", by("wins"), function (m) { return row(m, m.n === 1 ? "First win" : ordn(m.n), (m.n === 1 ? "" : "career win · ") + where(m)); }) +
+        sect("Podiums", by("podiums"), function (m) { return row(m, m.n === 1 ? "First podium" : ordn(m.n), (m.n === 1 ? "" : "career podium · ") + where(m)); }) +
+        sect("Starts", by("starts"), function (m) { return row(m, ordn(m.n), "career start · " + where(m)); }) +
+        (firsts.length ? '<h3 class="smh">First race</h3><p class="smfirst">' + firsts.map(function (m) { var t = tm(m); return '<span><span class="bar" style="background:' + t.colour + '"></span>' + plink(m.name) + ' <em>' + where(m) + "</em></span>"; }).join("") + "</p>" : "");
+      $("bySeason").innerHTML = html;
+      $("msSeason").addEventListener("change", function () { var u = new URLSearchParams(location.search); u.set("msseason", this.value); location.href = "records-milestones.html?" + u.toString() + "#byseason"; });
+    })();
   }
 
   /* ---------------- Season calendar (all three series) ---------------- */
@@ -2673,7 +2780,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – champions: iphonedoc (Tuesday), MAD_MITCH_76 (Narly), NWR_NICO71 (WJF)" },
+    "home": { when: "2026-12-13T10:01:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
