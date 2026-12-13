@@ -2780,7 +2780,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-13T10:01:00+10:00", what: "" },
+    "home": { when: "2026-12-13T19:14:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
@@ -2831,9 +2831,13 @@
     var panel = document.createElement("div");
     panel.id = "sitemenu"; panel.className = "sitemenu"; panel.hidden = true;
     panel.innerHTML = '<div class="smshade" data-close></div><nav class="smpanel" aria-label="Site menu"><div class="smtop"><span>Menu</span><button type="button" class="smclose" aria-label="Close menu" data-close>&times;</button></div>' +
-      '<div class="smsec">Records</div>' + REC.map(item).join("") +
-      '<div class="smsec">Profiles</div>' + item(["driver.html", "Driver Profiles", "Every driver, past and present"]) + item(["team.html", "Team Profiles", "Every team\u2019s history and line-up"]) + item(["compare.html", "Head to Head", "Compare any two drivers"]) + item(["records-rivalries.html", "Rivalries", "The closest head-to-heads in the club"]) +
-      '<div class="smsec">Season ' + ((window.CALENDAR || {}).season || 18) + "</div>" + item(["season-calendar.html", "Calendar", "Every round, all three series"]) + "</nav>";
+      '<div class="smsec">Drivers</div>' + [["driver.html", "Driver Profiles", "Every driver, past and present"], ["records-drivers.html", "Driver Records", "Wins, podiums and starts"],
+        ["records-titles.html", "Drivers' Titles", "Every champion, season by season"], ["records-milestones.html", "Milestones", "Clubs and milestones by season"],
+        ["records-rivalries.html", "Rivalries", "The closest head-to-heads in the club"], ["compare.html", "Head to Head", "Compare any two drivers"]].map(item).join("") +
+      '<div class="smsec">Teams</div>' + [["team.html", "Team Profiles", "Every team\u2019s history and line-up"], ["records-teams.html", "Team Records", "How each team stacks up"],
+        ["records-teamtitles.html", "Teams' Titles", "Team champions and team points"]].map(item).join("") +
+      '<div class="smsec">Seasons</div>' + [["season-calendar.html", "Season " + ((window.CALENDAR || {}).season || 18) + " Calendar", "Every round, all three series"],
+        ["records-awards.html", "Season Awards", "The best of GT7 Season " + ((window.CALENDAR || {}).season || 18)], ["tracks.html", "Track History", "Every winner at every track"]].map(item).join("") + "</nav>";
     document.body.appendChild(panel);
     var open = function (on) { panel.hidden = !on; btn.setAttribute("aria-expanded", on ? "true" : "false"); document.documentElement.classList.toggle("smopen", on); if (on) panel.querySelector(".smpanel a").focus(); else btn.focus(); };
     btn.addEventListener("click", function () { open(panel.hidden); });
