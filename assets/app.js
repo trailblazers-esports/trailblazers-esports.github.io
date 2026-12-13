@@ -1759,9 +1759,10 @@
     var trs = rows.map(function (r) {
       var b = baseOf(r.x), href = b.pages.championship + seasonQuery(r.x);
       var cls = r.pos === 1 && r.fin && !r.x.noChampion ? " g" : r.pos === 2 ? " s" : r.pos === 3 ? " b" : "";
-      return "<tr" + (r.champ ? ' class="pfchamp"' : r.fin ? "" : ' class="pfnow"') + '><td class="nowrap"><a href="' + href + '">Season ' + r.season + "</a>" + (r.fin ? "" : '<span class="pfcur">in progress</span>') + "</td>" +
+      var rlg = fadeRowLogo(r.team), rcls = (r.champ ? "pfchamp" : r.fin ? "" : "pfnow") + (rlg ? " tfrow" : "");
+      return "<tr" + (rcls.trim() ? ' class="' + rcls.trim() + '"' : "") + (rlg ? fadeRowAttr(r.team) : "") + '><td class="nowrap"><a href="' + href + '">Season ' + r.season + "</a>" + (r.fin ? "" : '<span class="pfcur">in progress</span>') + "</td>" +
         '<td><div class="nowrap">' + esc(b.navLabel) + (r.champ ? ' <span class="crown">Champion</span>' : "") + '</div><div class="sub">' + esc((r.x.title || "").replace(/\s*Season \d+\s*/, " ").trim()) + "</div></td>" +
-        '<td class="nowrap">' + (r.team ? bar(r.team.colour) + esc(r.team.name) : '<span class="none">–</span>') + "</td>" +
+        '<td class="nowrap' + (rlg ? " tfdrv" : "") + '">' + rlg + (r.team ? bar(r.team.colour) + esc(r.team.name) : '<span class="none">–</span>') + "</td>" +
         '<td class="nowrap"><span class="pfpos' + cls + '">' + r.pos + '</span> <span class="pfof">of ' + r.field + "</span>" + (r.fin ? "" : '<div class="pfprog">Season in progress \u00b7 after Round ' + (r.x.standingsAfter || "?") + "</div>") + "</td>" +
         '<td class="r">' + r.st + '</td><td class="r">' + r.w + '</td><td class="r">' + r.pd + '</td><td class="r">' + (r.pts == null ? "–" : fmt(r.pts)) + "</td></tr>";
     }).join("");
@@ -2784,7 +2785,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-13T20:40:00+10:00", what: "" },
+    "home": { when: "2026-12-13T20:51:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }

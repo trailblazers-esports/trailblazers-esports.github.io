@@ -1037,3 +1037,4 @@ tr.tfrow td:first-child::before { content: ""; position: absolute; left: 0; top:
 .memorial { --mc: #34C46E; background: radial-gradient(560px 220px at 0% 0%, color-mix(in srgb, var(--mc) 20%, transparent), transparent 72%), linear-gradient(90deg, rgba(195, 200, 207, 0.06), rgba(195, 200, 207, 0.01) 60%); border-color: color-mix(in srgb, var(--mc) 32%, var(--border)); }
 .memorial.stars { --mc: #F0524A; }
 .memorial .mono { border-color: color-mix(in srgb, var(--mc) 55%, rgba(195, 200, 207, 0.55)); }
+.pftable tr.tfrow td.tfdrv .rbg { height: 64px; max-width: 55%; opacity: .1; }
