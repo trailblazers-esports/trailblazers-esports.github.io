@@ -589,7 +589,8 @@
       })() +
       (SCOPE_ALL ? (function () {
         // Latest champion in each series.
-        var rows = ORDER.map(function (id) { var x = done.filter(function (d) { return groupOf(d) === id; })[0]; return x ? '<div class="lcrow"><span>' + esc(SHORT(ALL[id])) + '</span><b style="color:' + ((clubTeam(x.standings[0][1], x.season) || {}).colour || "#fff") + '">' + plink(x.standings[0][1]) + "</b>" + '<small>S' + x.season + " · " + pts(x, x.standings[0]) + " pts</small></div>" : ""; }).join("");
+        var rows = ORDER.map(function (id) { var x = done.filter(function (d) { return groupOf(d) === id; })[0]; if (!x) return ""; var ct = clubTeam(x.standings[0][1], x.season) || {}, clg = ct.name && ct.name !== "Privateer" ? teamLogo(ct.name) : "";
+          return '<div class="lcrow lcf" style="--tc:' + (ct.colour || "#8C939D") + '"><span>' + esc(SHORT(ALL[id])) + '</span><b style="color:' + (ct.colour || "#fff") + '">' + plink(x.standings[0][1]) + (clg ? '<img class="lclg" src="assets/teams/' + clg + '.png" alt="' + esc(ct.name) + '" title="' + esc(ct.name) + '">' : "") + "</b>" + '<small>S' + x.season + " · " + pts(x, x.standings[0]) + " pts</small></div>"; }).join("");
         return '<div class="tile"><div class="label">Latest champions</div>' + rows + "</div>";
       })() :
       (function () { var t = clubTeam(latest.standings[0][1], latest.season); return t && t.name && t.name !== "Privateer" ? fadeTileOpen(t.colour || "#8C939D", t.name) : '<div class="tile">'; })() + '<div class="label">Latest champion</div><div class="tile-big" style="color:' + ((clubTeam(latest.standings[0][1], latest.season) || {}).colour || "#fff") + '">' + plink(latest.standings[0][1]) + '</div><div class="sub">Season ' + latest.season + " · " + pts(latest, latest.standings[0]) + " pts</div></div>") +
@@ -600,9 +601,10 @@
     $("rows").innerHTML = list.map(function (o, i) {
       var key = o.titles + "|" + first(o);
       if (key !== prev) pos = i + 1; prev = key;
-      return '<tr class="' + (pos === 1 ? "podium" : "") + '">' +
+      var tl = fadeRowLogo(o.team);
+      return '<tr class="' + (pos === 1 ? "podium" : "") + (tl ? " tfrow" : "") + '"' + (tl ? fadeRowAttr(o.team) : "") + '>' +
         '<td><span class="chip' + (pos <= 3 ? " p" + pos : "") + '">' + pos + "</span></td>" +
-        '<td><div class="driver' + (pos === 1 ? " champion" : "") + '">' + plink(o.name) + "</div>" + (o.team ? '<div class="sub nowrap">' + bar(o.team.colour) + esc(o.team.name) + "</div>" : "") + "</td>" +
+        '<td' + (tl ? ' class="tfdrv"' : "") + '>' + tl + '<div class="driver' + (pos === 1 ? " champion" : "") + '">' + plink(o.name) + "</div>" + (o.team ? '<div class="sub nowrap">' + bar(o.team.colour) + esc(o.team.name) + "</div>" : "") + "</td>" +
         '<td class="r"><span class="points">' + o.titles + "</span></td>" +
         '<td class="tagwrap">' + (SCOPE_ALL ? titleCounts(o.won) : seasonsDrop(o.won)) + "</td></tr>";
     }).join("");
@@ -2793,7 +2795,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-13T21:19:00+10:00", what: "" },
+    "home": { when: "2026-12-13T21:29:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
