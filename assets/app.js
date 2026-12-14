@@ -87,7 +87,7 @@
       $("pageNav").innerHTML = [["records", "Driver Records"], ["teamrecords", "Team Records"], ["champions", "Drivers' Titles"], ["teamtitles", "Teams' Titles"], ["milestones", "Milestones"], ["tracks", "Tracks"], ["rivalries", "Rivalries"], ["awards", "Awards"]].map(function (t) {
         return '<a href="' + REC[t[0]] + (t[0] === "seasoncal" || t[0] === "tracks" || t[0] === "rivalries" || t[0] === "awards" ? "" : recQuery) + '"' + (t[0] === page ? ' aria-current="page"' : "") + ">" + t[1] + "</a>";
       }).join("");
-      if (page === "seasoncal" || page === "seasonms") $("pageNav").hidden = true; // the combined calendar is in the top menu now
+      $("pageNav").hidden = true; // records pages are reached from the main menu (Matthew, 14 Dec)
     }
     // Series pages: current-season race results and championship standings only.
     var tabs = RECORD_PAGES.test(page) ? [] : [["results", "Race Results"], ["championship", '<span class="tab-long">Championship </span>Standings'], ["calendar", "Calendar"]].filter(function (t) { return S.pages[t[0]] || BASE.pages[t[0]]; });
@@ -2796,7 +2796,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-13T22:05:00+10:00", what: "" },
+    "home": { when: "2026-12-14T13:36:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
