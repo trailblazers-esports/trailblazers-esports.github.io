@@ -1087,3 +1087,23 @@ tr.tfrow td:first-child::before { content: ""; position: absolute; left: 0; top:
 /* Driver Profiles: close the gap under the header (records row removed) */
 #profileTop:empty{display:none}
 #profileTop:empty + .dsearch{margin-top:0}
+
+/* Race results: round dropdown + download button on one row (15 Dec) */
+.rsel { display: flex; align-items: stretch; gap: 10px; margin: 8px 0 18px; }
+.rselbox { position: relative; flex: 0 1 420px; min-width: 0; border-radius: 10px; border: 1.5px solid var(--red); background: linear-gradient(90deg, rgba(225,45,35,.16), #14161B 70%); }
+.rselbox::after { content: ""; position: absolute; right: 16px; top: 50%; width: 9px; height: 9px; border-right: 2.5px solid #F0645A; border-bottom: 2.5px solid #F0645A; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.rselbox select { appearance: none; -webkit-appearance: none; width: 100%; height: 100%; min-height: 44px; padding: 10px 40px 10px 14px; background: transparent; border: 0; color: #fff; font: 700 18px var(--cond); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; text-overflow: ellipsis; }
+.rselbox select option { background: #14161B; color: #fff; text-transform: none; }
+.rselbox .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.rsel .dlwrap { margin: 0 0 0 auto; flex-wrap: nowrap; }
+.rsel .dlbtn { height: 100%; }
+@media (max-width: 600px) {
+  .rsel { gap: 8px; }
+  .rselbox { flex: 1 1 auto; }
+  .rselbox select { font-size: 17px; padding: 10px 34px 10px 12px; }
+  .rselbox::after { right: 13px; width: 8px; height: 8px; }
+  .rsel .dlwrap { flex: none; }
+  .rsel .dlbtn { padding: 0 12px; }
+  .rsel .dlbtn .dlx { display: none; }
+  .rsel .dlmsg { position: absolute; }
+}

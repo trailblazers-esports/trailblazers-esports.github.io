@@ -240,8 +240,15 @@
       var winner = all[0];
       var flRow = all.filter(function (r) { return secs(r.best) === fastest; })[0];
 
-      $("rounds").innerHTML = S.rounds.map(function (r) {
-        return pill("Round " + r.no, r.no === R.no, 'data-round="' + r.no + '"');
+      // Round picker: one dropdown (newest round first), with the download button beside it (Matthew, 15 Dec).
+      var rbox = $("rounds");
+      if (!$("roundSel")) {
+        rbox.className = "rsel"; rbox.removeAttribute("role");
+        rbox.innerHTML = '<label class="rselbox"><span class="sr">Round</span><select id="roundSel"></select></label>';
+        $("roundSel").addEventListener("change", function () { state.round = Number(this.value); render(); });
+      }
+      $("roundSel").innerHTML = S.rounds.slice().reverse().map(function (r) {
+        return '<option value="' + r.no + '"' + (r.no === R.no ? " selected" : "") + ">Round " + r.no + " \u00b7 " + esc(r.short || r.track) + "</option>";
       }).join("");
 
       $("eyebrow").textContent = S.eyebrow + " · Round " + R.no;
@@ -2029,12 +2036,14 @@
     if ((page !== "results" && page !== "championship") || !$("eyebrow") || $("dlWrap")) return;
     var w = document.createElement("div"); w.id = "dlWrap"; w.className = "dlwrap";
     w.innerHTML = '<button type="button" class="dlbtn" id="dlBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg><span>Download image</span></button><span class="dlmsg" id="dlMsg" role="status"></span>';
-    $("eyebrow").parentNode.insertBefore(w, $("eyebrow"));
+    var LBL = 'Download<span class="dlx"> image</span>';
+    w.querySelector("#dlBtn span").innerHTML = LBL;
+    if (page === "results" && $("roundSel")) $("rounds").appendChild(w); else $("eyebrow").parentNode.insertBefore(w, $("eyebrow"));
     $("dlBtn").addEventListener("click", function () {
       var btn = $("dlBtn"), msg = $("dlMsg"), lbl = btn.querySelector("span");
       btn.disabled = true; lbl.textContent = "Making image…"; msg.textContent = "";
-      makeCard().then(function () { lbl.textContent = "Download image"; btn.disabled = false; })
-        .catch(function () { lbl.textContent = "Download image"; btn.disabled = false; msg.textContent = "Couldn’t make the image – please try again."; });
+      makeCard().then(function () { lbl.innerHTML = LBL; btn.disabled = false; })
+        .catch(function () { lbl.innerHTML = LBL; btn.disabled = false; msg.textContent = "Couldn’t make the image – please try again."; });
     });
   }
 
@@ -2794,7 +2803,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-15T23:16:00+10:00", what: "" },
+    "home": { when: "2026-12-15T23:40:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
