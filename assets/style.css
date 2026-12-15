@@ -1107,3 +1107,8 @@ tr.tfrow td:first-child::before { content: ""; position: absolute; left: 0; top:
   .rsel .dlbtn .dlx { display: none; }
   .rsel .dlmsg { position: absolute; }
 }
+
+/* Milestones: member count in the top right of each club box (15 Dec) */
+.club { position: relative; }
+.club .cc { position: absolute; top: 12px; right: 16px; margin: 0; font: 700 15px var(--cond); letter-spacing: .1em; text-transform: uppercase; color: #F2CF5B; }
+@media (min-width: 601px) { .club .cd { padding-right: 110px; } }

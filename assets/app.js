@@ -2674,8 +2674,7 @@
     var fs = firstClub(LS, 100, "starts"), fp = firstClub(LP, 1000, "points");
     $("tiles").innerHTML =
       msOpen(LS) + '<div class="label">Most starts</div><div class="tile-big" style="color:' + ((LS.team && LS.team.colour) || "#fff") + '">' + plink(LS.name) + '</div><div class="sub">' + fmt(LS.starts) + " starts" + (active[LS.name] ? " · " + fs.go + " from the " + fmt(fs.next) + " club – no one there yet" : "") + "</div></div>" +
-      msOpen(LP) + '<div class="label">Most points</div><div class="tile-big" style="color:' + ((LP.team && LP.team.colour) || "#fff") + '">' + plink(LP.name) + '</div><div class="sub">' + fmt(LP.points) + " points · in the " + fmt(Math.floor(LP.points / 1000) * 1000) + " club</div></div>" +
-      '<div class="tile"><div class="label">Club members</div><div class="tile-big">' + all.filter(function (o) { return o.starts >= 100; }).length + " · " + all.filter(function (o) { return o.points >= 1000; }).length + '</div><div class="sub">100+ starts · 1,000+ points</div></div>';
+      msOpen(LP) + '<div class="label">Most points</div><div class="tile-big" style="color:' + ((LP.team && LP.team.colour) || "#fff") + '">' + plink(LP.name) + '</div><div class="sub">' + fmt(LP.points) + " points · in the " + fmt(Math.floor(LP.points / 1000) * 1000) + " club</div></div>";
     $("near").innerHTML = near.length ? near.map(function (n) {
       return '<div class="ms"><div class="num">' + fmt(n.go) + '<small>to go</small></div><div class="msb"><div class="who">' + bar(n.o) + plink(n.o.name) + '</div><div class="what">' + fmt(n.next) + " " + n.k[2] + " club · on " + fmt(n.o[n.k[0]]) + '</div><div class="prog"><i style="width:' + n.pct + '%"></i></div></div></div>';
     }).join("") : '<div class="none">No current drivers yet.</div>';
@@ -2685,7 +2684,7 @@
         var ds = all.filter(function (o) { return o[key] >= m && o[key] < m + step; }).sort(function (a, b) { return b[key] - a[key]; });
         if (!ds.length) continue;
         var total = all.filter(function (o) { return o[key] >= m; }).length;
-        h += '<div class="club"><div class="ch"><span class="cn">' + fmt(m) + '</span><span class="cl">' + unit + ' club</span><span class="cc">' + total + " driver" + (total > 1 ? "s" : "") + '</span></div><div class="cd">' +
+        h += '<div class="club"><div class="ch"><span class="cn">' + fmt(m) + '</span><span class="cl">' + unit + ' club</span><span class="cc">' + total + " Member" + (total > 1 ? "s" : "") + '</span></div><div class="cd">' +
           ds.map(function (o) { return '<span class="dp' + (active[o.name] ? "" : " old") + '" title="' + (active[o.name] ? "Racing this season" : "Not racing this season") + '">' + bar(o) + plink(o.name) + " <b>" + fmt(o[key]) + "</b></span>"; }).join("") + "</div></div>";
       }
       return h || '<div class="none">No one yet.</div>';
@@ -2803,7 +2802,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-15T23:40:00+10:00", what: "" },
+    "home": { when: "2026-12-15T23:45:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
