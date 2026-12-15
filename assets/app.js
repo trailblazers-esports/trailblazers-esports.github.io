@@ -1524,7 +1524,7 @@
     var ptsOf = function (x, r) { return x.standingsFormat === "archive" ? +r[6] || 0 : +r[8] || 0; };
     var html = '<div class="pills awseas" role="group" aria-label="Season"><label class="label" for="awSeason">Season</label><span class="selectwrap"><span class="selectshown" aria-hidden="true">Season ' + SEA + (isCur && !final ? " \u00b7 current" : "") + '</span><select id="awSeason" class="select" aria-label="Season">' +
       list.map(function (n) { return '<option value="' + n + '"' + (n === SEA ? " selected" : "") + ">Season " + n + (n === CUR && !final ? " \u00b7 current" : "") + "</option>"; }).join("") + "</select></span></div>" +
-      '<p class="lead">The best of GT7 Season ' + SEA + " across all three series – worked out automatically from " + (isCur ? "every race" : "the season’s championship results") + ".</p>" +
+      '<p class="lead">The best of GT7 Season ' + SEA + " across all three series.</p>" +
       '<div class="awpv' + (final ? " fin" : "") + '">' + (final ? "Final · GT7 Season " + SEA : "Preview · after Round " + after + " · final after Round " + total) + "</div>";
     // Champions
     html += '<div class="awsec">' + (final ? "Champions" : "Championship leaders") + '</div><div class="awchamps">' + XS.map(function (x) {
