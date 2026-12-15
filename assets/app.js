@@ -593,8 +593,7 @@
           return '<div class="lcrow lcf" style="--tc:' + (ct.colour || "#8C939D") + '"><span>' + esc(SHORT(ALL[id])) + '</span><b style="color:' + (ct.colour || "#fff") + '">' + plink(x.standings[0][1]) + (clg ? '<img class="lclg" src="assets/teams/' + clg + '.png" alt="' + esc(ct.name) + '" title="' + esc(ct.name) + '">' : "") + "</b>" + '<small>S' + x.season + " · " + pts(x, x.standings[0]) + " pts</small></div>"; }).join("");
         return '<div class="tile"><div class="label">Latest champions</div>' + rows + "</div>";
       })() :
-      (function () { var t = clubTeam(latest.standings[0][1], latest.season); return t && t.name && t.name !== "Privateer" ? fadeTileOpen(t.colour || "#8C939D", t.name) : '<div class="tile">'; })() + '<div class="label">Latest champion</div><div class="tile-big" style="color:' + ((clubTeam(latest.standings[0][1], latest.season) || {}).colour || "#fff") + '">' + plink(latest.standings[0][1]) + '</div><div class="sub">Season ' + latest.season + " · " + pts(latest, latest.standings[0]) + " pts</div></div>") +
-      '<div class="tile"><div class="label">Different champions</div><div class="tile-big">' + list.length + '</div><div class="sub">from ' + done.length + (SCOPE_ALL ? " championships" : " seasons") + "</div></div>";
+      (function () { var t = clubTeam(latest.standings[0][1], latest.season); return t && t.name && t.name !== "Privateer" ? fadeTileOpen(t.colour || "#8C939D", t.name) : '<div class="tile">'; })() + '<div class="label">Latest champion</div><div class="tile-big" style="color:' + ((clubTeam(latest.standings[0][1], latest.season) || {}).colour || "#fff") + '">' + plink(latest.standings[0][1]) + '</div><div class="sub">Season ' + latest.season + " · " + pts(latest, latest.standings[0]) + " pts</div></div>");
 
     $("head").innerHTML = '<tr><th scope="col">#</th><th scope="col">Driver</th><th scope="col" class="r">Titles</th><th scope="col">' + (SCOPE_ALL ? "Titles won" : "Seasons won") + "</th></tr>";
     var prev = null, pos = 0;
@@ -1014,8 +1013,7 @@
     if (!all.length) { $("tiles").innerHTML = ""; $("head").innerHTML = ""; $("rows").innerHTML = '<tr><td class="empty">No team championships on the site yet.</td></tr>'; $("head2").innerHTML = ""; $("rows2").innerHTML = ""; return; }
     var top = function (k) { var v = Math.max.apply(null, all.map(function (o) { return o[k]; })); return { v: v, who: all.filter(function (o) { return o[k] === v; }).map(function (o) { return o.name; }) }; };
     var tile = function (label, t) { return '<div class="tile"><div class="label">' + label + '</div><div class="tile-big">' + Number(t.v).toLocaleString("en-AU") + '</div><div class="sub" style="white-space:normal">' + esc(t.who.join(", ")) + "</div></div>"; };
-    $("tiles").innerHTML = teamTile("Most team titles", top("titles"), "title") + teamTile("Most team points", top("points"), "point") +
-      '<div class="tile"><div class="label">Different champions</div><div class="tile-big">' + all.filter(function (o) { return o.titles; }).length + '</div><div class="sub">from ' + champs.length + (champs.length === 1 ? " championship" : " championships") + "</div></div>";
+    $("tiles").innerHTML = teamTile("Most team titles", top("titles"), "title") + teamTile("Most team points", top("points"), "point");
     var tag = function (x) { return '<a class="seasontag gold" href="' + baseOf(x).pages.championship + (x === baseOf(x) ? "" : "?season=" + x.season) + '#view=teams">S' + x.season + (SCOPE_ALL ? " " + esc(SHORT(baseOf(x))) : "") + "</a>"; };
     var subList = function (o) {
       if (!SCOPE_ALL) {
@@ -2796,7 +2794,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-14T13:49:00+10:00", what: "" },
+    "home": { when: "2026-12-15T23:16:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
