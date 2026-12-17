@@ -1233,7 +1233,7 @@
       var lr = x.rounds && x.rounds.length ? x.rounds[x.rounds.length - 1] : null;
       var past = Object.keys(ALL).map(function (k) { return ALL[k]; }).filter(function (y) { return groupOf(y) === x.id && y.final && !y.noChampion && y.standings && y.standings.length; })
         .sort(function (a, b) { return b.season - a.season; })[0];
-      return '<article class="card"><div class="day">' + (DAY[x.id] || "") + "</div><h3>" + esc(x.navLabel) + '</h3><div class="sub2">' + esc(SUB[x.id] || x.title) + "</div>" +
+      return '<article class="card tbcard"><i class="tbwm" aria-hidden="true"></i><div class="day">' + (DAY[x.id] || "") + "</div><h3>" + esc(x.navLabel) + '</h3><div class="sub2">' + esc(SUB[x.id] || x.title) + "</div>" +
         (MEM[x.id] ? '<div class="mem">' + MEM[x.id] + "</div>" : "") +
         (function () {
           var drv = '<div class="lb">' + top.map(function (r, i) {
@@ -2802,7 +2802,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-15T23:45:00+10:00", what: "" },
+    "home": { when: "2026-12-17T11:57:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
