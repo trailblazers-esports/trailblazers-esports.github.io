@@ -1117,3 +1117,7 @@ tr.tfrow td:first-child::before { content: ""; position: absolute; left: 0; top:
 .home .card.tbcard { position: relative; overflow: hidden; isolation: isolate; background: radial-gradient(520px 260px at 0% 0%, rgba(225,45,35,.22), transparent 70%), #111318; border-color: rgba(225,45,35,.28); }
 .home .card.tbcard::before { content: ""; position: absolute; inset: 0; border-radius: 12px; padding: 1.5px; background: linear-gradient(135deg, rgba(240,82,74,.85), transparent 45%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; pointer-events: none; z-index: -1; }
 .home .card.tbcard .tbwm { position: absolute; right: -40px; top: -30px; width: 230px; height: 230px; background: url(logo.png) center/contain no-repeat; opacity: .08; border-radius: 50%; pointer-events: none; z-index: -1; }
+
+/* Team profiles list: gold team titles line, ranked by team titles (18 Dec) */
+.tmcard .tmtt { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 2px; font: 700 15px var(--cond); letter-spacing: .1em; text-transform: uppercase; color: #F2CF5B; }
+.tmcard .tmtt.none { color: var(--dim); }

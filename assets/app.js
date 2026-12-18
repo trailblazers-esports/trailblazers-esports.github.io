@@ -2305,9 +2305,16 @@
       // Team profiles landing: a card per team.
       var cur = {}; ORDER.forEach(function (id) { var x = ALL[id]; (x.standings || []).forEach(function (r) { var t = x.teams[r[2]]; if (t && r[9] > 0) { var tn = ALI[t.name] || t.name; (cur[tn] = cur[tn] || {})[r[1]] = 1; } }); });
       $("profile").innerHTML = '<div class="eyebrow">Profiles</div><h1>Team profiles</h1><p class="meta">Every club team \u2013 titles, wins, line-ups and history.</p><div class="tmgrid">' +
-        all.slice().sort(function (a, b) { return b.wins - a.wins; }).map(function (t) {
+        (function () {
+          // Team titles per team (finished seasons with a team championship), for the ranking and the gold line.
+          var TT = {};
+          Object.keys(ALL).forEach(function (k) { var x = ALL[k], c = TC[x.id]; if (!c || c.manufacturers || !x.final) return;
+            var tab = tcTable(x, x.id).filter(function (t) { return t.name !== "Privateer"; }); if (tab[0]) { var w = ALI[tab[0].name] || tab[0].name; TT[w] = (TT[w] || 0) + 1; } });
+          all.forEach(function (t) { t.tt = TT[t.name] || 0; });
+          return all.slice().sort(function (a, b) { return b.tt - a.tt || b.titles - a.titles || b.wins - a.wins; });
+        })().map(function (t) {
           var badge = TEAM_BADGE[t.name] || t.name.split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 3), n = Object.keys(cur[t.name] || {}).length, f = TRD.formerly[t.name];
-          return '<a class="tmcard" href="team.html?name=' + encodeURIComponent(t.name) + '" style="--tc:' + t.colour + '">' + (TEAM_LOGO[t.name] ? '<img class="dvbg" src="assets/teams/' + TEAM_LOGO[t.name] + '.png" alt="" aria-hidden="true">' : "") + '<div class="tmslot">' + (TEAM_LOGO[t.name] ? '<img class="tplogo sm" src="assets/teams/' + TEAM_LOGO[t.name] + '.png" alt="">' : '<div class="pfno tpbadge" style="background:' + t.colour + '">' + esc(badge) + '</div>') + '</div><div><div class="tmn">' + esc(t.name) + '</div><div class="tms">' + t.wins + " race wins \u00b7 " + t.titles + " drivers\u2019 titles</div>" +
+          return '<a class="tmcard" href="team.html?name=' + encodeURIComponent(t.name) + '" style="--tc:' + t.colour + '">' + (TEAM_LOGO[t.name] ? '<img class="dvbg" src="assets/teams/' + TEAM_LOGO[t.name] + '.png" alt="" aria-hidden="true">' : "") + '<div class="tmslot">' + (TEAM_LOGO[t.name] ? '<img class="tplogo sm" src="assets/teams/' + TEAM_LOGO[t.name] + '.png" alt="">' : '<div class="pfno tpbadge" style="background:' + t.colour + '">' + esc(badge) + '</div>') + '</div><div><div class="tmn">' + esc(t.name) + '</div><div class="tmtt' + (t.tt ? "" : " none") + '"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h12v3h3v3a5 5 0 0 1-5 5h-.3A6 6 0 0 1 13 15.9V19h4v3H7v-3h4v-3.1A6 6 0 0 1 8.3 13H8a5 5 0 0 1-5-5V5h3V2Zm0 5H5v1a3 3 0 0 0 1 2.2V7Zm12 0v3.2A3 3 0 0 0 19 8V7h-1Z"/></svg>' + t.tt + " team title" + (t.tt === 1 ? "" : "s") + '</div><div class="tms">' + t.wins + " race wins \u00b7 " + t.titles + " drivers\u2019 titles</div>" +
             '<div class="tms">' + (n ? n + " drivers in Season 18" : "Not racing in Season 18") + (f && f.list ? " \u00b7 previously " + f.list.map(esc).join(" / ") : "") + "</div></div></a>";
         }).join("") + "</div>";
       document.title = "Team profiles · TB Race Results"; return;
@@ -2802,7 +2809,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-17T11:57:00+10:00", what: "" },
+    "home": { when: "2026-12-18T23:53:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
