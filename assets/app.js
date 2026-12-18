@@ -1040,8 +1040,9 @@
     $("rows").innerHTML = rows.map(function (o, i) {
       if (o.titles !== prev) pos = i + 1; prev = o.titles;
       var won = o.won.slice().sort(function (a, b) { return b.season - a.season || (baseOf(a).navOrder || 99) - (baseOf(b).navOrder || 99); });
-      return '<tr class="' + (pos <= 3 ? "podium" : "") + '"><td><span class="chip' + (pos <= 3 ? " p" + pos : "") + '">' + pos + "</span></td>" +
-        '<td><div class="driver nowrap' + (pos === 1 && o.titles ? " champion" : "") + '">' + tbar(o.name) + tlink(o.name) + '</div><div class="sub nowrap" style="color:var(--dim)">' + esc(subList(o)) + "</div></td>" +
+      var ttm = { name: o.name, colour: teamColour(o.name) }, tlgT = fadeRowLogo(ttm);
+      return '<tr class="' + (pos <= 3 ? "podium" : "") + (tlgT ? " tfrow ttblock" : "") + '"' + (tlgT ? fadeRowAttr(ttm) : "") + '><td><span class="chip' + (pos <= 3 ? " p" + pos : "") + '">' + pos + "</span></td>" +
+        '<td' + (tlgT ? ' class="tfdrv"' : "") + '>' + tlgT + '<div class="driver nowrap' + (pos === 1 && o.titles ? " champion" : "") + '">' + tbar(o.name) + tlink(o.name) + '</div><div class="sub nowrap" style="color:var(--dim)">' + esc(subList(o)) + "</div></td>" +
         '<td class="r"><span class="points">' + (o.titles || '<span class="none">0</span>') + "</span></td>" +
         '<td class="tagwrap">' + (!won.length ? '<span class="none">—</span>' : !SCOPE_ALL ? seasonsDrop(won, "#view=teams") : titleCounts(won, "#view=teams")) + "</td>" +
         '<td class="t r hidesm">' + (o.rwins || '<span class="none">0</span>') + '</td><td class="t r hidesm">' + (o.racewins || '<span class="none">0</span>') + "</td>" +
@@ -2809,7 +2810,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-18T23:53:00+10:00", what: "" },
+    "home": { when: "2026-12-19T00:04:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
