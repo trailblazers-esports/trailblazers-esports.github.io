@@ -2810,7 +2810,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-19T00:04:00+10:00", what: "" },
+    "home": { when: "2026-12-22T23:19:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
@@ -2868,7 +2868,7 @@
       '<div class="smsec">Teams</div>' + [["team.html", "Team Profiles", "Every team\u2019s history and line-up"], ["records-teams.html", "Team Records", "How each team stacks up"],
         ["records-teamtitles.html", "Teams' Titles", "Team champions and team points"]].map(item).join("") +
       '<div class="smsec">Seasons</div>' + [["season-calendar.html", "Season " + ((window.CALENDAR || {}).season || 18) + " Calendar", "Every round, all three series"],
-        ["records-awards.html", "Season Awards", "The best of GT7 Season " + ((window.CALENDAR || {}).season || 18)], ["season-milestones.html", "Milestones by Season", "Every career milestone, season by season"], ["tracks.html", "Track History", "Every winner at every track"]].map(item).join("") +
+        ["records-awards.html", "Season Awards", "The best of GT7 Season " + ((window.CALENDAR || {}).season || 18)], ["season-milestones.html", "Milestones by Season", "Every career milestone, season by season"], ["tracks.html", "Track History", "Every winner at every track"]].map(item).join("") + '<div class="smsoon" aria-disabled="true"><b>On This Day <em>Coming soon</em></b><span>Races run on this date in past seasons</span></div>' +
 "</nav>";
     document.body.appendChild(panel);
     var open = function (on) { panel.hidden = !on; btn.setAttribute("aria-expanded", on ? "true" : "false"); document.documentElement.classList.toggle("smopen", on); if (on) panel.querySelector(".smpanel a").focus(); else btn.focus(); };
