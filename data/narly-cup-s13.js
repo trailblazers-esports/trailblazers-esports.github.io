@@ -25,7 +25,7 @@ window.SERIES["narly-cup-s13"] = {
   // Archive format: [pos, driver, raceNo, [RD1..RD10], subtotal, drop, total, penalty]
   standingsFormat: "archive",
   roundCount: 10,
-  roundNames: ["Daytona Road Course", "Blue Moon Bay Speedway", "Road Atlanta", "Laguna Seca", "Grand Valley Highway", "Trial Mountain", "Willow Springs International Speedway", "Interlagos", "Blue Moon Bay Speedway", "Watkins Glen"], // club calendar (all three series use the same track each round)
+  roundNames: ["Daytona Road Course", "Blue Moon Bay Infield B Reverse", "Road Atlanta", "Laguna Seca", "Grand Valley Highway", "Trial Mountain", "Willow Springs International Speedway", "Interlagos", "Blue Moon Bay Speedway", "Watkins Glen"], // club calendar (all three series use the same track each round)
   roundDates: ["10 Jul 2025", "17 Jul 2025", "24 Jul 2025", "31 Jul 2025", "7 Aug 2025", "14 Aug 2025", "21 Aug 2025", "28 Aug 2025", "4 Sep 2025", "11 Sep 2025"],
   standings: [
     ["1","Colin_t24","85",["45p1","NP","45p1","40","45p1","43p2","43p2","45p1","43p2","43p2"],392,-40,352,0],
