@@ -26,6 +26,7 @@ window.SERIES["wrx-evo-gr4-s12"] = {
   standingsFormat: "archive",
   roundCount: 10,
   roundNames: ["Sardegna Layout A", "Brands Hatch GP", "St Croix Layout A", "Red Bull Ring", "Lago Maggiore Full Course", "Nürburgring GP", "Spa-Francorchamps", "Deep Forest Raceway", "Circuit de la Sarthe", "Monza"], // club calendar (Season 12 Rounds 3 and 6: Tuesday ran a different layout)
+  roundDates: ["8 Apr 2025", "15 Apr 2025", "22 Apr 2025", "29 Apr 2025", "6 May 2025", "13 May 2025", "20 May 2025", "27 May 2025", "3 Jun 2025", "10 Jun 2025"],
   standings: [
     ["1","Rollscanhardly","270",["45p1","45p1","43p2","45p1","45p1","45p1","45p1","28","43p2","45p1"],429,-28,401,0],
     ["2","MAD_MITCH_76","76",["41p3","41p3","41p3","43p2","41p3","41p3","39","41p3","41p3","41p3"],410,-39,371,0],

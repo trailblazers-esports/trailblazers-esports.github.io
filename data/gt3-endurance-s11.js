@@ -25,6 +25,7 @@ window.SERIES["gt3-endurance-s11"] = {
   standingsFormat: "archive",
   roundCount: 10,
   roundNames: ["Suzuka", "Tokyo South Clockwise", "Mount Panorama", "Kyoto Yamagiwa Reverse", "Autopolis Short", "Tokyo East Clockwise", "Fuji Full Course", "Autopolis", "Tokyo South Counterclockwise", "Kyoto Yamagiwa + Miyabi"], // club calendar (all three series use the same track each round)
+  roundDates: ["17 Jan 2025", "24 Jan 2025", "31 Jan 2025", "7 Feb 2025", "14 Feb 2025", "21 Feb 2025", "28 Feb 2025", "7 Mar 2025", "14 Mar 2025", "21 Mar 2025"],
   standings: [
     ["1","N-spud-P666","32",["45p1","45p1","43p2","39","45p1","43p2","43p2","45p1","41p3","43p2"],432,-39,393,0],
     ["2","BigBruceTheShark","99",["36","36","–","37","35","41p3","39","40","37","41p3"],342,0,342,0],

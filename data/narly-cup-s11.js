@@ -26,6 +26,7 @@ window.SERIES["narly-cup-s11"] = {
   standingsFormat: "archive",
   roundCount: 10,
   roundNames: ["Suzuka", "Tokyo South Clockwise", "Mount Panorama", "Kyoto Yamagiwa Reverse", "Autopolis Short", "Tokyo East Clockwise", "Fuji Full Course", "Autopolis", "Tokyo South Counterclockwise", "Kyoto Yamagiwa + Miyabi"], // club calendar (all three series use the same track each round)
+  roundDates: ["16 Jan 2025", "23 Jan 2025", "30 Jan 2025", "6 Feb 2025", "13 Feb 2025", "20 Feb 2025", "27 Feb 2025", "6 Mar 2025", "13 Mar 2025", "20 Mar 2025"],
   standings: [
     ["1","Colin_t24","85",["45p1","45p1","45p1","45p1","45p1","45p1","45p1","45p1","45p1","43p2"],448,-43,405,0],
     ["2","iphonedoc","744",["41p3","34","43p2","41p3","37","43p2","37","43p2","43p2","37"],399,-34,365,0],

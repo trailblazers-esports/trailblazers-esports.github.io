@@ -27,6 +27,7 @@ window.SERIES["narly-cup-s8"] = {
   standingsFormat: "archive",
   roundCount: 10,
   roundNames: ["Alsace Village Reverse", "Sardegna Road Track A", "Brands Hatch GP", "Catalunya GP No Chicane", "Spa 24h Layout", "Lago Maggiore West", "Nürburgring GP", "Dragon Trail Seaside Reverse", "Red Bull Ring", "Circuit de la Sarthe (24 Heures du Mans)"], // club calendar (all three series use the same track each round)
+  roundDates: ["11 Apr 2024", "18 Apr 2024", "25 Apr 2024", "2 May 2024", "9 May 2024", "16 May 2024", "23 May 2024", "30 May 2024", "6 Jun 2024", "13 Jun 2024"],
   standings: [
     ["1","Colin_t24","",["23p2","24p1","21p1","21p1","19p1","16p2","20p1","12","15p3","14p2"],185,-12,173,0],
     ["2","Pjmack75","",["19","22p2","15","–","11","–","17p3","18p1","19p1","8"],129,0,129,0],

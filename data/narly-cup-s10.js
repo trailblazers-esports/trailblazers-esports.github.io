@@ -25,6 +25,7 @@ window.SERIES["narly-cup-s10"] = {
   standingsFormat: "archive",
   roundCount: 10,
   roundNames: ["Mount Panorama", "Autopolis Long Course", "Spa-Francorchamps", "Interlagos", "Brands Hatch GP", "Nürburgring Sprint", "Circuit de la Sarthe No Chicane", "Monza No Chicane", "Watkins Glen Short Course", "Red Bull Ring"], // club calendar (all three series use the same track each round)
+  roundDates: ["10 Oct 2024", "17 Oct 2024", "24 Oct 2024", "31 Oct 2024", "7 Nov 2024", "14 Nov 2024", "21 Nov 2024", "28 Nov 2024", "5 Dec 2024", "12 Dec 2024"],
   standings: [
     ["1","Colin_t24","85",["24p1","17p3","–","15","17p3","14p1","12","16p2","10","18p1"],143,0,143,0],
     ["2","GLR_Scotty","37",["16","16","17p2","18p2","5","12p2","15p2","14p3","13p3","16p2"],142,-5,137,0],
