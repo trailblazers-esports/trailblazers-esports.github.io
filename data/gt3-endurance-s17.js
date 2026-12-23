@@ -29,6 +29,7 @@ window.SERIES["gt3-endurance-s17"] = {
   standingsFormat: "archive",
   roundCount: 10,
   roundNames: ["Daytona Road Course", "Suzuka", "Interlagos", "Spa-Francorchamps", "Catalunya GP No Chicane", "Watkins Glen", "Monza", "St Croix Layout C Reverse", "Fuji (No Chicane)", "Le Mans"], // club calendar (all three series use the same track each round)
+  roundDates: ["10 Jul 2026", "17 Jul 2026", "24 Jul 2026", "31 Jul 2026", "7 Aug 2026", "14 Aug 2026", "21 Aug 2026", "28 Aug 2026", "4 Sep 2026", "11 Sep 2026"],
   standings: [
     ["1","N-spud-P666","32",["45p1","–","NP","45p1","40","45p1","45p1","43p2","43p2","43p2"],349,0,349],
     ["2","Arty_Bicycle","1",["–","45p1","NP","39","43p2","43p2","43p2","41p3","40","40"],334,0,334],

@@ -22,6 +22,7 @@ window.SERIES["narly-cup-s17"] = {
   standingsFormat: "archive",
   roundCount: 10,
   roundNames: ["Daytona Road Course", "Suzuka", "Interlagos", "Spa-Francorchamps", "Catalunya GP No Chicane", "Watkins Glen", "Monza", "St Croix Layout C Reverse", "Fuji (No Chicane)", "Le Mans"], // club calendar (all three series use the same track each round)
+  roundDates: ["9 Jul 2026", "16 Jul 2026", "23 Jul 2026", "30 Jul 2026", "6 Aug 2026", "13 Aug 2026", "20 Aug 2026", "27 Aug 2026", "3 Sep 2026", "10 Sep 2026"],
   standings: [
     ["1","Colin_t24","85",["43p2","41p3","40","40","43p2","45p1","37","43p2","43p2","45p1"],420,-37,383,0],
     ["2","iphonedoc","744",["41p3","43p2","43p2","43p2","40","41p3","43p2","41p3","39","43p2"],417,-39,378,0],

@@ -22,6 +22,7 @@ window.SERIES["wrx-evo-gr4-s17"] = {
   standingsFormat: "archive",
   roundCount: 10,
   roundNames: ["Daytona Road Course", "Suzuka", "Interlagos", "Spa-Francorchamps", "Catalunya GP No Chicane", "Watkins Glen", "Monza", "St Croix Layout C Reverse", "Fuji (No Chicane)", "Le Mans"], // club calendar (all three series use the same track each round)
+  roundDates: ["7 Jul 2026", "14 Jul 2026", "21 Jul 2026", "28 Jul 2026", "4 Aug 2026", "11 Aug 2026", "18 Aug 2026", "25 Aug 2026", "1 Sep 2026", "8 Sep 2026"],
   standings: [
     ["1","Colin_t24","85",["45p1","43p2","43p2","43p2","40","43p2","45p1","43p2","41p3","45p1"],431,-40,391],
     ["2","iphonedoc","744",["38","38","38","36","41p3","39","43p2","41p3","43p2","40"],397,-36,361],

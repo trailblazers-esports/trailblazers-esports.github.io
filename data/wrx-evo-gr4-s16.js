@@ -22,6 +22,7 @@ window.SERIES["wrx-evo-gr4-s16"] = {
   standingsFormat: "archive",
   roundCount: 10,
   roundNames: ["Alsace Village Reverse", "Lago Maggiore West", "Deep Forest Reverse", "Grand Valley Highway 1 Reverse", "Dragon Trail Gardens Reverse", "Yas Marina", "Circuit Gilles-Villeneuve", "Tokyo East Counterclockwise", "Sardegna Layout B", "St Croix Layout B Reverse"], // club calendar (all three series use the same track each round)
+  roundDates: ["7 Apr 2026", "14 Apr 2026", "21 Apr 2026", "28 Apr 2026", "12 May 2026", "19 May 2026", "26 May 2026", "2 Jun 2026", "9 Jun 2026", "16 Jun 2026"],
   standings: [
     ["1","Colin_t24","85",["45p1","45p1","45p1","45p1","45p1","45p1","45p1","45p1","43p2","45p1"],448,-43,405,0],
     ["2","iphonedoc","744",["41p3","41p3","43p2","41p3","41p3","43p2","41p3","43p2","41p3","39"],414,-39,375,0],

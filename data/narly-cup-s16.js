@@ -22,6 +22,7 @@ window.SERIES["narly-cup-s16"] = {
   standingsFormat: "archive",
   roundCount: 10,
   roundNames: ["Alsace Village Reverse", "Lago Maggiore West", "Deep Forest Reverse", "Grand Valley Highway 1 Reverse", "Dragon Trail Gardens Reverse", "Yas Marina", "Circuit Gilles-Villeneuve", "Tokyo East Counterclockwise", "Sardegna Layout B", "St Croix Layout B Reverse"], // club calendar (all three series use the same track each round)
+  roundDates: ["9 Apr 2026", "16 Apr 2026", "23 Apr 2026", "30 Apr 2026", "14 May 2026", "21 May 2026", "28 May 2026", "4 Jun 2026", "11 Jun 2026", "18 Jun 2026"],
   standings: [
     ["1","Colin_t24","85",["45p1","45p1","45p1","40","43p2","45p1","45p1","45p1","45p1","45p1"],443,-40,403,0],
     ["2","iphonedoc","744",["40","41p3","41p3","45p1","37","41p3","40","40","41p3","40"],406,-37,369,0],
