@@ -2513,10 +2513,15 @@
       document.title = "Track History · TB Race Results";
       $("tiles").innerHTML = ""; $("tiles").hidden = true;
       var lastRun = function (l) { return l.filter(function (e) { return e.run; }).reduce(function (m, e) { return Math.max(m, e.season); }, 0); };
-      var tile = function (o, lay, lg) {
+      // Flag colours per country for the track banners (26 Dec).
+      var FLAGC = { it: ["#009246", "#ffffff", "#ce2b37"], be: ["#000000", "#ffd90c", "#f31830"], jp: ["#ffffff", "#bc002d", "#ffffff"], us: ["#192f5d", "#ffffff", "#bd3d44"], es: ["#ad1519", "#c8b100", "#ad1519"], fr: ["#000091", "#ffffff", "#e1000f"], gb: ["#012169", "#ffffff", "#c8102e"], de: ["#000000", "#dd0000", "#ffcc00"], at: ["#c8102e", "#ffffff", "#c8102e"], au: ["#00008b", "#ffffff", "#c8102e"], br: ["#309e3a", "#f8e509", "#002776"], ca: ["#d52b1e", "#ffffff", "#d52b1e"], ch: ["#da291c", "#ffffff", "#da291c"], ae: ["#00732f", "#ffffff", "#000000"], hr: ["#ff0000", "#ffffff", "#171796"] };
+      var flagStyle = function (t) { var m = /flags\/(\w+)\.svg/.exec(trackFlag(t)), c = FLAGC[m && m[1]] || ["#E12D23", "#E12D23", "#E12D23"];
+        var a = function (x) { return x === "#ffffff" ? "12%" : "34%"; }, b = c.filter(function (x) { return x !== "#ffffff" && x !== "#000000"; })[0] || "#E12D23";
+        return "--f1:" + c[0] + ";--f2:" + c[1] + ";--f3:" + c[2] + ";--a1:" + a(c[0]) + ";--a2:" + a(c[1]) + ";--a3:" + a(c[2]) + ";--fb:" + b; };
+      var tile = function (o, lay, lg, mostRaced) {
         var l = lay ? o.l.filter(function (e) { return e.layout === lay; }) : o.l, run = l.filter(function (e) { return e.run; }),
           next = upcoming.filter(function (r) { return trackOf(r.track) === o.t && (!lay || layoutOf(r.track, o.t) === lay); })[0], nm = lay || o.t;
-        return '<a class="trcard" href="tracks.html?t=' + encodeURIComponent(o.t) + (lay ? "&amp;l=" + encodeURIComponent(lay) : "") + '">' + trackArt(o.t, "trart", lay) + '<div class="trbody"><div class="trn' + (lg ? " long" : "") + '">' + (lay ? "" : trackFlag(o.t)) + "<span>" + esc(nm).replace(/-/g, "‑") + "</span></div>" +
+        return '<a class="trcard" href="tracks.html?t=' + encodeURIComponent(o.t) + (lay ? "&amp;l=" + encodeURIComponent(lay) : "") + '">' + trackArt(o.t, "trart", lay).replace('class="trart"', 'class="trart' + (mostRaced ? ' trmost' : '') + '"') + '<div class="trbody"><div class="trn' + (lg ? " long" : "") + '">' + (lay ? "" : trackFlag(o.t)) + "<span>" + esc(nm).replace(/-/g, "‑") + "</span></div>" +
           '<div class="trm">' + (run.length ? rr(l, run.length) + '<div class="trlast">Last raced S' + lastRun(l) + "</div>" : "Not raced yet") + "</div>" +
           (run.length ? '<div class="trw">Most wins</div>' + seriesRows(l, "tsrows") : "") +
           (next ? '<div class="trnext">Next up · Round ' + next.no + "</div>" : "") + "</div></a>";
@@ -2526,8 +2531,10 @@
         upcoming.forEach(function (r) { if (trackOf(r.track) === o.t) { var k = layoutOf(r.track, o.t); lays[k] = lays[k] || []; } });
         var keys = Object.keys(lays).sort(function (a, b) { return roundsOf(lays[b]) - roundsOf(lays[a]) || lays[b].filter(function (e) { return e.run; }).length - lays[a].filter(function (e) { return e.run; }).length || lastRun(lays[b]) - lastRun(lays[a]) || a.localeCompare(b); });
         var single = keys.length === 1; // only one layout raced so far (e.g. Brands Hatch Indy stored but never raced) -> plain track tile
-        return '<h2 class="trhead"><a href="tracks.html?t=' + encodeURIComponent(o.t) + '">' + trackFlag(o.t) + "<span>" + esc(o.t) + "</span></a><small>" + (o.run.length ? rr(o.l, o.run.length) : "Not raced yet") + " · " + keys.length + " layout" + (keys.length === 1 ? "" : "s") + "</small></h2>" +
-          '<div class="trgrid">' + (single ? tile(o, "", o.t.length > 14) : keys.map(function (k) { return tile(o, k || o.t, keys.some(function (z) { return z.length > 14; })); }).join("")) + "</div>";
+        var topR = single ? 0 : roundsOf(lays[keys[0]]), tied = keys.filter(function (k) { return roundsOf(lays[k]) === topR; }).length;
+        var chips = (o.run.length ? rr(o.l, o.run.length).split(" · ").map(function (x) { return "<span><b>" + x + "</b></span>"; }).join("") : "<span>Not raced yet</span>") + "<span><b>" + keys.length + " layout" + (keys.length === 1 ? "" : "s") + "</b></span>" + (lastRun(o.l) ? "<span>Last visit <b>S" + lastRun(o.l) + "</b></span>" : "");
+        return '<h2 class="trhead thb" style="' + flagStyle(o.t) + '"><a href="tracks.html?t=' + encodeURIComponent(o.t) + '">' + trackFlag(o.t).replace('class="trflag"', 'class="trflag bigflag"') + "<span" + (o.t.length > 15 ? ' class="thlong"' : "") + ">" + esc(o.t).replace(/-/g, "\u2011") + "</span></a><small class=\"thchips\">" + chips + "</small></h2>" +
+          '<div class="trgrid">' + (single ? tile(o, "", o.t.length > 14) : keys.map(function (k) { return tile(o, k || o.t, keys.some(function (z) { return z.length > 14; }), topR > 1 && tied < keys.length && roundsOf(lays[k]) === topR); }).join("")) + "</div>";
       }).join("") + note;
       return;
     }
@@ -2826,7 +2833,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-26T23:18:00+10:00", what: "" },
+    "home": { when: "2026-12-26T23:35:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
