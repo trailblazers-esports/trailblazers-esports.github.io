@@ -1167,3 +1167,7 @@ tr.tfrow td:first-child::before { content: ""; position: absolute; left: 0; top:
 .trcard .trart.trmost::after { content: "Most raced"; position: absolute; top: 10px; left: 10px; font: 700 11px var(--cond); letter-spacing: .16em; text-transform: uppercase; color: #1A1400; background: #F2CF5B; border-radius: 999px; padding: 3px 9px; }
 @media (max-width: 600px) { .trcard .trart.trmost::after { top: 8px; left: 8px; font-size: 9px; padding: 2px 7px; } }
 @media (max-width: 600px) { .trhead.thb a .thlong { font-size: 20px; } }
+
+/* Track banners: faint full flag on the right instead of the colour blend (27 Dec) */
+.trhead.thb::before { content: none; }
+.trhead.thb .fbg { position: absolute; z-index: -1; right: 0; top: 50%; transform: translateY(-50%); height: 130%; aspect-ratio: 3 / 2; max-width: 55%; object-fit: cover; opacity: .22; pointer-events: none; -webkit-mask: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.6) 35%, #000 75%); mask: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.6) 35%, #000 75%); }

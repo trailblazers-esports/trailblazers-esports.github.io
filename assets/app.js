@@ -2533,7 +2533,8 @@
         var single = keys.length === 1; // only one layout raced so far (e.g. Brands Hatch Indy stored but never raced) -> plain track tile
         var topR = single ? 0 : roundsOf(lays[keys[0]]), tied = keys.filter(function (k) { return roundsOf(lays[k]) === topR; }).length;
         var chips = (o.run.length ? rr(o.l, o.run.length).split(" · ").map(function (x) { return "<span><b>" + x + "</b></span>"; }).join("") : "<span>Not raced yet</span>") + "<span><b>" + keys.length + " layout" + (keys.length === 1 ? "" : "s") + "</b></span>" + (lastRun(o.l) ? "<span>Last visit <b>S" + lastRun(o.l) + "</b></span>" : "");
-        return '<h2 class="trhead thb" style="' + flagStyle(o.t) + '"><a href="tracks.html?t=' + encodeURIComponent(o.t) + '">' + trackFlag(o.t).replace('class="trflag"', 'class="trflag bigflag"') + "<span" + (o.t.length > 15 ? ' class="thlong"' : "") + ">" + esc(o.t).replace(/-/g, "\u2011") + "</span></a><small class=\"thchips\">" + chips + "</small></h2>" +
+        var fsrc = (/src="([^"]+)"/.exec(trackFlag(o.t)) || [])[1];
+        return '<h2 class="trhead thb" style="' + flagStyle(o.t) + '">' + (fsrc ? '<img class="fbg" src="' + fsrc + '" alt="" aria-hidden="true">' : "") + '<a href="tracks.html?t=' + encodeURIComponent(o.t) + '">' + trackFlag(o.t).replace('class="trflag"', 'class="trflag bigflag"') + "<span" + (o.t.length > 15 ? ' class="thlong"' : "") + ">" + esc(o.t).replace(/-/g, "\u2011") + "</span></a><small class=\"thchips\">" + chips + "</small></h2>" +
           '<div class="trgrid" style="' + flagStyle(o.t) + '">' + (single ? tile(o, "", o.t.length > 14) : keys.map(function (k) { return tile(o, k || o.t, keys.some(function (z) { return z.length > 14; }), topR > 1 && tied < keys.length && roundsOf(lays[k]) === topR); }).join("")) + "</div>";
       }).join("") + note;
       return;
@@ -2833,7 +2834,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-27T09:33:00+10:00", what: "" },
+    "home": { when: "2026-12-27T09:40:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
