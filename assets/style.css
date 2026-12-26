@@ -1162,7 +1162,7 @@ tr.tfrow td:first-child::before { content: ""; position: absolute; left: 0; top:
 .trhead.thb .thchips span { font: 600 12px var(--cond); letter-spacing: .08em; text-transform: uppercase; color: #C9CDD3; border: 1px solid #31353D; border-radius: 999px; padding: 3px 10px; background: rgba(0,0,0,.25); }
 .trhead.thb .thchips b { color: #fff; font-weight: 700; }
 @media (max-width: 600px) { .trhead.thb { padding: 14px; } .trhead.thb a { font-size: 24px; gap: 10px; } .trhead.thb .bigflag { width: 40px; height: 30px; } .trhead.thb .thchips { padding-left: 0; } }
-.trcard .trart { position: relative; background: radial-gradient(240px 140px at 50% 55%, rgba(225,45,35,.16), transparent 70%), linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 22px 22px, #0E1014; }
+.trcard .trart { position: relative; background: radial-gradient(240px 140px at 50% 55%, color-mix(in srgb, var(--fb, #E12D23) 24%, transparent), transparent 70%), linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 22px 22px, #0E1014; }
 .trcard .trart img { filter: drop-shadow(0 0 6px rgba(255,255,255,.18)); }
 .trcard .trart.trmost::after { content: "Most raced"; position: absolute; top: 10px; left: 10px; font: 700 11px var(--cond); letter-spacing: .16em; text-transform: uppercase; color: #1A1400; background: #F2CF5B; border-radius: 999px; padding: 3px 9px; }
 @media (max-width: 600px) { .trcard .trart.trmost::after { top: 8px; left: 8px; font-size: 9px; padding: 2px 7px; } }
