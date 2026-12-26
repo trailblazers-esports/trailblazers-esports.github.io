@@ -1151,4 +1151,3 @@ tr.tfrow td:first-child::before { content: ""; position: absolute; left: 0; top:
 .awc.awtie .awone > i { width: 4px; height: 26px; border-radius: 2px; flex: none; margin: 0 13px; }
 .awc.awtie .awone .who { margin: 0; font-size: 22px; }
 .awc.awtie .st { margin-top: 10px; }
-.awc.awtie .lg { right: auto; left: calc((100% / var(--n)) * var(--i) + (100% / var(--n)) - 96px); bottom: -14px; height: 96px; opacity: .08; }

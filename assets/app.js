@@ -1525,8 +1525,7 @@
       var shown = list.slice(0, 3), more = list.length - shown.length;
       var cols = shown.map(function (d) { return d.team && d.team.colour ? d.team.colour : "#8C939D"; });
       var bg = cols.map(function (c, i) { var x = shown.length === 1 ? 100 : Math.round(i * 100 / (shown.length - 1)); return "radial-gradient(300px 200px at " + x + "% 0%, color-mix(in srgb, " + c + " 24%, transparent), transparent 72%)"; }).join(", ");
-      var logos = shown.map(function (d, i) { var lg = tlogo(d.team); return lg ? '<img class="lg tie' + i + '" src="assets/teams/' + lg + '.png" alt="" aria-hidden="true" style="--n:' + shown.length + ';--i:' + i + '">' : ""; }).join("");
-      return '<div class="awc awtie" style="background:' + bg + ', var(--panel);border-color:color-mix(in srgb, ' + cols[0] + ' 30%, var(--border))">' + logos + '<div class="k">' + k + ' <span class="awshared">Shared</span></div>' +
+      return '<div class="awc awtie" style="background:' + bg + ', var(--panel);border-color:color-mix(in srgb, ' + cols[0] + ' 30%, var(--border))"><div class="k">' + k + ' <span class="awshared">Shared</span></div>' +
         shown.map(function (d) { var lg = tlogo(d.team); return '<div class="awone">' + (lg ? '<img src="assets/teams/' + lg + '.png" alt="" aria-hidden="true">' : '<i style="background:' + col(d.team) + '"></i>') + '<div><div class="who">' + plink(d.n) + '</div><div class="tm">' + esc(d.team ? d.team.name : "") + "</div></div></div>"; }).join("") +
         '<div class="st">' + stat + "<small>" + sub + (more > 0 ? " · +" + more + " more" : "") + "</small></div></div>";
     };
@@ -2827,7 +2826,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-26T23:13:00+10:00", what: "" },
+    "home": { when: "2026-12-26T23:18:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
