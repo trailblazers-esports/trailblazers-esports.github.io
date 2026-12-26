@@ -1134,3 +1134,12 @@ tr.tfrow td:first-child::before { content: ""; position: absolute; left: 0; top:
 }
 /* Titles lists on phones: no cell lines inside each team/driver block (26 Dec) */
 @media (max-width: 600px) { [data-page="champions"] #rows td, [data-page="teamtitles"] #rows td { border-top: 0 !important; } }
+
+/* Track History leader tiles: tie layout (26 Dec) */
+.tile.ttie { position: relative; overflow: hidden; background: linear-gradient(180deg, transparent 0%, rgba(20,22,27,.55) 70%, rgba(20,22,27,.9) 100%), var(--tie), var(--card, #14161B); border-color: rgba(242,207,91,.28); }
+.tile.ttie .tiecount { margin-left: 6px; font-size: 11px; letter-spacing: .14em; color: #F2CF5B; border: 1px solid rgba(242,207,91,.45); border-radius: 999px; padding: 1px 8px; vertical-align: 1px; }
+.tile.ttie .tielist { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 6px; }
+.tile.ttie .tieone { display: flex; align-items: center; gap: 10px; font: 700 22px/1.1 var(--cond); }
+.tile.ttie .tieone img { width: 28px; height: 28px; object-fit: contain; flex: none; }
+.tile.ttie .tieone i { width: 4px; height: 20px; border-radius: 2px; flex: none; margin: 0 12px; }
+.tsbig .tile.ttie .tieone { font-size: 20px; }

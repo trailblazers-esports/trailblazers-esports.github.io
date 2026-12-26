@@ -2464,6 +2464,14 @@
   function tracksPage() {
     var ev = trackEvents(), q = new URLSearchParams(location.search).get("t");
     var tcol = function (n, s) { return ((clubTeam(n, s) || {}).colour) || "#fff"; };
+    // Leader tile: one leader gets the team fade + logos; a tie stacks each driver with a small logo over a fade in each team's colour (26 Dec).
+    var leadTile = function (label, lead, sub) {
+      var tm = lead.map(function (w) { var c = clubTeam(w.n, w.s) || {}; return { n: w.n, col: c.colour || "#8C939D", team: c.name && c.name !== "Privateer" ? c.name : "" }; });
+      if (tm.length === 1) return fadeTileOpen(tm[0].col, tm[0].team) + '<div class="label">' + esc(label) + '</div><div class="tile-big"><span style="color:' + tm[0].col + '">' + plink(tm[0].n) + '</span></div><div class="sub">' + sub + "</div></div>";
+      var stops = tm.map(function (t, i) { return "color-mix(in srgb, " + t.col + " 22%, transparent) " + Math.round(i * 100 / (tm.length - 1)) + "%"; }).join(", ");
+      return '<div class="tile ttie" style="--tie:linear-gradient(90deg, ' + stops + ')"><div class="label">' + esc(label) + ' <span class="tiecount">' + tm.length + "-way tie</span></div>" +
+        '<div class="tielist">' + tm.map(function (t) { var lg = t.team ? teamLogo(t.team) : ""; return '<div class="tieone">' + (lg ? '<img src="assets/teams/' + lg + '.png" alt="" aria-hidden="true">' : '<i style="background:' + t.col + '"></i>') + '<span style="color:' + t.col + '">' + plink(t.n) + "</span></div>"; }).join("") + '</div><div class="sub">' + sub + "</div></div>";
+    };
     var who = function (n, s) { return n ? '<span style="color:' + tcol(n, s) + '">' + plink(n) + "</span>" : '<span class="none">–</span>'; };
     var seasonsOf = function (l) { return uniq(l.map(function (e) { return e.season; })).sort(function (a, b) { return a - b; }); };
     var known = seasonsOf(ev);
@@ -2522,7 +2530,7 @@
     var nx = upcoming.filter(function (r) { return trackOf(r.track) === T && (!LQ || layoutOf(r.track, T) === LQ); })[0];
     var fls = l.filter(function (e) { return e.fl; }).sort(function (a, b) { return secs(a.fl[1]) - secs(b.fl[1]); });
     $("tiles").innerHTML = '<div class="tile"><div class="label">Raced here</div><div class="tile-big">' + roundsOf(l) + " round" + (roundsOf(l) === 1 ? "" : "s") + " \u2013 " + run.length + " race" + (run.length === 1 ? "" : "s") + '</div><div class="sub">' + (seasonsOf(l).length ? "GT7 Season" + (seasonsOf(l).length > 1 ? "s " : " ") + seasonsOf(l).join(", ") : "") + "</div></div>" +
-      (tl[0] ? (function () { var lead = tl.filter(function (w) { return w.c === tl[0].c; }); return '<div class="tile"><div class="label">Most wins here</div><div class="tile-big">' + lead.map(function (w) { return '<span style="color:' + tcol(w.n, w.s) + '">' + plink(w.n) + "</span>"; }).join('<span class="tsor"> &amp; </span>') + '</div><div class="sub">' + tl[0].c + " win" + (tl[0].c === 1 ? "" : "s") + (lead.length > 1 ? " each" : "") + " \u00b7 " + tl.length + " different winners</div></div>"; })() : "") +
+      (tl[0] ? (function () { var lead = tl.filter(function (w) { return w.c === tl[0].c; }); return leadTile("Most wins here", lead, tl[0].c + " win" + (tl[0].c === 1 ? "" : "s") + (lead.length > 1 ? " each" : "") + " \u00b7 " + tl.length + " different winners"); })() : "") +
       (nx ? '<div class="tile"><div class="label">Next visit</div><div class="tile-big">Round ' + nx.no + '</div><div class="sub">' + esc(nx.dates.join(" · ")) + "</div></div>" : fls[0] ? '<div class="tile"><div class="label">Fastest lap on record</div><div class="tile-big"><span class="fl">' + esc(fls[0].fl[1]) + '</span></div><div class="sub">' + esc(fls[0].fl[0]) + " · S" + fls[0].season + " " + esc(ALL[fls[0].gid].navLabel) + "</div></div>" : "");
     var rows = l.map(function (e) {
       var b = baseOf(e.x), href = e.cur ? b.pages.results + "#round=" + e.round : b.pages.championship + seasonQuery(e.x);
@@ -2531,9 +2539,8 @@
     }).join("");
     $("trk").innerHTML = (LQ && LAYOUT_IMG[T + "|" + LQ] ? trackArt(T, "trhero", LQ) : "") + (run.length ? '<h2 class="section-title">Most wins by series</h2>' + '<div class="tsbig">' + ORDER.map(function (id) {
         var top = seriesTop(l, id), races = l.filter(function (e) { return e.gid === id && e.run; }).length;
-        return '<div class="tile"><div class="label">' + esc(ALL[id].navLabel) + "</div>" +
-          (top.length ? '<div class="tile-big">' + top.map(function (w) { return '<span style="color:' + tcol(w.n, w.s) + '">' + plink(w.n) + "</span>"; }).join('<span class="tsor"> &amp; </span>') + '</div><div class="sub">' + top[0].c + " win" + (top[0].c === 1 ? "" : "s") + (top.length > 1 ? " each" : "") + " \u00b7 " + races + " race" + (races === 1 ? "" : "s") + " here</div>"
-            : '<div class="tile-big none">\u2013</div><div class="sub">' + (races ? races + " races here" : "Not raced here yet") + "</div>") + "</div>";
+        if (top.length) return leadTile(ALL[id].navLabel, top, top[0].c + " win" + (top[0].c === 1 ? "" : "s") + (top.length > 1 ? " each" : "") + " \u00b7 " + races + " race" + (races === 1 ? "" : "s") + " here");
+        return '<div class="tile"><div class="label">' + esc(ALL[id].navLabel) + "</div>" + '<div class="tile-big none">\u2013</div><div class="sub">' + (races ? races + " races here" : "Not raced here yet") + "</div></div>";
       }).join("") + "</div>" : "") + (layouts.length > 1 ? '<p class="meta">Layouts raced: ' + layouts.map(function (k) { return '<a href="tracks.html?t=' + encodeURIComponent(T) + "&amp;l=" + encodeURIComponent(k) + '">' + esc(k) + "</a>"; }).join(" · ") + "</p>" : "") +
       '<h2 class="section-title">Every race here</h2><div class="scroll"><table class="pftable"><thead><tr><th scope="col">Round</th><th scope="col">Series</th><th scope="col">Winner</th><th scope="col" class="hidesm">2nd</th><th scope="col" class="hidesm">3rd</th></tr></thead><tbody>' + (rows || '<tr><td colspan="5" class="none">Not raced yet in the seasons on the site.</td></tr>') + "</tbody></table></div>" +
       (tl.length ? '<h2 class="section-title">Winners here</h2><div class="trwin">' + tl.map(function (w) { return '<span><span class="bar" style="background:' + tcol(w.n, w.s) + '"></span>' + plink(w.n) + " <b>×" + w.c + "</b></span>"; }).join("") + "</div>" : "") +
@@ -2810,7 +2817,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-26T10:08:00+10:00", what: "" },
+    "home": { when: "2026-12-26T23:00:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
