@@ -1520,6 +1520,16 @@
       var tc = team && team.colour ? team.colour : "";
       return '<div class="awc' + (gold ? " gold" : "") + (tc ? ' tcol" style="--tc:' + tc : "") + '">' + (lg ? '<img class="lg" src="assets/teams/' + lg + '.png" alt="" aria-hidden="true">' : "") + '<div class="k">' + k + '</div><div class="who"><i style="background:' + col(team) + '"></i>' + (teamLine ? esc(name) : plink(name)) + '</div><div class="tm">' + esc(teamLine || (team ? team.name : "")) + '</div><div class="st">' + stat + "<small>" + sub + "</small></div>" + (ru ? '<div class="ru">' + ru + "</div>" : "") + "</div>";
     };
+    // Shared award: every tied driver shown with team colour and logo (26 Dec).
+    var cardTie = function (k, list, stat, sub) {
+      var shown = list.slice(0, 3), more = list.length - shown.length;
+      var cols = shown.map(function (d) { return d.team && d.team.colour ? d.team.colour : "#8C939D"; });
+      var bg = cols.map(function (c, i) { var x = shown.length === 1 ? 100 : Math.round(i * 100 / (shown.length - 1)); return "radial-gradient(300px 200px at " + x + "% 0%, color-mix(in srgb, " + c + " 24%, transparent), transparent 72%)"; }).join(", ");
+      var logos = shown.map(function (d, i) { var lg = tlogo(d.team); return lg ? '<img class="lg tie' + i + '" src="assets/teams/' + lg + '.png" alt="" aria-hidden="true" style="--n:' + shown.length + ';--i:' + i + '">' : ""; }).join("");
+      return '<div class="awc awtie" style="background:' + bg + ', var(--panel);border-color:color-mix(in srgb, ' + cols[0] + ' 30%, var(--border))">' + logos + '<div class="k">' + k + ' <span class="awshared">Shared</span></div>' +
+        shown.map(function (d) { var lg = tlogo(d.team); return '<div class="awone">' + (lg ? '<img src="assets/teams/' + lg + '.png" alt="" aria-hidden="true">' : '<i style="background:' + col(d.team) + '"></i>') + '<div><div class="who">' + plink(d.n) + '</div><div class="tm">' + esc(d.team ? d.team.name : "") + "</div></div></div>"; }).join("") +
+        '<div class="st">' + stat + "<small>" + sub + (more > 0 ? " · +" + more + " more" : "") + "</small></div></div>";
+    };
     var f1 = function (v) { return v.toFixed(1); };
     var teamOf = function (x, r) { return x.standingsFormat === "archive" ? clubTeam(r[1], SEA) : x.teams[r[2]]; };
     var ptsOf = function (x, r) { return x.standingsFormat === "archive" ? +r[6] || 0 : +r[8] || 0; };
@@ -1554,7 +1564,7 @@
     var sf = top(function (a, b) { return (avg(a.h2) - avg(a.h1)) - (avg(b.h2) - avg(b.h1)); }, function (d) { return d.h1.length >= 4 && d.h2.length >= 4; });
     if (sf[0] && avg(sf[0].h2) < avg(sf[0].h1)) cards.push(card("Strongest finish to the season", sf[0].n, sf[0].team, f1(avg(sf[0].h1)) + " → " + f1(avg(sf[0].h2)), "average finish, R1–" + hh + " → R" + (hh + 1) + "–" + total, rest(sf, function (d) { return f1(avg(d.h1)) + " → " + f1(avg(d.h2)); })));
     var ir = top(function (a, b) { return b.st - a.st; }), irTop = ir.filter(function (d) { return ir[0] && d.st === ir[0].st; });
-    if (ir[0]) cards.push(card("Iron Man", ir[0].n, ir[0].team, ir[0].st + " / " + races, "races started", irTop.length > 1 ? "Shared with " + irTop.slice(1, 4).map(function (d) { return "<b>" + esc(d.n) + "</b>"; }).join(", ") + (irTop.length > 4 ? " +" + (irTop.length - 4) + " more" : "") : rest(ir, function (d) { return d.st; })));
+    if (ir[0]) cards.push(irTop.length > 1 ? cardTie("Iron Man", irTop, ir[0].st + " / " + races, "races started each") : card("Iron Man", ir[0].n, ir[0].team, ir[0].st + " / " + races, "races started", rest(ir, function (d) { return d.st; })));
     if (SEA > 1) { var rk = top(function (a, b) { return b.pd - a.pd || b.w - a.w || avg(a.pos.length ? a.pos : [99]) - avg(b.pos.length ? b.pos : [99]); }, function (d) { return !ever[d.n] && d.st >= 3; });
       if (rk[0]) { var rkPd = rk[0].pd > 0, rkA = function (d) { return d.pos.length ? f1(avg(d.pos)) : "\u2013"; };
         cards.push(card("Rookie of the season", rk[0].n, rk[0].team, rkPd ? rk[0].pd : rkA(rk[0]), rkPd ? "podium" + (rk[0].pd === 1 ? "" : "s") + " in his first season" : "average finish in his first season", rest(rk, function (d) { return rkPd ? d.pd + " podium" + (d.pd === 1 ? "" : "s") : rkA(d) + " avg"; }))); } }
@@ -2817,7 +2827,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-26T23:00:00+10:00", what: "" },
+    "home": { when: "2026-12-26T23:13:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }

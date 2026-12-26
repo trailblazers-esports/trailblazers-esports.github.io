@@ -1143,3 +1143,12 @@ tr.tfrow td:first-child::before { content: ""; position: absolute; left: 0; top:
 .tile.ttie .tieone img { width: 28px; height: 28px; object-fit: contain; flex: none; }
 .tile.ttie .tieone i { width: 4px; height: 20px; border-radius: 2px; flex: none; margin: 0 12px; }
 .tsbig .tile.ttie .tieone { font-size: 20px; }
+
+/* Season Awards: shared award card (26 Dec) */
+.awc.awtie .awshared { margin-left: 6px; font-size: 10px; letter-spacing: .16em; color: #F2CF5B; border: 1px solid rgba(242,207,91,.45); border-radius: 999px; padding: 1px 7px; vertical-align: 1px; }
+.awc.awtie .awone { display: flex; align-items: center; gap: 10px; margin-top: 8px; position: relative; }
+.awc.awtie .awone > img { width: 30px; height: 30px; object-fit: contain; flex: none; }
+.awc.awtie .awone > i { width: 4px; height: 26px; border-radius: 2px; flex: none; margin: 0 13px; }
+.awc.awtie .awone .who { margin: 0; font-size: 22px; }
+.awc.awtie .st { margin-top: 10px; }
+.awc.awtie .lg { right: auto; left: calc((100% / var(--n)) * var(--i) + (100% / var(--n)) - 96px); bottom: -14px; height: 96px; opacity: .08; }
