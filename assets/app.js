@@ -2773,26 +2773,37 @@
     var next = CAL.rounds.filter(function (r) { return !byNo[r.no]; })[0];
     $("title").textContent = "Season " + CAL.season + " Calendar";
     $("meta").textContent = CAL.rounds.length + " rounds · " + DAYS[di] + " · " + done.length + " of " + CAL.rounds.length + " completed";
+    // Flags, maps and team colours (28 Dec).
+    var tkOf = function (r) { return trackOf(r.track); };
+    var flagSrc = function (r) { return (/src="([^"]+)"/.exec(trackFlag(tkOf(r))) || [])[1]; };
+    var smallFlag = function (r) { var f = flagSrc(r); return f ? '<img class="calflag" src="' + f + '" alt="" aria-hidden="true">' : ""; };
+    var mapOf = function (r) { var t = tkOf(r), lay = layoutOf(r.track, t); return trackArt(t, "calmap", lay).replace("Map needed", ""); };
+    var wTeam = function (x) { return BASE.teams[x[1]] || { colour: "#8C939D", name: "" }; };
+    var wLogo = function (t) { var lg = t.name && t.name !== "Privateer" ? teamLogo(t.name) : ""; return lg ? '<img class="callg" src="assets/teams/' + lg + '.png" alt="" aria-hidden="true">' : '<span class="bar" style="background:' + t.colour + ';margin-right:8px"></span>'; };
     var winners = function (r) {
       var w = r.rows.filter(function (x) { return x[5] === "Winner"; });
       return (w.length ? w : [r.rows[0]]).map(function (x) {
-        var t = BASE.teams[x[1]] || { colour: "#8C939D" };
-        return '<div class="driver nowrap"><span class="bar" style="background:' + t.colour + ';margin-right:8px"></span>' + esc(x[0]) + (w.length > 1 && x[2] ? ' <span style="color:var(--dim);font-size:13px">(' + esc(x[2]) + ")</span>" : "") + "</div>";
+        var t = wTeam(x);
+        return '<div class="driver nowrap calw">' + wLogo(t) + '<span style="color:' + t.colour + '">' + esc(x[0]) + "</span>" + (w.length > 1 && x[2] ? ' <span style="color:var(--dim);font-size:13px">(' + esc(x[2]) + ")</span>" : "") + "</div>";
       }).join("");
     };
+    var last = CAL.rounds[CAL.rounds.length - 1], champ = BASE.final && BASE.standings && BASE.standings[0];
+    var champTile = "";
+    if (champ) { var ct = BASE.teams[champ[2]] || { colour: "#8C939D", name: "" }, by = BASE.standings[1] ? champ[8] - BASE.standings[1][8] : 0;
+      champTile = fadeTileOpen(ct.colour, ct.name !== "Privateer" ? ct.name : "") + '<div class="label">Season champion</div><div class="tile-big"><span style="color:' + ct.colour + '">' + plink(champ[1]) + '</span></div><div class="sub">' + champ[8] + " points" + (by > 0 ? " \u00b7 won by " + by : "") + "</div></div>"; }
     $("tiles").innerHTML =
-      (next ? '<div class="tile calnexttile"><div class="label">Next up · Round ' + next.no + '</div><div class="tile-big">' + esc(next.track) + '</div><div class="sub">' + esc(next.dates[di]) + "</div></div>" :
-        '<div class="tile"><div class="label">Season</div><div class="tile-big">Complete</div></div>') +
-      '<div class="tile"><div class="label">Rounds completed</div><div class="tile-big">' + done.length + " / " + CAL.rounds.length + '</div><div class="sub">' + (CAL.rounds.length - done.length) + " to go</div></div>" +
-      '<div class="tile"><div class="label">Final round</div><div class="tile-big">' + esc(CAL.rounds[CAL.rounds.length - 1].track) + (CAL.rounds[CAL.rounds.length - 1].tbc ? ' <span class="tbc">TBC</span>' : "") + '</div><div class="sub">' + esc(CAL.rounds[CAL.rounds.length - 1].dates[di]) + "</div></div>";
+      (next ? '<div class="tile calnexttile"><div class="label">Next up · Round ' + next.no + '</div><div class="tile-big">' + smallFlag(next) + esc(next.track) + '</div><div class="sub">' + esc(next.dates[di]) + "</div></div>" :
+        champTile || '<div class="tile"><div class="label">Season</div><div class="tile-big">Complete</div></div>') +
+      '<div class="tile"><div class="label">Rounds completed</div><div class="tile-big">' + done.length + " / " + CAL.rounds.length + '</div><div class="sub">' + (CAL.rounds.length - done.length ? (CAL.rounds.length - done.length) + " to go" : "Season complete") + "</div></div>" +
+      '<div class="tile"><div class="label">Final round</div><div class="tile-big">' + smallFlag(last) + esc(last.track) + (last.tbc ? ' <span class="tbc">TBC</span>' : "") + '</div><div class="sub">' + esc(last.dates[di]) + "</div></div>";
     $("head").innerHTML = '<tr><th scope="col">Rd</th><th scope="col">Date</th><th scope="col">Track</th><th scope="col" class="calc">Winner</th><th scope="col" class="r calc"></th></tr>';
     $("rows").innerHTML = CAL.rounds.map(function (r) {
       var res = byNo[r.no], isNext = next && r.no === next.no;
       return '<tr class="' + (isNext ? "calnext" : res ? "" : "calfuture") + '">' +
         '<td><span class="chip' + (isNext ? " calchip" : "") + '">' + r.no + "</span></td>" +
         '<td class="nowrap">' + esc(r.dates[di]) + "</td>" +
-        '<td><div class="driver">' + esc(r.track) + (r.tbc ? ' <span class="tbc" title="Track still to be decided by the club">TBC</span>' : "") + "</div>" +
-          (res ? '<div class="calm"><a href="' + BASE.pages.results + "#round=" + r.no + '">' + res.rows.filter(function (x) { return x[5] === "Winner"; }).concat(res.rows.slice(0, 1)).filter(function (x, i, l) { return l.indexOf(x) === i; }).slice(0, 2).map(function (x) { return esc(x[0]); }).join(" · ") + " \u2192</a></div>" : isNext ? '<div class="calm nx">Next up</div>' : "") + "</td>" +
+        '<td class="caltk">' + (flagSrc(r) ? '<img class="calfbg" src="' + flagSrc(r) + '" alt="" aria-hidden="true">' : "") + mapOf(r) + '<div class="caltx"><div class="driver">' + smallFlag(r) + esc(r.track) + (r.tbc ? ' <span class="tbc" title="Track still to be decided by the club">TBC</span>' : "") + "</div>" +
+          (res ? '<div class="calm"><a href="' + BASE.pages.results + "#round=" + r.no + '">' + res.rows.filter(function (x) { return x[5] === "Winner"; }).concat(res.rows.slice(0, 1)).filter(function (x, i, l) { return l.indexOf(x) === i; }).slice(0, 2).map(function (x) { var t = wTeam(x); return wLogo(t) + '<span style="color:' + t.colour + '">' + esc(x[0]) + "</span>"; }).join(" · ") + " \u2192</a></div>" : isNext ? '<div class="calm nx">Next up</div>' : "") + "</div></td>" +
         '<td class="calc">' + (res ? winners(res) : isNext ? '<span class="winner" style="color:var(--red-text)">Next up</span>' : '<span class="none">—</span>') + "</td>" +
         '<td class="r calc">' + (res ? '<a class="seasontag" href="' + BASE.pages.results + "#round=" + r.no + '">Results</a>' : "") + "</td></tr>";
     }).join("");
@@ -2834,7 +2845,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-27T09:40:00+10:00", what: "" },
+    "home": { when: "2026-12-28T12:59:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }

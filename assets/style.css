@@ -1171,3 +1171,19 @@ tr.tfrow td:first-child::before { content: ""; position: absolute; left: 0; top:
 /* Track banners: faint full flag on the right instead of the colour blend (27 Dec) */
 .trhead.thb::before { content: none; }
 .trhead.thb .fbg { position: absolute; z-index: -1; right: 0; top: 50%; transform: translateY(-50%); height: 130%; aspect-ratio: 3 / 2; max-width: 55%; object-fit: cover; opacity: .22; pointer-events: none; -webkit-mask: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.6) 35%, #000 75%); mask: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.6) 35%, #000 75%); }
+
+/* Series calendar: flags, track maps, team-coloured winners (28 Dec) */
+.calflag { width: 22px; height: 16px; border-radius: 2px; object-fit: cover; margin-right: 9px; vertical-align: -1px; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
+.tile .tile-big .calflag { width: 28px; height: 21px; vertical-align: 1px; }
+td.caltk { position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: center; gap: 14px; }
+td.caltk .calfbg { position: absolute; z-index: -1; right: 0; top: 50%; transform: translateY(-50%); height: 140%; aspect-ratio: 3 / 2; max-width: 60%; object-fit: cover; opacity: .16; pointer-events: none; -webkit-mask: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.6) 40%, #000 80%); mask: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.6) 40%, #000 80%); }
+td.caltk .calmap { flex: none; width: 58px; height: 42px; display: grid; place-items: center; border-radius: 8px; background: #0E1014; border: 1px solid #262A31; }
+td.caltk .calmap img { max-width: 50px; max-height: 34px; filter: drop-shadow(0 0 4px rgba(255,255,255,.18)); }
+td.caltk .calmap.noimg span { font: 700 13px var(--cond); color: var(--dim); }
+td.caltk .caltx { min-width: 0; }
+.callg { width: 20px; height: 20px; object-fit: contain; margin-right: 7px; vertical-align: -5px; flex: none; }
+.calw { display: flex; align-items: center; }
+.calm .callg { width: 16px; height: 16px; margin-right: 5px; vertical-align: -3px; }
+@media (max-width: 600px) { td.caltk { gap: 10px; } td.caltk .calmap { width: 46px; height: 36px; } td.caltk .calmap img { max-width: 40px; max-height: 28px; } }
+@media (max-width: 600px) { td.caltk .calmap { display: none; } td.caltk .calfbg { opacity: .11; max-width: 70%; } }
+td.caltk .calmap { width: 64px; height: 44px; } td.caltk .calmap img { max-width: 56px; max-height: 36px; filter: brightness(1.6) drop-shadow(0 0 4px rgba(255,255,255,.25)); }
