@@ -7,8 +7,8 @@
   });
   var page = document.body.getAttribute("data-page");
   // Records pages are club-wide (records-*.html): ?series=<id> shows one series, otherwise All Time.
-  var RECORD_PAGES = /^(records|teamrecords|champions|teamtitles|milestones|seasonms|seasoncal|tracks|rivalries|awards|driver|compare|team)$/;
-  var REC = { records: "records-drivers.html", teamrecords: "records-teams.html", champions: "records-titles.html", teamtitles: "records-teamtitles.html", milestones: "records-milestones.html", seasonms: "season-milestones.html", seasoncal: "season-calendar.html", tracks: "tracks.html", rivalries: "records-rivalries.html", awards: "records-awards.html" };
+  var RECORD_PAGES = /^(records|teamrecords|champions|teamtitles|milestones|seasonms|onthisday|seasoncal|tracks|rivalries|awards|driver|compare|team)$/;
+  var REC = { records: "records-drivers.html", teamrecords: "records-teams.html", champions: "records-titles.html", teamtitles: "records-teamtitles.html", milestones: "records-milestones.html", seasonms: "season-milestones.html", onthisday: "on-this-day.html", seasoncal: "season-calendar.html", tracks: "tracks.html", rivalries: "records-rivalries.html", awards: "records-awards.html" };
   var wantSeries = RECORD_PAGES.test(page) ? new URLSearchParams(location.search).get("series") : null;
   var BASE = (wantSeries && ALL[wantSeries] && !ALL[wantSeries].group ? ALL[wantSeries] : null) || ALL[document.body.getAttribute("data-series")] || ALL[ORDER[0]];
   var groupOf = function (x) { return x.group || x.id; };
@@ -98,7 +98,7 @@
     if (!RECORD_PAGES.test(page) && tabs.length < 2) $("pageNav").hidden = true;
 
     // Records pages: All Time / Tuesday / Narly / WJF picker.
-    if (RECORD_PAGES.test(page) && page !== "seasoncal" && page !== "seasonms" && page !== "tracks" && page !== "rivalries" && page !== "awards" && page !== "driver" && page !== "compare" && page !== "team") {
+    if (RECORD_PAGES.test(page) && page !== "seasoncal" && page !== "seasonms" && page !== "onthisday" && page !== "tracks" && page !== "rivalries" && page !== "awards" && page !== "driver" && page !== "compare" && page !== "team") {
       var sp = $("scopePicker");
       if (!sp) {
         sp = document.createElement("div"); sp.id = "scopePicker"; sp.className = "pills scope";
@@ -2810,6 +2810,117 @@
     $("rules").textContent = "Same track for all three series each round." + ((window.CALENDAR.rounds || []).some(function (r) { return r.tbc; }) ? " TBC = the club is still choosing the track." : "") + " Tuesday Series races on Tuesdays, the Narly Cup on Thursdays and the WJF Trophy on Fridays. Winners and results appear once each round is added to the site.";
   }
 
+
+  /* ---------------- On This Day (29 Dec) ---------------- */
+  function otdPage() {
+    var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    var MONL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    var WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    var SIDX = { "wrx-evo-gr4": 0, "narly-cup": 1, "gt3-endurance": 2 }, CALD = window.CALENDAR;
+    var parse = function (d, y) { var m = /(\d{1,2}) (\w{3})(?: (\d{4}))?/.exec(d || ""); if (!m) return null; var mo = MON.indexOf(m[2]); return mo < 0 ? null : new Date(+(m[3] || y), mo, +m[1]); };
+    var races = [];
+    Object.keys(ALL).map(function (k) { return ALL[k]; }).forEach(function (x) {
+      var gid = groupOf(x), season = x.season || 18;
+      if (x.standingsFormat === "archive") {
+        if (!x.standings) return;
+        var n = 0; x.standings.forEach(function (r) { n = Math.max(n, (r[3] || []).length); });
+        for (var i = 0; i < n; i++) {
+          var st = [], pod = [null, null, null];
+          x.standings.forEach(function (r) { var c = String((r[3] || [])[i] == null ? "" : r[3][i]), m = /p([123])d?\*?$/.exec(c);
+            if (/^\d/.test(c) || /^(RGQ|DNF|DQ|CC)$/.test(c)) st.push(r[1]); if (m && !pod[+m[1] - 1]) pod[+m[1] - 1] = r[1]; });
+          if (!st.length) continue;
+          races.push({ x: x, gid: gid, season: season, round: i + 1, track: x.roundNames ? x.roundNames[i] : "", dt: x.roundDates ? parse(x.roundDates[i]) : null, st: st, pod: pod, cur: false });
+        }
+      } else if (x.rounds) {
+        x.rounds.forEach(function (rd) {
+          var fin = rd.rows.filter(function (r) { return r[8] === "c" || r[8] === "l"; }), cr = CALD && CALD.rounds[rd.no - 1];
+          races.push({ x: x, gid: gid, season: season, round: rd.no, track: rd.track || rd.short, dt: cr && SIDX[gid] != null ? parse(cr.dates[SIDX[gid]], 2026) : null,
+            st: rd.rows.filter(function (r) { return r[4] !== "DNS"; }).map(function (r) { return r[0]; }), pod: [0, 1, 2].map(function (j) { return fin[j] ? fin[j][0] : null; }), cur: true });
+        });
+      }
+    });
+    races.sort(function (a, b) { return a.season - b.season || ((a.dt && b.dt) ? a.dt - b.dt : 0) || a.round - b.round || ORDER.indexOf(a.gid) - ORDER.indexOf(b.gid); });
+    // Career milestones, worked out in race order (Seasons 1–2 count towards totals even without dates).
+    var lv = function (n) { return n === 10 || n === 25 || n === 50 || n === 75 || (n >= 100 && n % 25 === 0); }, C = {};
+    races.forEach(function (r) {
+      r.ms = [];
+      r.st.forEach(function (d) {
+        var c = C[d] = C[d] || { s: 0, w: 0, p: 0 }, pi = r.pod.indexOf(d); c.s++;
+        if (c.s === 1) r.ms.push({ d: d, big: false, n: "1st", t: "First career race" }); else if (lv(c.s)) r.ms.push({ d: d, big: true, n: c.s, k: c.s, t: c.s + "th career start" });
+        if (pi === 0) { c.w++; if (c.w === 1) r.ms.push({ d: d, big: true, n: "1st", k: 1000, t: "First career win" }); else if (lv(c.w)) r.ms.push({ d: d, big: true, n: c.w, k: c.w * 3, t: c.w + "th career win" }); }
+        if (pi >= 0) { c.p++; if (c.p === 1 && pi !== 0) r.ms.push({ d: d, big: false, n: "1st", t: "First podium" }); else if (c.p > 1 && lv(c.p)) r.ms.push({ d: d, big: true, n: c.p, k: c.p * 2, t: c.p + "th career podium" }); }
+      });
+    });
+    var dated = races.filter(function (r) { return r.dt; }), byDay = {};
+    var key = function (d) { return (d.getMonth() + 1) + "-" + d.getDate(); };
+    dated.forEach(function (r) { (byDay[key(r.dt)] = byDay[key(r.dt)] || []).push(r); });
+    var withDates = Object.keys(dated.reduce(function (o, r) { o[r.season] = 1; return o; }, {})).map(Number).sort(function (a, b) { return a - b; });
+    // Which day: ?d=MM-DD, otherwise today.
+    var q = /^(\d{1,2})-(\d{1,2})$/.exec(new URLSearchParams(location.search).get("d") || ""), now = new Date();
+    var day = q ? new Date(2024, +q[1] - 1, +q[2]) : new Date(2024, now.getMonth(), now.getDate());
+    var shift = function (d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; };
+    var href = function (d) { return "on-this-day.html?d=" + (d.getMonth() + 1) + "-" + d.getDate(); };
+    var short = function (d) { return d.getDate() + " " + MON[d.getMonth()]; };
+    var long = function (d) { return d.getDate() + " " + MONL[d.getMonth()]; };
+    var full = function (d) { return WD[d.getDay()] + " " + d.getDate() + " " + MON[d.getMonth()] + " " + d.getFullYear(); };
+    var team = function (n, s) { return clubTeam(n, s) || { colour: "#8C939D", name: "" }; };
+    var nm = function (n, s) { var t = team(n, s); return '<span class="nm"><i style="background:' + t.colour + '"></i><span style="color:' + t.colour + '">' + plink(n) + "</span></span>"; };
+    var resHref = function (r) { var b = baseOf(r.x); return r.cur ? b.pages.results + "#round=" + r.round : b.pages.championship + seasonQuery(r.x); };
+    var card = function (r) {
+      return '<article class="otdc"><div class="ohd">' + esc(full(r.dt)) + '</div><div class="otl"><span class="ser">' + esc(ALL[r.gid].navLabel) + '</span><span class="rd">GT7 S' + r.season + " · Round " + r.round + "</span></div>" +
+        "<h3>" + esc(r.track || "Round " + r.round) + '</h3><div class="pod">' + r.pod.map(function (d, i) { return d ? '<div class="pp p' + (i + 1) + '"><span class="pos">' + (i + 1) + "</span>" + nm(d, r.season) + "</div>" : ""; }).join("") +
+        '</div><div class="oft"><span>' + r.st.length + ' starters</span><a href="' + resHref(r) + '">Full result →</a></div></article>';
+    };
+    var msBlock = function (list, title, withDate) {
+      var big = [], small = [];
+      list.forEach(function (r) { r.ms.forEach(function (m) { (m.big ? big : small).push({ m: m, r: r }); }); });
+      if (!big.length && !small.length) return "";
+      big.sort(function (a, b) { return b.m.k - a.m.k; });
+      return '<div class="otdms"><div class="wh">' + title + '</div>' + (big.length ? '<div class="msg">' + big.slice(0, 6).map(function (o) { var t = team(o.m.d, o.r.season);
+          return '<div class="m" style="--c:' + t.colour + '"><b>' + o.m.n + '</b><div><div class="mn">' + plink(o.m.d) + '</div><div class="md">' + esc(o.m.t) + " · " + esc(ALL[o.r.gid].navLabel) + " at " + esc(trackOf(o.r.track || "")) + " · " + (withDate ? esc(short(o.r.dt) + " ") : "") + o.r.dt.getFullYear() + "</div></div></div>"; }).join("") + "</div>" : "") +
+        (small.length || big.length > 6 ? '<div class="minor"><span>Also:</span>' + big.slice(6).concat(small).map(function (o) { return "<i>" + esc(o.m.d) + " – " + esc(o.m.t.replace("First career race", "first race").replace("First podium", "first podium").replace(/^(\d+th) career /, "$1 ")) + " (" + o.r.dt.getFullYear() + ")</i>"; }).join("") + "</div>" : "") + "</div>";
+    };
+    var weekLine = function (r) {
+      var top = r.ms.filter(function (m) { return m.big; }).sort(function (a, b) { return b.k - a.k; })[0];
+      return '<a href="' + resHref(r) + '"><span class="d">' + esc(short(r.dt) + " " + r.dt.getFullYear()) + '</span><span class="s">' + esc(ALL[r.gid].navLabel) + " · S" + r.season + " R" + r.round + '</span><span class="w">' + esc(r.pod[0] || "") + " won at " + esc(trackOf(r.track || "")) +
+        (top ? ' <i class="mt">★ ' + esc(top.d) + "’s " + esc(top.t.replace(" career", "").replace("First", "first")) + "</i>" : "") + "</span></a>";
+    };
+    var today = byDay[key(day)] || [];
+    today.sort(function (a, b) { return b.dt - a.dt; });
+    var html = '<div class="otdnav2"><div class="otdpick"><span>' + esc(long(day)) + '</span></div><div class="row"><a class="btn" href="' + href(shift(day, -1)) + '">‹ ' + esc(short(shift(day, -1))) + '</a><a class="btn today" href="on-this-day.html">Today</a><a class="btn" href="' + href(shift(day, 1)) + '">' + esc(short(shift(day, 1))) + " ›</a></div></div>";
+    if (today.length) {
+      var yrs = today.map(function (r) { return r.dt.getFullYear(); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
+      var nms = today.reduce(function (n, r) { return n + r.ms.length; }, 0);
+      html += '<div class="otdsum"><b>' + today.length + " race" + (today.length === 1 ? "" : "s") + "</b> on " + esc(long(day)) + " · " + yrs.join(", ").replace(/, (\d+)$/, " and $1") + (nms ? " · <b>" + nms + " milestone" + (nms === 1 ? "" : "s") + "</b>" : "") + "</div>";
+      var wc = {}; today.forEach(function (r) { if (r.pod[0]) wc[r.pod[0]] = (wc[r.pod[0]] || 0) + 1; });
+      var multi = Object.keys(wc).filter(function (d) { return wc[d] > 1; })[0], fw = null;
+      today.forEach(function (r) { r.ms.forEach(function (m) { if (m.t === "First career win" && !fw) fw = { m: m, r: r }; }); });
+      if (multi) html += '<div class="otdfact"><b>' + wc[multi] + '</b><span><em>' + esc(multi) + "</em> has won " + wc[multi] + " of the " + today.length + " races run on " + esc(long(day)) + "</span></div>";
+      else if (fw) html += '<div class="otdfact"><b>1st</b><span><em>' + esc(fw.m.d) + "</em>’s first career win came on " + esc(long(day) + " " + fw.r.dt.getFullYear()) + "</span></div>";
+      html += msBlock(today, "Milestones on " + esc(long(day)), false);
+      html += '<div class="otdgrid' + (today.length > 2 ? " g3" : "") + '">' + today.map(card).join("") + "</div>";
+    } else {
+      var back = 0, fwd = 0, prev = null, next = null;
+      for (var b = 1; b <= 366 && !prev; b++) if (byDay[key(shift(day, -b))]) { prev = shift(day, -b); back = b; }
+      for (var f = 1; f <= 366 && !next; f++) if (byDay[key(shift(day, f))]) { next = shift(day, f); fwd = f; }
+      var winter = prev && next, a1 = prev ? shift(prev, 1) : null, a2 = next ? shift(next, -1) : null;
+      var xmas = winter && [shift(day, -back), shift(day, fwd)].length && (function () { for (var z = -back; z <= fwd; z++) { var t = shift(day, z); if (t.getMonth() === 11 && t.getDate() === 25) return true; } return false; })();
+      html += '<div class="otdquiet"><div class="qi">🏁</div><div><b>No racing on ' + esc(long(day)) + "</b><span>" + (xmas ? "It’s the summer break – " : "") + (a1 && a2 && fwd + back > 2 ? "no race on record has been run between " + esc(long(a1)) + " and " + esc(long(a2)) + "." : "No race on record was run on this date.") + "</span></div></div>";
+      if (next) html += '<div class="otdfact"><b>' + fwd + '</b><span>day' + (fwd === 1 ? "" : "s") + ' until the next date with racing history – <em><a href="' + href(next) + '">' + esc(long(next)) + "</a></em></span></div>";
+      var near = [];
+      if (prev) near = near.concat(byDay[key(prev)].slice().sort(function (a, b) { return b.dt - a.dt; }).slice(0, 1));
+      if (next) near = near.concat(byDay[key(next)].slice().sort(function (a, b) { return b.dt - a.dt; }).slice(-1));
+      if (near.length) html += '<div class="wh2">Nearest race days</div><div class="otdgrid">' + near.map(card).join("") + "</div>";
+      html += msBlock(near, "Milestones on those days", true);
+    }
+    var wk = [];
+    for (var w = -3; w <= 3; w++) if (w) wk = wk.concat(byDay[key(shift(day, w))] || []);
+    wk.sort(function (a, b) { return (a.dt.getMonth() * 40 + a.dt.getDate()) - (b.dt.getMonth() * 40 + b.dt.getDate()) || a.dt - b.dt; });
+    if (wk.length) html += '<div class="otdweek"><div class="wh">Also this week in history</div>' + wk.slice(0, 8).map(weekLine).join("") + "</div>";
+    else if (dated.length) { var last = dated.slice().sort(function (a, b) { return b.dt - a.dt; })[0]; html += '<div class="otdweek"><div class="wh">Most recent race day</div>' + weekLine(last) + "</div>"; }
+    html += '<p class="note">Race dates are on the site for GT7 Seasons ' + withDates[0] + "–" + withDates[withDates.length - 1] + ". Earlier seasons will be added when their calendars are found.</p>";
+    $("otd").innerHTML = html;
+  }
   /* ---------------- Game label (GT7) ---------------- */
   // Every season on the site so far is a Gran Turismo 7 season: show "GT7 Season N" / "GT7 S17" everywhere.
   // When seasons from another game are added, give those seasons their own label here.
@@ -2845,7 +2956,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-28T12:59:00+10:00", what: "" },
+    "home": { when: "2026-12-29T12:00:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }
@@ -2874,6 +2985,7 @@
   })();
   if (page === "milestones") milestonesPage();
   if (page === "seasonms") seasonMsPage();
+  if (page === "onthisday") otdPage();
   if (page === "seasoncal") seasonCalPage();
   if (page === "driver") driverPage();
   if (page === "compare") comparePage();
@@ -2903,7 +3015,7 @@
       '<div class="smsec">Teams</div>' + [["team.html", "Team Profiles", "Every team\u2019s history and line-up"], ["records-teams.html", "Team Records", "How each team stacks up"],
         ["records-teamtitles.html", "Teams' Titles", "Team champions and team points"]].map(item).join("") +
       '<div class="smsec">Seasons</div>' + [["season-calendar.html", "Season " + ((window.CALENDAR || {}).season || 18) + " Calendar", "Every round, all three series"],
-        ["records-awards.html", "Season Awards", "The best of GT7 Season " + ((window.CALENDAR || {}).season || 18)], ["season-milestones.html", "Milestones by Season", "Every career milestone, season by season"], ["tracks.html", "Track History", "Every winner at every track"]].map(item).join("") + '<div class="smsoon" aria-disabled="true"><b>On This Day <em>Coming soon</em></b><span>Races run on this date in past seasons</span></div>' +
+        ["records-awards.html", "Season Awards", "The best of GT7 Season " + ((window.CALENDAR || {}).season || 18)], ["season-milestones.html", "Milestones by Season", "Every career milestone, season by season"], ["tracks.html", "Track History", "Every winner at every track"]].map(item).join("") + item(["on-this-day.html", "On This Day", "Races run on this date in past seasons"]) +
 "</nav>";
     document.body.appendChild(panel);
     var open = function (on) { panel.hidden = !on; btn.setAttribute("aria-expanded", on ? "true" : "false"); document.documentElement.classList.toggle("smopen", on); if (on) panel.querySelector(".smpanel a").focus(); else btn.focus(); };
