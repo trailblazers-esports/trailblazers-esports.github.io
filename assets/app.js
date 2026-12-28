@@ -2864,11 +2864,14 @@
     var long = function (d) { return d.getDate() + " " + MONL[d.getMonth()]; };
     var full = function (d) { return WD[d.getDay()] + " " + d.getDate() + " " + MON[d.getMonth()] + " " + d.getFullYear(); };
     var team = function (n, s) { return clubTeam(n, s) || { colour: "#8C939D", name: "" }; };
-    var nm = function (n, s) { var t = team(n, s); return '<span class="nm"><i style="background:' + t.colour + '"></i><span style="color:' + t.colour + '">' + plink(n) + "</span></span>"; };
+    var lgOf = function (t) { var lg = t.name && t.name !== "Privateer" ? teamLogo(t.name) : ""; return lg ? "assets/teams/" + lg + ".png" : ""; };
+    var smLg = function (t) { var l = lgOf(t); return l ? '<img class="olg" src="' + l + '" alt="" aria-hidden="true">' : '<i style="background:' + t.colour + '"></i>'; };
+    var bgLg = function (t) { var l = lgOf(t); return l ? '<img class="obg" src="' + l + '" alt="" aria-hidden="true">' : ""; };
+    var nm = function (n, s) { var t = team(n, s); return '<span class="nm">' + smLg(t) + '<span style="color:' + t.colour + '">' + plink(n) + "</span></span>"; };
     var resHref = function (r) { var b = baseOf(r.x); return r.cur ? b.pages.results + "#round=" + r.round : b.pages.championship + seasonQuery(r.x); };
     var card = function (r) {
       return '<article class="otdc"><div class="ohd">' + esc(full(r.dt)) + '</div><div class="otl"><span class="ser">' + esc(ALL[r.gid].navLabel) + '</span><span class="rd">GT7 S' + r.season + " · Round " + r.round + "</span></div>" +
-        "<h3>" + esc(r.track || "Round " + r.round) + '</h3><div class="pod">' + r.pod.map(function (d, i) { return d ? '<div class="pp p' + (i + 1) + '"><span class="pos">' + (i + 1) + "</span>" + nm(d, r.season) + "</div>" : ""; }).join("") +
+        "<h3>" + esc(r.track || "Round " + r.round) + '</h3><div class="pod">' + r.pod.map(function (d, i) { var t = team(d, r.season); return d ? '<div class="pp p' + (i + 1) + '" style="--c:' + t.colour + '">' + bgLg(t) + '<span class="pos">' + (i + 1) + "</span>" + nm(d, r.season) + '<span class="tn">' + esc(t.name || "") + "</span></div>" : ""; }).join("") +
         '</div><div class="oft"><span>' + r.st.length + ' starters</span><a href="' + resHref(r) + '">Full result →</a></div></article>';
     };
     var msBlock = function (list, title, withDate) {
@@ -2877,12 +2880,14 @@
       if (!big.length && !small.length) return "";
       big.sort(function (a, b) { return b.m.k - a.m.k; });
       return '<div class="otdms"><div class="wh">' + title + '</div>' + (big.length ? '<div class="msg">' + big.slice(0, 6).map(function (o) { var t = team(o.m.d, o.r.season);
-          return '<div class="m" style="--c:' + t.colour + '"><b>' + o.m.n + '</b><div><div class="mn">' + plink(o.m.d) + '</div><div class="md">' + esc(o.m.t) + " · " + esc(ALL[o.r.gid].navLabel) + " at " + esc(trackOf(o.r.track || "")) + " · " + (withDate ? esc(short(o.r.dt) + " ") : "") + o.r.dt.getFullYear() + "</div></div></div>"; }).join("") + "</div>" : "") +
-        (small.length || big.length > 6 ? '<div class="minor"><span>Also:</span>' + big.slice(6).concat(small).map(function (o) { return "<i>" + esc(o.m.d) + " – " + esc(o.m.t.replace("First career race", "first race").replace("First podium", "first podium").replace(/^(\d+th) career /, "$1 ")) + " (" + o.r.dt.getFullYear() + ")</i>"; }).join("") + "</div>" : "") + "</div>";
+          return '<div class="m" style="--c:' + t.colour + '">' + bgLg(t) + '<b>' + o.m.n + '</b><div><div class="mn">' + smLg(t) + '<span style="color:' + t.colour + '">' + plink(o.m.d) + '</span></div><div class="mt2">' + esc(t.name || "") + '</div><div class="md">' + esc(o.m.t) + " · " + esc(ALL[o.r.gid].navLabel) + " at " + esc(trackOf(o.r.track || "")) + " · " + (withDate ? esc(short(o.r.dt) + " ") : "") + o.r.dt.getFullYear() + "</div></div></div>"; }).join("") + "</div>" : "") +
+        (small.length || big.length > 6 ? '<div class="otdfirst">' + small.concat(big.slice(6)).map(function (o) { var t = team(o.m.d, o.r.season), fp = o.m.t === "First podium", fr = o.m.t === "First career race";
+          var lab = fr ? "First race" : fp ? "First podium" : o.m.t.replace(/^(\d+th) career /, "$1 ");
+          return '<div class="fc ' + (fr ? "frace" : fp ? "fpod" : "fbig") + '" style="--c:' + t.colour + '">' + bgLg(t) + '<span class="fi">' + (fr ? "🏁" : fp ? "🏆" : "★") + '</span><div><div class="fl">' + esc(lab) + '</div><div class="mn">' + smLg(t) + '<span style="color:' + t.colour + '">' + plink(o.m.d) + '</span></div><div class="md">' + esc(ALL[o.r.gid].navLabel) + " · " + (withDate ? esc(short(o.r.dt) + " ") : "") + o.r.dt.getFullYear() + "</div></div></div>"; }).join("") + "</div>" : "") + "</div>";
     };
     var weekLine = function (r) {
       var top = r.ms.filter(function (m) { return m.big; }).sort(function (a, b) { return b.k - a.k; })[0];
-      return '<a href="' + resHref(r) + '"><span class="d">' + esc(short(r.dt) + " " + r.dt.getFullYear()) + '</span><span class="s">' + esc(ALL[r.gid].navLabel) + " · S" + r.season + " R" + r.round + '</span><span class="w">' + esc(r.pod[0] || "") + " won at " + esc(trackOf(r.track || "")) +
+      return '<a href="' + resHref(r) + '"><span class="d">' + esc(short(r.dt) + " " + r.dt.getFullYear()) + '</span><span class="s">' + esc(ALL[r.gid].navLabel) + " · S" + r.season + " R" + r.round + '</span><span class="w">' + (r.pod[0] ? '<span class="wn">' + smLg(team(r.pod[0], r.season)) + '<span style="color:' + team(r.pod[0], r.season).colour + '">' + esc(r.pod[0]) + "</span></span>" : "") + " won at " + esc(trackOf(r.track || "")) +
         (top ? ' <i class="mt">★ ' + esc(top.d) + "’s " + esc(top.t.replace(" career", "").replace("First", "first")) + "</i>" : "") + "</span></a>";
     };
     var today = byDay[key(day)] || [];
@@ -2896,7 +2901,6 @@
       var multi = Object.keys(wc).filter(function (d) { return wc[d] > 1; })[0], fw = null;
       today.forEach(function (r) { r.ms.forEach(function (m) { if (m.t === "First career win" && !fw) fw = { m: m, r: r }; }); });
       if (multi) html += '<div class="otdfact"><b>' + wc[multi] + '</b><span><em>' + esc(multi) + "</em> has won " + wc[multi] + " of the " + today.length + " races run on " + esc(long(day)) + "</span></div>";
-      else if (fw) html += '<div class="otdfact"><b>1st</b><span><em>' + esc(fw.m.d) + "</em>’s first career win came on " + esc(long(day) + " " + fw.r.dt.getFullYear()) + "</span></div>";
       html += msBlock(today, "Milestones on " + esc(long(day)), false);
       html += '<div class="otdgrid' + (today.length > 2 ? " g3" : "") + '">' + today.map(card).join("") + "</div>";
     } else {
@@ -2956,7 +2960,7 @@
   // Each series keeps its own last-updated time (its results/standings pages); the home page shows "home".
   // Race results: update that series AND home (with a note). Other site changes: update home only (no note).
   var UPDATES = {
-    "home": { when: "2026-12-29T12:00:00+10:00", what: "" },
+    "home": { when: "2026-12-29T01:45:00+10:00", what: "" },
     "wrx-evo-gr4": { when: "2026-12-10T12:15:00+10:00", what: "Season 18 complete – final standings" },
     "narly-cup": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" },
     "gt3-endurance": { when: "2026-12-12T23:00:00+10:00", what: "Season 18 complete – final standings" }

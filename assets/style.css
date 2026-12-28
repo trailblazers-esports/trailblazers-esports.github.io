@@ -1216,3 +1216,30 @@ td.caltk .calmap { width: 64px; height: 44px; } td.caltk .calmap img { max-width
 #otd .note{margin-top:14px;font-size:13px;color:#8C939D}
 @media(max-width:900px){.otdgrid.g3{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.otdpick{flex:1 1 100%}.otdnav2 .row{flex:1}.otdnav2 .row .btn{flex:1;padding:9px 6px;font-size:14px}.otdgrid,.otdgrid.g3,.otdms .msg{grid-template-columns:1fr}.otdweek a{grid-template-columns:1fr;gap:1px}.otdweek .mt{display:block;margin:2px 0 0}.otdquiet b{font-size:20px}}
+/* On This Day – team colours, logos, first-race cards (29 Dec) */
+.otdc .pp{position:relative;overflow:hidden;margin:0 -14px;padding:8px 14px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 20%,transparent),transparent 70%)}
+.otdc .pod{padding:0 14px;overflow:hidden}
+.otdc .pp .obg{position:absolute;right:-6px;top:50%;transform:translateY(-50%);height:150%;opacity:.12;pointer-events:none}
+.otdc .pp .tn{margin-left:auto;font-size:12px;color:#8C939D;white-space:nowrap;position:relative}
+.otdc .nm{position:relative}
+#otd .olg{width:20px;height:20px;object-fit:contain;flex:none}
+#otd .nm i{width:4px;height:16px;border-radius:2px;flex:none}
+.otdms .m{position:relative;overflow:hidden}
+.otdms .m .obg,.otdfirst .obg{position:absolute;right:-10px;top:50%;transform:translateY(-50%);height:140%;opacity:.13;pointer-events:none}
+.otdms .mn{display:flex;align-items:center;gap:8px;position:relative}.otdms .mn a{color:inherit}
+.otdms .mt2{font-size:12px;color:#9AA1AB;margin:1px 0 2px}
+.otdms .m>div,.otdfirst .fc>div{position:relative;min-width:0}
+.otdfirst{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}
+.otdfirst .fc{position:relative;overflow:hidden;display:flex;gap:12px;align-items:center;border-radius:12px;padding:10px 14px;border:1px solid #2E333B;border-left:4px solid var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 18%,transparent),transparent 75%),#14161B}
+.otdfirst .fi{font-size:22px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;position:relative}
+.otdfirst .frace .fi{background:rgba(70,200,120,.14);border:1px solid rgba(70,200,120,.5)}
+.otdfirst .fpod .fi{background:rgba(201,139,85,.16);border:1px solid rgba(201,139,85,.6)}
+.otdfirst .fbig .fi{background:rgba(242,207,91,.12);border:1px solid rgba(242,207,91,.5);color:#F2CF5B;font-size:18px}
+.otdfirst .fl{font:700 12px var(--cond);letter-spacing:.16em;text-transform:uppercase}
+.otdfirst .frace .fl{color:#5FD38D}.otdfirst .fpod .fl{color:#E0A774}.otdfirst .fbig .fl{color:#F2CF5B}
+.otdfirst .mn{font:700 18px var(--cond);text-transform:uppercase}
+.otdfirst .md{font-size:12px;color:#9AA1AB}
+.otdweek .wn{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}.otdweek .wn .olg{width:16px;height:16px}
+@media(max-width:600px){.otdc .pp .tn{display:none}.otdfirst{grid-template-columns:1fr}}
+.otdms .m .obg,.otdfirst .obg,.otdc .pp .obg{opacity:.08;max-width:45%;object-fit:contain;object-position:right center}
+.otdfirst .fl{background:none;padding:0;border:0;border-radius:0;margin:0 0 1px}
