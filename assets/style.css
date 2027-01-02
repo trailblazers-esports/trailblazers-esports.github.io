@@ -1243,3 +1243,13 @@ td.caltk .calmap { width: 64px; height: 44px; } td.caltk .calmap img { max-width
 @media(max-width:600px){.otdc .pp .tn{display:none}.otdfirst{grid-template-columns:1fr}}
 .otdms .m .obg,.otdfirst .obg,.otdc .pp .obg{opacity:.08;max-width:45%;object-fit:contain;object-position:right center}
 .otdfirst .fl{background:none;padding:0;border:0;border-radius:0;margin:0 0 1px}
+/* Hall of Fame band on driver profiles (option B, 3 Jan 2027) */
+.hfband{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;margin:12px 0 4px;padding:12px 18px;border-radius:12px;border:1px solid rgba(242,207,91,.55);background:radial-gradient(500px 120px at 0% 50%,rgba(242,207,91,.18),transparent 70%),#14161B;text-decoration:none}
+.hfband .hfseal{width:58px;height:58px;flex:none;filter:drop-shadow(0 0 14px rgba(242,207,91,.35))}
+.hfband b{display:block;font:700 22px var(--cond);letter-spacing:.06em;text-transform:uppercase;color:#F2CF5B}
+.hfband span{color:#C9CDD3;font-size:14px}
+.hfband em{margin-left:auto;font:700 13px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:#F2CF5B;font-style:normal;white-space:nowrap}
+.hfband:hover{border-color:#F2CF5B}
+@media(max-width:700px){.hfband em{display:none}.hfband b{font-size:18px}.hfband span{font-size:13px}}
+/* Phones: keep the profile header buttons inside the box */
+@media (max-width:600px){.pfhead.pfteamhd .cmpbtn,.pfhead.pfteamhd .sharebtn{white-space:normal;max-width:100%;text-align:left}.pfhead.pfteamhd>div:last-of-type{min-width:0}}
